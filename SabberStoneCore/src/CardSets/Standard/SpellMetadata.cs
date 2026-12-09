@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Card definitions from the pinned build 255130 CardDefs.xml.
+// Hearthstone game data © Blizzard Entertainment. All rights reserved. Source details are in README.md.
+using System.Collections.Generic;
+using SabberStoneCore.Enums;
+using SabberStoneCore.Model;
+using SabberStoneCore.Loader;
+
+namespace SabberStoneCore.CardSets.Standard
+{
+	internal static class SpellMetadata
+	{
+		private static Card Races(Card card, params Race[] more)
+		{
+			foreach (Race race in more) card.AddRace(race);
+			return card;
+		}
+
+		internal static Card[] GetCards()
+		{
+			return new[]
+			{
+				new Card("BAR_307", 62871, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("BAR_307", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("BAR_307", "CARDTEXT", "XML255")), new Tag((GameTag)45, 4), new Tag((GameTag)47, 3), new Tag((GameTag)48, 4), new Tag(GameTag.CARD_SET, (int)CardSet.THE_BARRENS), new Tag((GameTag)199, 6), new Tag((GameTag)200, 11), new Tag((GameTag)202, 4), new Tag((GameTag)203, 3), new Tag((GameTag)218, 1), new Tag((GameTag)321, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("BAR_844", 63118, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("BAR_844", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("BAR_844", "CARDTEXT", "XML255")), new Tag((GameTag)32, 1), new Tag((GameTag)187, 3), new Tag((GameTag)47, 3), new Tag((GameTag)48, 4), new Tag(GameTag.CARD_SET, (int)CardSet.THE_BARRENS), new Tag((GameTag)199, 10), new Tag((GameTag)202, 7), new Tag((GameTag)203, 3), new Tag((GameTag)321, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("FIR_955", 115754, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("FIR_955", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("FIR_955", "CARDTEXT", "NXML255")), new Tag((GameTag)32, 1), new Tag((GameTag)45, 3), new Tag((GameTag)47, 3), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.EMERALD_DREAM), new Tag((GameTag)199, 9), new Tag((GameTag)201, 3), new Tag((GameTag)202, 4), new Tag((GameTag)203, 1), new Tag((GameTag)321, 1), new Tag((GameTag)1824, 1), new Tag((GameTag)4533, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("GDB_104", 110113, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("GDB_104", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("GDB_104", "CARDTEXT", "XML255")), new Tag((GameTag)45, 4), new Tag((GameTag)47, 2), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.SPACE), new Tag((GameTag)199, 9), new Tag((GameTag)202, 4), new Tag((GameTag)203, 3), new Tag((GameTag)321, 1), new Tag((GameTag)1427, 1), new Tag((GameTag)2589, 1), new Tag((GameTag)3568, 1), new Tag((GameTag)3684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] { new Tag((GameTag)3555, 1) }),
+				new Card("GDB_104e", 110114, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("GDB_104e", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("GDB_104e", "CARDTEXT", "XML255")), new Tag(GameTag.CARD_SET, (int)CardSet.SPACE), new Tag((GameTag)199, 9), new Tag((GameTag)202, 6), new Tag((GameTag)3870, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("GDB_311", 111973, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("GDB_311", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("GDB_311", "CARDTEXT", "XML255")), new Tag((GameTag)45, 4), new Tag((GameTag)47, 2), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.SPACE), new Tag((GameTag)199, 12), new Tag((GameTag)202, 4), new Tag((GameTag)203, 1), new Tag((GameTag)321, 1), new Tag((GameTag)1427, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("GDB_442", 110842, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("GDB_442", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("GDB_442", "CARDTEXT", "XML255")), new Tag((GameTag)45, 3), new Tag((GameTag)47, 3), new Tag((GameTag)48, 3), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.SPACE), new Tag((GameTag)199, 6), new Tag((GameTag)202, 4), new Tag((GameTag)203, 5), new Tag((GameTag)321, 1), new Tag((GameTag)1427, 1), new Tag((GameTag)2589, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("LEG_RLK_710", 113193, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("LEG_RLK_710", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("LEG_RLK_710", "CARDTEXT", "XML255")), new Tag((GameTag)32, 1), new Tag((GameTag)187, 3), new Tag((GameTag)47, 2), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.LEGACY), new Tag((GameTag)199, 1), new Tag((GameTag)202, 7), new Tag((GameTag)203, 3), new Tag((GameTag)321, 1), new Tag((GameTag)858, 80649), new Tag((GameTag)2197, 2) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("RLK_541", 84390, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("RLK_541", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("RLK_541", "CARDTEXT", "XML255")), new Tag((GameTag)45, 5), new Tag((GameTag)47, 3), new Tag((GameTag)48, 5), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.RETURN_OF_THE_LICH_KING), new Tag((GameTag)199, 4), new Tag((GameTag)200, 18), new Tag((GameTag)202, 4), new Tag((GameTag)203, 5), new Tag((GameTag)321, 1), new Tag((GameTag)362, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("RLK_710e", 96196, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("RLK_710e", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("RLK_710e", "CARDTEXT", "XML255")), new Tag(GameTag.CARD_SET, (int)CardSet.PATH_OF_ARTHAS), new Tag((GameTag)199, 1), new Tag((GameTag)202, 6) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("RLK_910", 84212, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("RLK_910", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("RLK_910", "CARDTEXT", "XML255")), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.RETURN_OF_THE_LICH_KING), new Tag((GameTag)199, 8), new Tag((GameTag)202, 5), new Tag((GameTag)203, 3), new Tag((GameTag)321, 1), new Tag((GameTag)1635, 6) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] { new Tag((GameTag)217, 1) }),
+				new Card("RLK_910e", 84218, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("RLK_910e", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("RLK_910e", "CARDTEXT", "XML255")), new Tag(GameTag.CARD_SET, (int)CardSet.RETURN_OF_THE_LICH_KING), new Tag((GameTag)199, 8), new Tag((GameTag)202, 6) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("SCH_157", 59627, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("SCH_157", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("SCH_157", "CARDTEXT", "XML255")), new Tag((GameTag)45, 6), new Tag((GameTag)47, 1), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.SCHOLOMANCE), new Tag((GameTag)199, 12), new Tag((GameTag)202, 4), new Tag((GameTag)203, 4), new Tag((GameTag)321, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] { new Tag((GameTag)1427, 1) }),
+				new Card("SCH_706", 59877, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("SCH_706", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("SCH_706", "CARDTEXT", "XML255")), new Tag((GameTag)48, 2), new Tag(GameTag.CARD_SET, (int)CardSet.SCHOLOMANCE), new Tag((GameTag)199, 7), new Tag((GameTag)202, 5), new Tag((GameTag)203, 1), new Tag((GameTag)219, 1), new Tag((GameTag)321, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("SW_314", 64367, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("SW_314", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("SW_314", "CARDTEXT", "XML255")), new Tag((GameTag)187, 2), new Tag((GameTag)47, 3), new Tag((GameTag)48, 3), new Tag(GameTag.CARD_SET, (int)CardSet.STORMWIND), new Tag((GameTag)199, 5), new Tag((GameTag)201, 3), new Tag((GameTag)202, 7), new Tag((GameTag)203, 4), new Tag((GameTag)321, 1), new Tag((GameTag)685, 1), new Tag(GameTag.CANNOT_ATTACK_HEROES, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+			};
+		}
+	}
+}

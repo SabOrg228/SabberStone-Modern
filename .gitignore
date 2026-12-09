@@ -1,0 +1,19 @@
+# Build and test output
+[Bb]in/
+[Oo]bj/
+.vs/
+TestResults/
+*.trx
+*.user
+*.suo
+*.nupkg
+*.snupkg
+
+# Generated benchmark output
+/artifacts/benchmarks/
+
+# Locally supplied Hearthstone data
+/.hearthstone-data/
+__pycache__/
+powerLog.json
+powerLogProc.json

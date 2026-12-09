@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: AGPL-3.0-or-later
+
+// Generated from the pinned build 255130 CardDefs.xml by the source data (18 cards).
+// Hearthstone game data © Blizzard Entertainment. All rights reserved. Source details are in README.md.
+using System.Collections.Generic;
+using SabberStoneCore.Enums;
+using SabberStoneCore.Model;
+using SabberStoneCore.Loader;
+
+namespace SabberStoneCore.CardSets.Standard
+{
+	internal static class GodfatherKazakusMetadata
+	{
+		private static Card Races(Card card, params Race[] more)
+		{
+			foreach (Race race in more) card.AddRace(race);
+			return card;
+		}
+
+		internal static Card[] GetCards()
+		{
+			return new[]
+			{
+				new Card("CAP_405", 127067, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405", "CARDTEXT", "XML255")), new Tag((GameTag)45, 3), new Tag((GameTag)47, 3), new Tag((GameTag)48, 3), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 4), new Tag((GameTag)203, 5), new Tag((GameTag)218, 1), new Tag((GameTag)321, 1), new Tag((GameTag)1824, 1), new Tag((GameTag)2589, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t1", 132837, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t1", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t1", "CARDTEXT", "XML255")), new Tag((GameTag)2, 3), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t2", 132849, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t2", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t2", "CARDTEXT", "XML255")), new Tag((GameTag)2, 5), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t3", 132843, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t3", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t3", "CARDTEXT", "XML255")), new Tag((GameTag)2, 1), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t4", 132838, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t4", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t4", "CARDTEXT", "XML255")), new Tag((GameTag)2, 2), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t5", 132844, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t5", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t5", "CARDTEXT", "XML255")), new Tag((GameTag)2, 7), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t5e", 132846, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t5e", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t5e", "CARDTEXT", "XML255")), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 12), new Tag((GameTag)202, 6) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t6", 132850, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t6", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t6", "CARDTEXT", "XML255")), new Tag((GameTag)2, 6), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t7", 132851, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t7", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t7", "CARDTEXT", "XML255")), new Tag((GameTag)2, 8), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t7e", 132855, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t7e", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t7e", "CARDTEXT", "XML255")), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 12), new Tag((GameTag)202, 6) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t8", 132856, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t8", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t8", "CARDTEXT", "XML255")), new Tag((GameTag)2, 9), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405t9", 132848, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405t9", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405t9", "CARDTEXT", "XML255")), new Tag((GameTag)2, 4), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)684, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb1", 132829, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb1", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb1", "CARDTEXT", "XML255")), new Tag((GameTag)48, 7), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb1b", 132873, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb1b", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb1b", "CARDTEXT", "XML255")), new Tag((GameTag)48, 7), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb2", 132830, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb2", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb2", "CARDTEXT", "XML255")), new Tag((GameTag)48, 4), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)535, 1), new Tag((GameTag)2311, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb2b", 132874, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb2b", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb2b", "CARDTEXT", "XML255")), new Tag((GameTag)48, 4), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb3", 132831, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb3", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb3", "CARDTEXT", "XML255")), new Tag((GameTag)2, 4), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)535, 4), new Tag((GameTag)2311, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+				new Card("CAP_405tb3b", 132875, new Tag[] { new Tag((GameTag)185, CardTextCatalog.Get("CAP_405tb3b", "CARDNAME", "XML255")), new Tag((GameTag)184, CardTextCatalog.Get("CAP_405tb3b", "CARDTEXT", "XML255")), new Tag((GameTag)114, 1), new Tag(GameTag.CARD_SET, (int)CardSet.ESCAPEFROM_VIOLET_HOLD), new Tag((GameTag)199, 9), new Tag((GameTag)202, 5), new Tag((GameTag)2311, 1) }, new Dictionary<PlayReq, int> {  }, new string[] {  }, new Tag[] {  }),
+			};
+		}
+	}
+}

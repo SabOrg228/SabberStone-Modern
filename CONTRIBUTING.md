@@ -1,6 +1,6 @@
 # Contributing to SabberStone-Modern
 
-While we prepare the source release, use [GitHub Issues](https://github.com/SabOrg228/SabberStone-Modern/issues) to report documentation errors, suggest card interactions worth checking, or ask questions about the project.
+Use [GitHub Issues](https://github.com/SabOrg228/SabberStone-Modern/issues) to report bugs, suggest card interactions worth checking, or ask questions about the simulator.
 
 ## Reporting a card interaction
 
@@ -8,4 +8,6 @@ While we prepare the source release, use [GitHub Issues](https://github.com/SabO
 - List the actions in order. Describe what you expected and what you observed.
 - If an event sequence helps explain the interaction, share a short, redacted excerpt. Leave out account details, full logs, game client files, and extracted datasets.
 
-We’ll add build instructions and a pull request guide with the source release.
+## Submitting a change
+
+Follow the [build and test instructions](README.md#build-and-test). Include the tests you ran in your pull request. For a card interaction fix, add a focused regression test that uses a legal game action and checks the resulting state.
