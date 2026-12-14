@@ -1523,21 +1523,12 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("BOT_242", new CardDef(new Power
 			{
-				// TODO Test: Myra's Unstable Element_BOT_242
-				//PowerTask = new FuncNumberTask(p =>
-				//{
-				//	Controller c = p.Controller;
-				//	while (!c.DeckZone.IsEmpty)
-				//		Generic.Draw(c);
-				//	return 0;
-				//})
 				PowerTask = new CustomTask((g, c, s, t, stack) =>
 				{
-					int count = c.HandZone.FreeSpace;
-					for (int i = 0; i < count; i++)
-						Generic.Draw(c);
-					for (int i = c.DeckZone.Count - 1; i >= 0; i--)
-						c.SetasideZone.Add(c.DeckZone.Remove(i));
+					// Draw the remaining deck, including normal overdraw when the hand fills.
+					for (int left = c.DeckZone.Count; left > 0 && !c.DeckZone.IsEmpty; left--)
+						if (Generic.Draw(c) == null)
+							break;
 				})
 			}));
 

@@ -835,7 +835,9 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("CFM_604", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_FRIENDLY_TARGET,0}}, new Power
 			{
-				PowerTask = new HealTask(12, EntityType.TARGET)
+				PowerTask = ComplexTask.Create(
+					new HealTask(12, EntityType.TARGET),
+					new DrawTask())
 			}));
 
 			// ----------------------------------------- SPELL - PRIEST

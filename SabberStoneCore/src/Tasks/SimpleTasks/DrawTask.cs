@@ -38,28 +38,20 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			in IPlayable target,
 			in TaskStack stack = null)
 		{
-			//Model.Entities.IPlayable drawedCard = Generic.Draw(controller);
-			//bool nullFlag = false;
 			List<IPlayable> cards = _toStack ? new List<IPlayable>(_count) : null;
 			for (int i = 0; i < _count; i++)
 			{
 				IPlayable draw = Generic.Draw(controller);
-				if (draw == null)
-				{
-					//nullFlag = true;
+				if (draw != null)
+					cards?.Add(draw);
+				// Fatigue returns no card but still consumes just one draw attempt.
+				else if (controller.Hero.ToBeDestroyed || controller.Opponent.Hero.ToBeDestroyed ||
+					game.DrawsThisAction >= Generic.MaxDrawsPerAction)
 					break;
-				}
-
-				cards?.Add(draw);
 			}
 
 			if (cards != null)
-			{ 
-				//if (nullFlag)
-					//stack?.Playables.AddRange(cards.Where(p => p != null));
-				//else
-					//stack?.Playables.AddRange(cards);
-
+			{
 				if (cards.Count == 0)
 					return TaskState.STOP;
 

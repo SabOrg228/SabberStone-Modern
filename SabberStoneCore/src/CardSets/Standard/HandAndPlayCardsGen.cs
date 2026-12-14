@@ -302,17 +302,27 @@ namespace SabberStoneCore.CardSets.Standard
 				() => new EnqueueTask(5, ComplexTask.DamageRandomTargets(1, EntityType.ENEMIES, 1)));
 
 			// [CATA_493] Duke of Below - Rush. Has +2/+2 for each card you've discarded this game.
-			// Applied on play: the server keeps it current in hand (replay: ATK=10 before the play), which only a summon
-			// from outside the hand would notice. This is an approximation.
 			cards["CATA_493"] = new CardDef(new Power
 			{
-				PowerTask = new CustomTask((g, c, s, t, st) =>
+				Trigger = new Trigger(TriggerType.DISCARD)
 				{
-					for (int i = c.DiscardedEntities.Count; i > 0; i--)
-						M74.Enchant(g, s, s, "CATA_493e");
-				})
+					TriggerActivation = TriggerActivation.HAND_OR_PLAY,
+					TriggerSource = TriggerSource.FRIENDLY,
+					SingleTask = new CustomTask((g, c, s, t, st) => RefreshDuke(s))
+				}
 			});
 			cards["CATA_493e"] = new CardDef(new Power { Enchant = new Enchant(Effects.AttackHealth_N(2)) });
+		}
+
+		// Replays show the bonus in hand. Playing or copying a buffed Duke can retain its enchantments.
+		internal static void RefreshDuke(IEntity entity)
+		{
+			if (entity.Card.Id != "CATA_493" || !(entity is Minion duke) || duke.IsSilenced ||
+				(duke.Zone?.Type != Zone.HAND && duke.Zone?.Type != Zone.PLAY))
+				return;
+			int applied = duke.AppliedEnchantments?.Count(e => e.Card.Id == "CATA_493e") ?? 0;
+			for (int i = applied; i < duke.Controller.NumDiscardedThisGame; i++)
+				M74.Enchant(duke.Game, duke, duke, "CATA_493e");
 		}
 
 		private static void HandChoice(IDictionary<string, CardDef> cards)

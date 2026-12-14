@@ -85,6 +85,7 @@ namespace SabberStoneCore.Model.Zones
 				weaponAttack.Activate(entity);
 				entity.OngoingEffect.Update();
 			}
+			CardSets.Standard.HandAndPlayCardsGen.RefreshDuke(entity);
 			entity.Power?.Trigger?.Activate(entity, TriggerActivation.HAND);
 			if (entity.AppliedEnchantments != null)
 				foreach (Enchantment enchantment in entity.AppliedEnchantments)

@@ -76,6 +76,143 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(25, game.Player2.Hero.Health);
 		}
 
+		private static Minion PrepareDuke(Game game, int count, string mode)
+		{
+			var c = game.Player1;
+			if (mode == "held")
+				CardPlayTestHelper.Hand(game, "CATA_493");
+			for (int i = 0; i < count; i++)
+			{
+				if (i == 3)
+					CardPlayTestHelper.PassRound(game);
+				DiscardForDuke(game);
+			}
+			if (mode == "drawn")
+			{
+				CardPlayTestHelper.Deck(c, "CATA_493", "CS2_182");
+				CardPlayTestHelper.PlayFromHand(game, "DMF_113");
+			}
+			if (mode == "added")
+				CardPlayTestHelper.Hand(game, "CATA_493");
+			Assert.Equal(count, c.NumDiscardedThisGame);
+			return (Minion)c.HandZone.Single(p => p.Card.Id == "CATA_493");
+		}
+
+		private static void DiscardForDuke(Game game)
+		{
+			CardPlayTestHelper.Hand(game, "CS2_182");
+			CardPlayTestHelper.PlayFromHand(game, "CATA_490");
+			PickCard(game, "CS2_182");
+		}
+
+		private static void PlayDuke(Game game, Minion duke, int expected)
+		{
+			int mana = game.Player1.RemainingMana;
+			CardPlayTestHelper.Play(game, duke);
+			Assert.Equal(mana - 4, game.Player1.RemainingMana);
+			Assert.Contains(duke, game.Player1.BoardZone);
+			Assert.True(duke.IsRush);
+			Assert.Equal((expected, expected), (duke.AttackDamage, duke.Health));
+		}
+
+		[Theory]
+		[InlineData(0, "held", 2)]
+		[InlineData(1, "held", 4)]
+		[InlineData(1, "added", 4)]
+		[InlineData(1, "drawn", 4)]
+		[InlineData(4, "held", 10)]
+		[InlineData(4, "added", 10)]
+		[InlineData(4, "drawn", 10)]
+		public void DukeOfBelow_HandAndPlay(int count, string mode, int expected)
+		{
+			Game game = Game79();
+			Minion duke = PrepareDuke(game, count, mode);
+			Assert.Equal((expected, expected), (duke.AttackDamage, duke.Health));
+			PlayDuke(game, duke, expected);
+		}
+
+		[Theory]
+		[InlineData(1, 4, 6)]
+		[InlineData(4, 10, 13)]
+		public void DukeOfBelow_OnBoard(int count, int before, int after)
+		{
+			Game game = Game79();
+			Minion duke = PrepareDuke(game, count, "held");
+			PlayDuke(game, duke, before);
+			if (count == 1)
+				DiscardForDuke(game);
+			else
+			{
+				CardPlayTestHelper.Hand(game, "SCH_147");
+				CardPlayTestHelper.PlayFromHand(game, "DMF_119");
+			}
+			Assert.Equal(count + 1, game.Player1.NumDiscardedThisGame);
+			Assert.Equal((after, after), (duke.AttackDamage, duke.Health));
+			Assert.Equal(Enumerable.Repeat("CATA_493e", count + 1)
+				.Concat(count == 4 ? new[] { "DMF_119e" } : new string[0]),
+				duke.AppliedEnchantments.Select(e => e.Card.Id));
+		}
+
+
+		[Fact]
+		public void DukeOfBelow_FifthDiscardInClone_OnlyBuffsClone()
+		{
+			Game game = Game79();
+			Minion duke = PrepareDuke(game, 4, "held");
+			PlayDuke(game, duke, 10);
+			Game clone = game.Clone(resetRandomSeed: false);
+			DiscardForDuke(clone);
+			var copy = (Minion)clone.IdEntityDic[duke.Id];
+			Assert.Equal((12, 12), (copy.AttackDamage, copy.Health));
+			Assert.Equal((10, 10), (duke.AttackDamage, duke.Health));
+			Assert.Equal(4, game.Player1.NumDiscardedThisGame);
+		}
+
+		[Fact]
+		public void DukeOfBelow_SummonAndReturn_RestoresBonusOnce()
+		{
+			Game game = Game79();
+			PrepareDuke(game, 1, "held");
+			CardPlayTestHelper.PlayFromHand(game, "GVG_029");
+			var duke = game.Player1.BoardZone.Single(m => m.Card.Id == "CATA_493");
+			Assert.Equal((4, 4), (duke.AttackDamage, duke.Health));
+			CardPlayTestHelper.PlayFromHand(game, "EX1_049", duke);
+			var returned = (Minion)game.Player1.HandZone.Single(m => m.Card.Id == "CATA_493");
+			Assert.Equal((4, 4), (returned.AttackDamage, returned.Health));
+			CardPlayTestHelper.PassRound(game);
+			PlayDuke(game, returned, 4);
+		}
+
+		[Fact]
+		public void DukeOfBelow_CopyGrowsWhileSilencedOriginalDoesNot()
+		{
+			Game game = Game79();
+			Minion duke = PrepareDuke(game, 1, "held");
+			PlayDuke(game, duke, 4);
+			CardPlayTestHelper.PassRound(game);
+			CardPlayTestHelper.PlayFromHand(game, "EX1_564", duke);
+			var copy = game.Player1.BoardZone.Single(m => m.Card.Id == "CATA_493" && m != duke);
+			Assert.Equal((4, 4), (copy.AttackDamage, copy.Health));
+			Assert.Single(copy.AppliedEnchantments, e => e.Card.Id == "CATA_493e");
+			CardPlayTestHelper.PlayFromHand(game, "EX1_332", duke);
+			DiscardForDuke(game);
+			Assert.Equal((2, 2), (duke.AttackDamage, duke.Health));
+			Assert.Equal((6, 6), (copy.AttackDamage, copy.Health));
+		}
+
+		[Fact]
+		public void DukeOfBelow_DiscardedSelf_OnlyBuffsRemainingDuke()
+		{
+			Game game = Game79();
+			var first = (Minion)CardPlayTestHelper.Hand(game, "CATA_493");
+			var second = (Minion)CardPlayTestHelper.Hand(game, "CATA_493");
+			CardPlayTestHelper.PlayFromHand(game, "CATA_490");
+			CardPlayTestHelper.Pick(game, game.Player1.Choice.Choices.IndexOf(first.Id));
+			Assert.Contains(first, game.Player1.GraveyardZone);
+			Assert.Equal((2, 2), (first.AttackDamage, first.Health));
+			Assert.Equal((4, 4), (second.AttackDamage, second.Health));
+		}
+
 		[Fact]
 		public void DukeOfBelow_CountsCardsDiscardedThisGame()
 		{

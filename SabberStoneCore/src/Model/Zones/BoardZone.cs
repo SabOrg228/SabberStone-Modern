@@ -73,6 +73,7 @@ namespace SabberStoneCore.Model.Zones
 			else
 				base.Add(entity, zonePosition);
 
+			CardSets.Standard.HandAndPlayCardsGen.RefreshDuke(entity);
 			if (entity.Controller == Game.CurrentPlayer)
 			{
 				if (!entity.HasCharge)
