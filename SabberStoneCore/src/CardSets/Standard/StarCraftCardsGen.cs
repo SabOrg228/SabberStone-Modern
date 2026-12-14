@@ -295,7 +295,7 @@ namespace SabberStoneCore.CardSets.Standard
 					if (copy != null)
 						Generic.AddEnchantmentBlock(g, Cards.FromId("SC_757e"), (IPlayable)s, copy);
 				})
-			});
+			}) { TargetingPredicate = target => target is Minion m && IsProtoss(m.Card) };
 			// [SC_757e] Takes double damage: a PREDAMAGE trigger on the enchanted minion doubles the incoming amount.
 			cards["SC_757e"] = new CardDef(new Power
 			{

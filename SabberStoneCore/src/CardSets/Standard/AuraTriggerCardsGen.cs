@@ -400,9 +400,9 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     if (t is ICharacter ch)
                     {
-                        ch.TakeDamage((IPlayable)s, 3);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, ch, 3, true);
                         if (c.DragonInHand)
-                            c.Opponent.Hero.TakeDamage((IPlayable)s, 3);
+                            Generic.DamageCharFunc.Invoke((IPlayable)s, c.Opponent.Hero, 3, true);
                     }
                 })
             });
@@ -474,7 +474,7 @@ namespace SabberStoneCore.CardSets.Standard
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
                     if (t is ICharacter ch)
-                        ch.TakeDamage((IPlayable)s, 2);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, ch, 2, true);
                     if (c.DragonInHand)
                     {
                         var offers = Cards.All.Where(cd =>
@@ -498,12 +498,12 @@ namespace SabberStoneCore.CardSets.Standard
                     {
                         if (c.DragonInHand)
                         {
-                            int dmg = ch.TakeDamage((IPlayable)s, 4);
+                            int dmg = Generic.DamageCharFunc.Invoke((IPlayable)s, ch, 4, true);
                             c.Hero.TakeHeal((IPlayable)s, dmg);
                         }
                         else
                         {
-                            ch.TakeDamage((IPlayable)s, 2);
+                            Generic.DamageCharFunc.Invoke((IPlayable)s, ch, 2, true);
                         }
                     }
                 })
@@ -526,11 +526,11 @@ namespace SabberStoneCore.CardSets.Standard
                     if (t is Minion m)
                     {
                         var neighbors = (m.Zone is BoardZone) ? m.GetAdjacentMinions() : new Minion[0];
-                        m.TakeDamage((IPlayable)s, 4);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, m, 4, true);
                         if (c.DragonInHand)
                         {
                             foreach (var n in neighbors)
-                                n.TakeDamage((IPlayable)s, 4);
+                                Generic.DamageCharFunc.Invoke((IPlayable)s, n, 4, true);
                         }
                     }
                 })
@@ -600,9 +600,9 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     InvokeMechanics.Invoke(c, (IPlayable)s);
                     foreach (var m in c.BoardZone.Concat(c.Opponent.BoardZone)
-                        .Where(m => !m.ToBeDestroyed && m.Health > 0).ToList())
+                        .Where(m => !m.Untouchable && !m.ToBeDestroyed && m.Health > 0).ToList())
                     {
-                        m.TakeDamage((IPlayable)s, 1);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, m, 1, true);
                     }
                 })
             });
@@ -628,8 +628,8 @@ namespace SabberStoneCore.CardSets.Standard
                     var targets = c.DragonInHand
                         ? c.Opponent.BoardZone.ToList()
                         : c.BoardZone.Concat(c.Opponent.BoardZone).ToList();
-                    foreach (var m in targets.Where(m => !m.ToBeDestroyed && m.Health > 0).ToList())
-                        m.TakeDamage((IPlayable)s, 2);
+                    foreach (var m in targets.Where(m => !m.Untouchable && !m.ToBeDestroyed && m.Health > 0).ToList())
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, m, 2, true);
                 })
             });
 
@@ -641,7 +641,10 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     Generic.Draw(c);
                     if (c.DragonInHand && c.BaseMana < 10)
+                    {
                         c.BaseMana++;
+                        c.UsedMana++;
+                    }
                 })
             });
 
@@ -707,7 +710,7 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     if (t is ICharacter ch)
                     {
-                        ch.TakeDamage((IPlayable)s, 5);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, ch, 5, true);
                         if (c.DragonInHand)
                             c.Hero.Armor += 5;
                     }

@@ -658,7 +658,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("NEW1_007a", new CardDef(new Power
 			{
-				PowerTask = new DamageTask(2, EntityType.OP_MINIONS)
+				PowerTask = new DamageTask(2, EntityType.OP_MINIONS, true)
 			}));
 
 			// ------------------------------------------ SPELL - DRUID
@@ -672,7 +672,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("NEW1_007b", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
-				PowerTask = new DamageTask(5, EntityType.TARGET)
+				PowerTask = new DamageTask(5, EntityType.TARGET, true)
 			}));
 
 			// ------------------------------------------ SPELL - DRUID
@@ -2195,9 +2195,9 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("EX1_137", new CardDef(new Power
 			{
-				PowerTask = new DamageTask(2, EntityType.OP_HERO),
+				PowerTask = new DamageTask(2, EntityType.OP_HERO, true),
 				ComboTask = ComplexTask.Create(
-					new DamageTask(2, EntityType.OP_HERO),
+					new DamageTask(2, EntityType.OP_HERO, true),
 					new SetGameTagTask(GameTag.HEADCRACK_COMBO, 1, EntityType.SOURCE)),
 				Trigger = new Trigger(TriggerType.TURN_END)
 				{
@@ -3143,7 +3143,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("EX1_607", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new DamageTask(1, EntityType.TARGET),
+					new DamageTask(1, EntityType.TARGET, true),
 					new AddEnchantmentTask("EX1_607e", EntityType.TARGET))
 			}));
 

@@ -362,7 +362,7 @@ namespace SabberStoneCore.CardSets.Standard
 					if (character.Controller == c)
 						new HealTask(6, EntityType.TARGET).Process(g, c, s, t, st);
 					else
-						new DamageTask(3, EntityType.TARGET).Process(g, c, s, t, st);
+						new DamageTask(3, EntityType.TARGET, true).Process(g, c, s, t, st);
 				})
 			});
 

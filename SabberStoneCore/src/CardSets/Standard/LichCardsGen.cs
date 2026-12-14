@@ -142,7 +142,10 @@ namespace SabberStoneCore.CardSets.Standard
 		internal static void AddAll(IDictionary<string, CardDef> cards)
 		{
 			// Blazing Power: +1/+1 for each damaged friendly character, including the target.
-			cards["RLK_605"] = new CardDef(FriendlyMinionTarget, new Power
+			cards["RLK_605"] = new CardDef(new Dictionary<PlayReq, int>
+			{
+				{ PlayReq.REQ_TARGET_TO_PLAY, 0 }, { PlayReq.REQ_MINION_TARGET, 0 }
+			}, new Power
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{

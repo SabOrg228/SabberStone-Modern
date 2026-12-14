@@ -288,7 +288,7 @@ namespace SabberStoneCore.CardSets.Standard
 						return;
 					Generic.SummonBlock.Invoke(game, summoned, -1, source);
 					if (summoned.Zone == controller.BoardZone)
-						BreakingOutMechanics.Hit(source, summoned, 5, false);
+						BreakingOutMechanics.Hit(source, summoned, 5, true);
 				})
 			});
 

@@ -348,7 +348,7 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					if (!(s is IPlayable source) || !(t is Minion target) || !IsLive(target))
 						return;
-					new DamageTask(4, EntityType.TARGET).Process(g, c, source, target, st);
+					new DamageTask(4, EntityType.TARGET, true).Process(g, c, source, target, st);
 					if (M69.PlayedWhileHeld(source, card => card.Type == CardType.MINION && card.IsRace(Race.NAGA)))
 						Generic.AddEnchantmentBlock(g, Cards.FromId("TSC_651e"), source, c.Hero);
 				})

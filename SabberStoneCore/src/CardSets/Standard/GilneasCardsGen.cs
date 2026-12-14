@@ -213,7 +213,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("GIL_663", new CardDef(new Power
 			{
-				PowerTask = new AddCardTo("GIL_663t", EntityType.HAND, 3)
+				PowerTask = new AddCardTo("GIL_663t", EntityType.HAND, 2)
 			}));
 
 		}
@@ -1682,7 +1682,6 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				DeathrattleTask = ComplexTask.Create(
 					new IncludeTask(EntityType.MINIONS),
-					new FilterStackTask(SelfCondition.HasRush),
 					new RandomTask(1, EntityType.STACK),
 					new AddEnchantmentTask("GIL_653e", EntityType.STACK))
 			}));
@@ -1803,9 +1802,9 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("GIL_125", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ_TARGET_WITH_RACE,11}}, new Power
 			{
-				PowerTask = ComplexTask.Create(
-					new RandomTask(3, EntityType.ALLMINIONS_NOSOURCE),
-					new AddEnchantmentTask("GIL_125e", EntityType.STACK))
+				PowerTask = new EnqueueTask(3, ComplexTask.Create(
+					new RandomTask(1, EntityType.ALLMINIONS_NOSOURCE),
+					new AddEnchantmentTask("GIL_125e", EntityType.STACK)))
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL
@@ -2063,7 +2062,7 @@ namespace SabberStoneCore.CardSets.Standard
 						return ordered.TakeWhile(p => p.Cost == lowest).ToList();
 					}),
 					new RandomTask(1, EntityType.STACK),
-					new DrawTask())
+					new DrawStackTask())
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL
@@ -2081,7 +2080,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				PowerTask = ComplexTask.Create(
 					new ConditionTask(EntityType.SOURCE, SelfCondition.IsDragonInHand),
-					new AddEnchantmentTask("GIL_601e", EntityType.SOURCE))
+					new FlagTask(true, new AddEnchantmentTask("GIL_601e", EntityType.SOURCE)))
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

@@ -221,7 +221,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			Minion summoned = Assert.Single(game.Player1.BoardZone);
 			Assert.Same(high, summoned);
-			Assert.Equal(5, summoned.Damage);
+			// The summoned Malygos grants Spell Damage before the damage step.
+			Assert.Equal(10, summoned.Damage);
 		}
 
 		[Fact]

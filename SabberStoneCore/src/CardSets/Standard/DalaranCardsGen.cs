@@ -389,7 +389,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("DAL_371", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new DamageTask(4, EntityType.TARGET),
+					new DamageTask(4, EntityType.TARGET, true),
 					new DiscoverTask(DiscoverType.SPELL))
 			}));
 
@@ -1339,11 +1339,12 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DAL_716", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
-				PowerTask = new DamageTask(4, EntityType.TARGET),
+				PowerTask = new DamageTask(4, EntityType.TARGET, true),
 				Aura = new AdaptiveCostEffect(
 					p => 0,
 					@operator: EffectOperator.SET,
-					condition: SelfCondition.HoldingAnotherClassCard)
+					condition: new SelfCondition(p => p.Controller.HandZone.Any(card =>
+						card != p && !Cards.IsClassOrNeutral(card.Card, p.Controller.HeroClass))))
 			}));
 
 			// ------------------------------------------ SPELL - ROGUE
@@ -2575,9 +2576,11 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DAL_747", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.Create(
-					new SummonTask("DAL_747t"),
-					new SummonOpTask("DAL_747t"))
+				PowerTask = new CustomTask((g, c, s, t, st) =>
+				{
+					new SummonTask("DAL_747t").Process(g, c, s, t, st);
+					new SummonOpTask("DAL_747t").Process(g, c, s, t, st);
+				})
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

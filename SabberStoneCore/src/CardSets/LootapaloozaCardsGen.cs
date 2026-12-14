@@ -1803,7 +1803,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("LOOT_060", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
-				PowerTask = new DamageTask(8, EntityType.TARGET)
+				PowerTask = new DamageTask(8, EntityType.TARGET, true)
 			}));
 
 			// ----------------------------------------- SPELL - SHAMAN

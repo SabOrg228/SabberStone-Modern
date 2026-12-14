@@ -42,7 +42,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("LOE_050", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.SummonRandomMinion(GameTag.COST, 1)
+				DeathrattleTask = ComplexTask.SummonRandomMinion(GameTag.COST, 1)
 			}));
 
 			// ----------------------------------------- MINION - DRUID
@@ -878,7 +878,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("LOE_089", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.Create(
+				DeathrattleTask = ComplexTask.Create(
 							new SummonTask("LOE_089t", SummonSide.DEATHRATTLE),
 							new SummonTask("LOE_089t2", SummonSide.DEATHRATTLE),
 							new SummonTask("LOE_089t3", SummonSide.DEATHRATTLE))

@@ -3718,8 +3718,8 @@ namespace SabberStoneCoreTest.CardSets
 			game.Process(HeroPowerTask.Any(game.CurrentPlayer, game.CurrentOpponent.Hero));
 			game.Process(EndTurnTask.Any(game.CurrentPlayer));
 			game.Process(PlayCardTask.Minion(game.CurrentPlayer, "Death Revenant"));
-			Assert.Equal(4, game.CurrentPlayer.BoardZone[0].AttackDamage);
-			Assert.Equal(4, game.CurrentPlayer.BoardZone[0].Health);
+			Assert.Equal(3, game.CurrentPlayer.BoardZone[0].AttackDamage);
+			Assert.Equal(3, game.CurrentPlayer.BoardZone[0].Health);
 		}
 
 		// ---------------------------------------- SPELL - WARRIOR

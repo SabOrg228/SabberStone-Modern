@@ -478,8 +478,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			//var testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Witchwood Apple"));
 			game.Process(PlayCardTask.Any(game.CurrentPlayer, "Witchwood Apple"));
 
-			Assert.Equal(6, game.CurrentPlayer.HandZone.Count);
-			Assert.True(game.CurrentPlayer.HandZone.TakeLast(3).ToList().TrueForAll(p => p.Card.Id == "GIL_663t"));
+			Assert.Equal(5, game.CurrentPlayer.HandZone.Count);
+			Assert.True(game.CurrentPlayer.HandZone.TakeLast(2).ToList().TrueForAll(p => p.Card.Id == "GIL_663t"));
 		}
 
 	}

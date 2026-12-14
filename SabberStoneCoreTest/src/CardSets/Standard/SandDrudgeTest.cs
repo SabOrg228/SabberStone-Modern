@@ -24,14 +24,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
     //                                   -> TODO stub, no Trigger
     //   ULD_262  High Priest Amet    -> whenever you summon a minion, set its Health
     //                                   equal to this minion's -> TODO stub, no Trigger
-    //   TRL_131  Sand Drudge         -> whenever YOU cast a spell, summon 1/1 Zombie
-    //                                   Taunt -> TriggerSource defaults to ALL: also
-    //                                   fires on the opponent's spell (printed says you)
     //   FP1_028  Undertaker          -> whenever you summon a minion with Deathrattle,
     //                                   gain +1/+1 -> only +1 Attack (FP1_028e = Attack_N(1))
-    //   GVG_062  Cobalt Guardian     -> whenever you summon a Mech, gain Divine Shield
-    //                                   -> ComplexTask.DivineShield(TARGET) grants the
-    //                                   shield to the summoned Mech, not to self
     public sealed class SandDrudgeTest
     {
         private static Game CreateGame(CardClass playerClass,
@@ -144,21 +138,18 @@ namespace SabberStoneCoreTest.CardSets.Standard
             new FacelessLackeyTriggerTest().ULD_262_High_Priest_Amet_Sets_Health_Of_Friendly_Summons();
         }
 
-        // TRL_131: CAST_SPELL with default TriggerSource (ALL) — fires on the
-        // opponent's spell too, printed text says "you".
+        // The historical test name identifies the original regression.
         [Fact]
         public void TRL_131_Enemy_Spell_Also_Summons_Zombie()
         {
             Game game = CreateGame(CardClass.PRIEST);
             Minion sd = PlayMinion(game, "TRL_131", 3);
             EndTurn(game); // opponent turn
-            int boardBefore = game.Player2.BoardZone.Count;
             IPlayable spell = InHand(game, "CS2_024"); // Frostbolt
             PlayerTask t = PlayOption(game, spell, game.Player2.Opponent.Hero);
             Assert.NotNull(t);
             Assert.True(game.Process(t));
-            // printed "Whenever YOU cast a spell" — engine also fires on enemy:
-            Assert.Contains(game.Player1.BoardZone.GetAll(), x => x.Card.Id == "TRL_131t");
+            Assert.DoesNotContain(game.Player1.BoardZone.GetAll(), x => x.Card.Id == "TRL_131t");
         }
 
         // FP1_028: Undertaker — printed +1/+1; the engine granted only +1 Attack until.
@@ -179,26 +170,18 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Assert.Equal(3, ut.Health);
         }
 
-        // GVG_062: Cobalt Guardian — printed "gain Divine Shield" (self);
-        // engine grants Divine Shield to the summoned Mech instead.
+        // The historical test name identifies the original regression.
         [Fact]
         public void GVG_062_Divine_Shield_Lands_On_Summoned_Mech()
         {
             Game game = CreateGame(CardClass.PALADIN);
             Minion cg = PlayMinion(game, "GVG_062", 5);
-            IPlayable mech = InHand(game, "CS2_122"); // Mech? use a known Mech
-            // find a real Mech minion in registry for a deterministic test
-            Card mechCard = Cards.All.FirstOrDefault(c => c.Collectible
-                && c.Type == CardType.MINION && c[GameTag.CARDRACE] == (int)Race.MECHANICAL);
-            Assert.NotNull(mechCard);
-            IPlayable m = Generic.DrawCard(game.Player1, mechCard);
+            IPlayable m = InHand(game, "GVG_103");
             PlayerTask t = PlayOption(game, m);
             Assert.NotNull(t);
             Assert.True(game.Process(t));
-            Minion summoned = game.Player1.BoardZone.GetAll().First(x => x.Card.Id == mechCard.Id);
-            // printed: Cobalt Guardian gains Divine Shield; engine: mech does
-            Assert.False(cg.HasDivineShield, "Cobalt Guardian should gain Divine Shield per printed text");
-            Assert.True(summoned.HasDivineShield, "engine currently grants shield to the summoned Mech");
+            Assert.True(cg.HasDivineShield);
+            Assert.False(((Minion)m).HasDivineShield);
         }
     }
 }

@@ -157,7 +157,7 @@ namespace SabberStoneCore.CardSets
 			{
 				DeathrattleTask = ComplexTask.Create(
 					new RandomTask(1, EntityType.MINIONS),
-					new AddEnchantmentTask("FP1_023e", EntityType.TARGET))
+					new AddEnchantmentTask("FP1_023e", EntityType.STACK))
 			}));
 
 		}
@@ -211,7 +211,11 @@ namespace SabberStoneCore.CardSets
 			{
 				PowerTask = ComplexTask.Create(
 					new DestroyTask(EntityType.TARGET, true),
-					new CopyTask(EntityType.TARGET, Zone.PLAY))
+					new CustomTask((g, c, s, t, st) =>
+					{
+						if (!t.Controller.BoardZone.IsFull)
+							Generic.SummonBlock.Invoke(g, (Minion)Entity.FromCard(t.Controller, t.Card), -1, s);
+					}))
 			}));
 
 		}

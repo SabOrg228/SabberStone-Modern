@@ -29,10 +29,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
     //            on the battlefield." -> Power empty (TODO stub), not playable
     //   ULD_214 Sandstorm Titan -> "<b>Reborn</b> Your opponent's cards cost
     //            (1) less." -> Power empty, not playable
-    //   DAL_716 Vendetta        -> "Deal 4 damage to a minion. Costs (0) if
-    //            you're holding a card from another class." -> the engine counts
-    //            NEUTRAL cards as "another class": Vendetta costs 0 as soon as
-    //            any neutral card is in hand (repro: River Crocolisk).
     //   OG_118 Renounce Darkness -> "Replace your Hero Power and Warlock cards
     //            with another class's." -> SpecificTask.RenonunceDarkness uses
     //            a for-index loop over HandZone while Remove+Add shifting
@@ -146,10 +142,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
             new StaticTest().ULD_214_Generous_Mummy_Discounts_Only_Opponent_Cards();
         }
 
-        // DAL_716 Vendetta: FINDING — the engine treats NEUTRAL cards as
-        // "another class". With an all-ROGUE hand Vendetta is 4; the moment a
-        // neutral card (River Crocolisk) is drawn it becomes 0, although
-        // "another class" in the printed text excludes neutral cards.
+        // The historical test name identifies the original regression.
         [Fact]
         public void DAL_716_Neutral_Card_Counts_As_Another_Class_Finding()
         {
@@ -161,9 +154,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Assert.Equal(4, vendetta.Cost); // all-rogue hand: printed cost
             IPlayable neutral = InHand(game, "CS2_120"); // River Crocolisk (NEUTRAL)
             game.AuraUpdate();
-            // FINDING: engine reads NEUTRAL != ROGUE => cost 0.
-            // Expected per printed text: still 4. Got: 0.
-            Assert.Equal(0, vendetta.Cost);
+            Assert.Equal(4, vendetta.Cost);
             // Sanity: a real other-class card also makes it 0.
             IPlayable priestCard = InHand(game, "CS2_004"); // Power Word: Shield
             game.AuraUpdate();

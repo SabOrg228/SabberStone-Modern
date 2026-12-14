@@ -1648,7 +1648,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("BOT_291", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.DrawFromDeck(1, SelfCondition.IsTagValue(GameTag.COST, 5, RelaSign.GEQ))
+				PowerTask = ComplexTask.DrawFromDeck(1, new SelfCondition(p => p is Spell && p.Cost >= 5))
 			}));
 
 			// ---------------------------------------- MINION - SHAMAN
@@ -1796,7 +1796,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("BOT_246", new CardDef(new Power
 			{
-				PowerTask = new DamageTask(1, EntityType.ALLMINIONS)
+				PowerTask = new DamageTask(1, EntityType.ALLMINIONS, true)
 			}));
 
 			// ----------------------------------------- SPELL - SHAMAN
@@ -2195,7 +2195,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// RefTag:
 			// - RUSH = 1
 			// --------------------------------------------------------
-			cards.Add("BOT_067", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ_FRIENDLY_TARGET,0}}, new Power
+			cards.Add("BOT_067", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
 				PowerTask = ComplexTask.Create(
 					new AddEnchantmentTask("BOT_067e", EntityType.TARGET),
@@ -2822,7 +2822,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("BOT_550", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new ConditionTask(EntityType.SOURCE, new SelfCondition(p => p.Controller.HandZone.Any(i => i is Spell && p.Cost >= 5))),
+					new ConditionTask(EntityType.SOURCE, new SelfCondition(p => p.Controller.HandZone.Any(i => i is Spell && i.Cost >= 5))),
 					new FlagTask(true, new AddEnchantmentTask("BOT_550e", EntityType.SOURCE)))
 			}));
 

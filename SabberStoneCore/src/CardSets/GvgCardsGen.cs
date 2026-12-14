@@ -597,7 +597,7 @@ namespace SabberStoneCore.CardSets
 				{
 					TriggerSource = TriggerSource.FRIENDLY,
 					Condition = SelfCondition.IsRace(Race.MECHANICAL),
-					SingleTask = ComplexTask.DivineShield(EntityType.TARGET)
+					SingleTask = ComplexTask.DivineShield(EntityType.SOURCE)
 				}
 			}));
 
@@ -1269,7 +1269,11 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("GVG_015", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0}}, new Power
 			{
-				PowerTask = new DamageTask(3, EntityType.TARGET, true)
+				PowerTask = ComplexTask.Create(
+					new DamageTask(3, EntityType.TARGET, true),
+					new ConditionTask(EntityType.TARGET, new SelfCondition(p => p is ICharacter ch && ch.IsDead)),
+					new FlagTask(true, ComplexTask.DrawFromDeck(1, SelfCondition.IsSpell,
+						Standard.TheUnseenAtlasDrawCardsGen.IsSpellSchool(Standard.TheUnseenAtlasDrawCardsGen.ShadowSpellSchool))))
 			}));
 
 			// ---------------------------------------- SPELL - WARLOCK
@@ -2412,7 +2416,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("GVG_106e", new CardDef(new Power
 			{
-				Enchant = new OngoingEnchant(Effects.AttackHealth_N(21))
+				Enchant = new OngoingEnchant(Effects.AttackHealth_N(2))
 			}));
 
 			// ---------------------------------- ENCHANTMENT - NEUTRAL

@@ -367,8 +367,7 @@ namespace SabberStoneCore.CardSets.Standard
             cards["TOY_881"] = new CardDef(new Dictionary<PlayReq, int>
             {
                 { PlayReq.REQ_TARGET_TO_PLAY, 0 },
-                { PlayReq.REQ_MINION_TARGET, 0 },
-                { PlayReq.REQ_FRIENDLY_TARGET, 0 }
+                { PlayReq.REQ_MINION_TARGET, 0 }
             }, new Power
             {
                 PowerTask = new CustomTask((g, c, s, t, st) =>

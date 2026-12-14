@@ -697,8 +697,8 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("TRL_313", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
-				PowerTask = new DamageTask(4, EntityType.TARGET),
-				Aura = new AdaptiveCostEffect(1, TriggerType.TURN_START, triggerCondition: SelfCondition.ElementalPlayedLastTurn)
+				PowerTask = new DamageTask(4, EntityType.TARGET, true),
+				Aura = new AdaptiveCostEffect(p => 1, EffectOperator.SET, SelfCondition.ElementalPlayedLastTurn)
 			}));
 
 			// ------------------------------------------- SPELL - MAGE
@@ -977,6 +977,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.CAST_SPELL)
 					.SetTask(new SummonTask("TRL_131t"))
+					.SetSource(TriggerSource.FRIENDLY)
 					.GetTrigger()
 			}));
 
@@ -1798,7 +1799,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				PowerTask = ComplexTask.Create(
 					new DestroyTask(EntityType.TARGET),
-					new AddEnchantmentTask("TRL_249e", EntityType.ALLMINIONS))
+					new AddEnchantmentTask("TRL_249e", EntityType.MINIONS))
 			}));
 
 			// ---------------------------------------- SPELL - WARLOCK
@@ -1988,6 +1989,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.AFTER_PLAY_MINION)
 					.SetTask(new DamageTask(1, EntityType.TARGET))
+					.SetSource(TriggerSource.FRIENDLY)
 			}));
 
 		}

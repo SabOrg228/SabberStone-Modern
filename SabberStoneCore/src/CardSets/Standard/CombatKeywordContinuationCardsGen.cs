@@ -48,8 +48,8 @@ namespace SabberStoneCore.CardSets.Standard
 					new ApplyEffectTask(EntityType.TARGET, Effects.Attack_N(3), Effects.Health_N(3)),
 					new CustomTask((g, c, s, t, st) =>
 					{
-						foreach (Minion m in c.BoardZone.Concat(c.Opponent.BoardZone).Where(m => !ReferenceEquals(m, t)))
-							m.TakeDamage((IPlayable)s, 1);
+						foreach (Minion m in c.BoardZone.Concat(c.Opponent.BoardZone).Where(m => !m.Untouchable && !ReferenceEquals(m, t)))
+							Generic.DamageCharFunc.Invoke((IPlayable)s, m, 1, true);
 					})
 				)
 			}, friendly: true, targetToPlay: true);

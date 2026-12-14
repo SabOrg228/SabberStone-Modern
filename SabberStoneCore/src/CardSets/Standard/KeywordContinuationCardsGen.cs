@@ -947,8 +947,8 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 Aura = new AdaptiveCostEffect(p => 1, EffectOperator.SET,
                     SelfCondition.IsQuickdrawActive),
-                PowerTask = new DamageTask(4, EntityType.TARGET)
-            }, minion: true, enemy: true);
+                PowerTask = new DamageTask(4, EntityType.TARGET, true)
+            }, minion: true);
             cards["WW_384"] = Effect(new CustomTask((g, c, s, t, st) =>
             {
                 bool quickdraw = SelfCondition.IsQuickdrawActive.Eval((IPlayable)s);
@@ -971,7 +971,7 @@ namespace SabberStoneCore.CardSets.Standard
             cards["WW_403"] = MultiKeywordCardsGen.Targeted(new Power
             {
                 PowerTask = ComplexTask.Create(
-                    new DamageTask(3, EntityType.TARGET),
+                    new DamageTask(3, EntityType.TARGET, true),
                     MultiKeywordCardsGen.Quickdraw(AddOpponentNextCardCost()))
             }, optional: true);
             cards["WW_436"] = Effect(SummonTramCars());
