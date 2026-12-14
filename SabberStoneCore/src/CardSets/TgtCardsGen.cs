@@ -548,7 +548,7 @@ namespace SabberStoneCore.CardSets
 			{
 				Trigger = TriggerBuilder
 					.Type(TriggerType.TURN_END)
-					.SetTask(new DamageTask(1, EntityType.ALLMINIONS_NOSOURCE))
+					.SetTask(new DamageTask(1, EntityType.ENEMIES))
 					.GetTrigger()
 			}));
 

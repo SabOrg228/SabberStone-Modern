@@ -73,10 +73,11 @@ namespace SabberStoneCore.Auras
 						return;
 				}
 
-				foreach (IEffect eff in EnchantmentCard.Power.Enchant.Effects)
-				{
-					eff.RemoveFrom(_target);
-				}
+				// Silence already reset the minion's stats before this deferred cleanup.
+				if (Type != AuraType.SELF || !m.IsSilenced)
+					foreach (IEffect eff in EnchantmentCard.Power.Enchant.Effects)
+						eff.RemoveFrom(_target);
+
 				if (_currentInstance != null)
 				{
 					_currentInstance.Remove();
@@ -84,9 +85,7 @@ namespace SabberStoneCore.Auras
 						Game.PowerHistory.Add(PowerHistoryBuilder.TagChange(
 							m.Id, eff.Tag, m[eff.Tag]));
 				}
-				//if (_target != null)
-				//	for (int i = 0; i < Effects.Length; i++)
-				//		Effects[i].RemoveFrom(_target.AuraEffects);
+				return;
 			}
 
 			if (Type == AuraType.WEAPON)

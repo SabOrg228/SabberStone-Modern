@@ -1966,6 +1966,7 @@ namespace SabberStoneCore.CardSets
 			{
 				Trigger = new Trigger(TriggerType.TURN_START)
 				{
+					EitherTurn = true,
 					SingleTask = new AddEnchantmentTask("GVG_076a", EntityType.SOURCE)
 				}
 			}));

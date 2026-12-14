@@ -222,7 +222,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
         {
             Game game = CreateGame(CardClass.ROGUE, CardClass.PRIEST);
             Minion sensei = PlayMinionOnBoard(game, "GVG_027", 3); // Mech 2/2
-            Minion buddy = (Minion)Entity.FromCard(game.Player1, Cards.FromId("GVG_103"), zone: game.Player1.BoardZone); // 1/2 Mech
+            Minion buddy = (Minion)Entity.FromCard(game.Player1, Cards.FromId("GVG_078"), zone: game.Player1.BoardZone); // Mechanical Yeti has no turn trigger.
             int buddyAtk = buddy.AttackDamage;
             int buddyHp = buddy.Health;
             EndTurn(game);
