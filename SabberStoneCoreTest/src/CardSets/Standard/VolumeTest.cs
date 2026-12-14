@@ -374,8 +374,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			FixtureGameBuilder.Kill(game, squirrel);
 			Assert.Equal(4, CardPlayTestHelper.Count(game.Player1.DeckZone, "SW_439t"));
 			CardPlayTestHelper.PassRound(game);
-			Assert.Equal(3, CardPlayTestHelper.Count(game.Player1.DeckZone, "SW_439t"));
-			Assert.Single(BoardAndWeaponFixture.BoardOf(game.Player1, "SW_439t2"));
+			Assert.Empty(game.Player1.DeckZone);
+			Assert.Equal(4, CardPlayTestHelper.Count(game.Player1.BoardZone, "SW_439t2"));
 		}
 	}
 }

@@ -26,6 +26,29 @@ namespace SabberStoneCore.Actions
 		/// <summary>Draws one action may resolve; see <see cref="Game.DrawsThisAction"/>.</summary>
 		internal const int MaxDrawsPerAction = 1000;
 
+		// These tokens replace themselves after their topdeck effect. Other topdeck tasks
+		// may already draw a card or leave the drawn minion in hand.
+		private static bool DrawsReplacement(string id)
+		{
+			switch (id)
+			{
+				case "CAP_400t2t":
+				case "SW_439t":
+				case "SW_097t":
+				case "DMF_514t":
+				case "JAIL_386t":
+				case "JAIL_443t":
+				case "JAIL_879t":
+				case "JAIL_881t":
+				case "ONY_034t":
+				case "SW_311t":
+				case "ULD_286t":
+					return true;
+				default:
+					return false;
+			}
+		}
+
 		public static IPlayable DrawCard(Controller c, Card card)
 		{
 			return DrawCardBlock.Invoke(c, card);
@@ -106,7 +129,8 @@ namespace SabberStoneCore.Actions
 
 						// a Casts When Drawn spell leaves the hand; a minion with "When you draw this"
 						// (Flame Leviathan, Sea Reaver, Aranasi Broodmother) stays in it.
-						if (playable.Card.Type == CardType.SPELL)
+						bool replace = DrawsReplacement(playable.Card.Id);
+						if (playable.Card.Type == CardType.SPELL || replace)
 							c.SetasideZone.Add(c.HandZone.Remove(playable));
 
 						game.Log(LogLevel.INFO, BlockType.TRIGGER, "TOPDECK",
@@ -119,6 +143,8 @@ namespace SabberStoneCore.Actions
 						if (game.History)
 							game.PowerHistory.Add(
 								PowerHistoryBuilder.BlockEnd());
+						if (replace)
+							Draw(c);
 					}
 				}
 
@@ -224,7 +250,8 @@ namespace SabberStoneCore.Actions
 
 					// a Casts When Drawn spell leaves the hand; a minion with "When you draw this"
 					// (Flame Leviathan, Sea Reaver, Aranasi Broodmother) stays in it.
-					if (playable.Card.Type == CardType.SPELL)
+					bool replace = DrawsReplacement(playable.Card.Id);
+					if (playable.Card.Type == CardType.SPELL || replace)
 						c.SetasideZone.Add(c.HandZone.Remove(playable));
 
 					game.Log(LogLevel.INFO, BlockType.TRIGGER, "TOPDECK",
@@ -237,6 +264,8 @@ namespace SabberStoneCore.Actions
 					if (game.History)
 						game.PowerHistory.Add(
 							PowerHistoryBuilder.BlockEnd());
+					if (replace)
+						Draw(c);
 				}
 			}
 

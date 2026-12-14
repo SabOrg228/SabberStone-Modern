@@ -1468,6 +1468,7 @@ namespace SabberStoneCore.CardSets.Standard
 					.SetTask(ComplexTask.Create(
 						new RandomCardTask(CardType.MINION, CardClass.INVALID, Race.MURLOC),
 						new AddStackTo(EntityType.HAND)))
+					.SetSource(TriggerSource.FRIENDLY)
 					.SetCondition(SelfCondition.IsRace(Race.MURLOC))
 			}));
 
@@ -2379,7 +2380,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DAL_554", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.Conditional(SelfCondition.IsHandEmpty,
+				PowerTask = ComplexTask.Conditional(SelfCondition.IsDeckEmpty,
 					new SummonTask("DAL_554t", 6, SummonSide.ALTERNATE))
 			}));
 

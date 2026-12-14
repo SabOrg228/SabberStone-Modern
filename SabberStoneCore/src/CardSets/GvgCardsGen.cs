@@ -1288,7 +1288,7 @@ namespace SabberStoneCore.CardSets
 						RelaCondition.IsFriendly,
 						RelaCondition.IsOther(SelfCondition.IsRace(Race.DEMON))),
 					new FlagTask(true, new AddEnchantmentTask("GVG_019e", EntityType.TARGET)),
-					new FlagTask(false, new DamageTask(2, EntityType.TARGET)))
+					new FlagTask(false, new DamageTask(5, EntityType.TARGET)))
 			}));
 
 			// ---------------------------------------- SPELL - WARLOCK
@@ -1849,14 +1849,17 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("GVG_094", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.Create(
-					new FuncNumberTask(p =>
+				Trigger = new Trigger(TriggerType.TURN_END)
+				{
+					EitherTurn = true,
+					SingleTask = new CustomTask((g, c, s, t, st) =>
 					{
-						Controller controller = p.Controller;
-						int diffHands = 3 - controller.HandZone.Count;
-						return diffHands > 0 ? diffHands : 0;
-					}),
-					new EnqueueNumberTask(new DrawTask())),
+						Controller player = g.CurrentPlayer;
+						int missing = 3 - player.HandZone.Count;
+						for (int i = 0; i < missing; i++)
+							Generic.Draw(player);
+					})
+				}
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

@@ -29,7 +29,8 @@ namespace SabberStoneCore.CardSets.Standard
 		/// </summary>
 		private static readonly HashSet<string> NativePrepare = new HashSet<string>
 		{
-			"JAIL_718", "JAIL_435", "JAIL_913", "JAIL_998", "JAIL_909", "CATA_EVENT_400"
+			"JAIL_718", "JAIL_435", "JAIL_913", "JAIL_998", "JAIL_909", "CATA_EVENT_400",
+			"CATA_EVENT_401", "JAIL_395", "JAIL_457", "JAIL_890", "JAIL_912"
 		};
 
 		internal const string Jailbird = "JAIL_453";

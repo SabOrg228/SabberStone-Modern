@@ -361,7 +361,11 @@ namespace SabberStoneCore.CardSets
 					int count = 0;
 					ReadOnlySpan<Minion> span = p.Controller.BoardZone.GetSpan();
 					for (int i = 0; i < span.Length; i++)
-						if (span[i].IsRace(Race.MURLOC))
+						if (span[i] != p && !span[i].Untouchable && span[i].IsRace(Race.MURLOC))
+							count++;
+					span = p.Controller.Opponent.BoardZone.GetSpan();
+					for (int i = 0; i < span.Length; i++)
+						if (!span[i].Untouchable && span[i].IsRace(Race.MURLOC))
 							count++;
 					return count;
 				})

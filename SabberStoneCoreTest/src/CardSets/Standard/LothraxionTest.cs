@@ -191,8 +191,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Assert.All(game.Player1.DeckZone, card => Assert.Equal("DMF_514t", card.Card.Id));
             CardPlayTestHelper.PlayFromHand(game, "ETC_075");
 
-            Assert.Equal(2, CardPlayTestHelper.Count(game.Player1.BoardZone, "DMF_514t2"));
-            Assert.Single(game.Player1.DeckZone);
+            Assert.Equal(3, CardPlayTestHelper.Count(game.Player1.BoardZone, "DMF_514t2"));
+            Assert.Empty(game.Player1.DeckZone);
         }
 
         [Fact]

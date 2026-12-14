@@ -2179,7 +2179,9 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("GIL_624", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new ConditionTask(EntityType.SOURCE, SelfCondition.IsBoardCount(1)),
+					new ConditionTask(EntityType.SOURCE, new SelfCondition(p =>
+						!p.Controller.BoardZone.Any(m => m != p && !m.Untouchable && m.Card.Type == CardType.MINION) &&
+						!p.Controller.Opponent.BoardZone.Any(m => !m.Untouchable && m.Card.Type == CardType.MINION))),
 					new FlagTask(true, new AddEnchantmentTask("GIL_624e", EntityType.SOURCE)))
 			}));
 
@@ -2252,7 +2254,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("GIL_682", new CardDef(new Power
 			{
-				PowerTask = new SummonTask("GIL_682t", 2)
+				PowerTask = new SummonOpTask("GIL_682t", 2)
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

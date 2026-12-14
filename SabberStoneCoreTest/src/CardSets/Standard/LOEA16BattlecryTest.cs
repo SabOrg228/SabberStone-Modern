@@ -285,8 +285,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(3, CardPlayTestHelper.Count(game.Player1.DeckZone, "ULD_286t"));
 
 			CardPlayTestHelper.PassRound(game);
-			Assert.Equal(1, CardPlayTestHelper.Count(game.Player1.BoardZone, "CS2_120"));
-			Assert.Equal(2, CardPlayTestHelper.Count(game.Player1.DeckZone, "ULD_286t"));
+			Assert.Equal(3, CardPlayTestHelper.Count(game.Player1.BoardZone, "CS2_120"));
+			Assert.Equal(0, CardPlayTestHelper.Count(game.Player1.DeckZone, "ULD_286t"));
 			Assert.Equal(0, CardPlayTestHelper.Count(game.Player1.HandZone, "ULD_286t"));
 		}
 

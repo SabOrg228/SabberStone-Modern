@@ -499,7 +499,7 @@ namespace SabberStoneCore.CardSets
 				Trigger = new Trigger(TriggerType.TAKE_DAMAGE)
 				{
 					TriggerSource = TriggerSource.SELF,
-					SingleTask = new SummonTask("BRM_004t", SummonSide.RIGHT)
+					SingleTask = new SummonTask("BRM_022t", SummonSide.RIGHT)
 				}
 			}));
 

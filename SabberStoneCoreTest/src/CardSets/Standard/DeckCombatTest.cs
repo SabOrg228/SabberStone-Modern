@@ -218,11 +218,9 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game g = NewGame();
 			CardPlayTestHelper.Deck(g.Player2, Yeti, Agony, Agony, Agony);
 			CardPlayTestHelper.EndTurn(g);
-			Assert.Equal(1, g.Player2.Hero.Damage);
 			Assert.Equal(0, g.Player1.Hero.Damage);
-			CardPlayTestHelper.PlayFromHand(g, Inventor);
-			Assert.Equal(3, g.Player2.Hero.Damage);
-			CardPlayTestHelper.PlayFromHand(g, Inventor);
+			Assert.Empty(g.Player2.DeckZone);
+			Assert.Contains(g.Player2.HandZone, card => card.Card.Id == Yeti);
 			Assert.Equal(6, g.Player2.Hero.Damage);
 			Assert.Equal(3, g.Player2.Hero.Fatigue);
 			Assert.Equal(0, Count(g.Player2.HandZone, Agony));
