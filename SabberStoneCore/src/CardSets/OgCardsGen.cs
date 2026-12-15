@@ -345,7 +345,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("OG_216", new CardDef(new Power
 			{
-				DeathrattleTask = new EnqueueTask(2, new SummonTask("OG_216a", SummonSide.DEATHRATTLE))
+				DeathrattleTask = new SummonTask("OG_216a", 2, SummonSide.DEATHRATTLE)
 			}));
 
 			// ---------------------------------------- MINION - HUNTER

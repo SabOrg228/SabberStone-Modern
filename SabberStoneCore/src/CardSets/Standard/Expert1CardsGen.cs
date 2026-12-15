@@ -729,7 +729,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("EX1_534", new CardDef(new Power
 			{
-				DeathrattleTask = new EnqueueTask(2, new SummonTask("EX1_534t", SummonSide.DEATHRATTLE))
+				DeathrattleTask = new SummonTask("EX1_534t", 2, SummonSide.DEATHRATTLE)
 			}));
 
 			// ---------------------------------------- MINION - HUNTER

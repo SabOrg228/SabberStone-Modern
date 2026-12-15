@@ -288,7 +288,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("FP1_002", new CardDef(new Power
 			{
-				DeathrattleTask = new EnqueueTask(2, new SummonTask("FP1_002t", SummonSide.DEATHRATTLE))
+				DeathrattleTask = new SummonTask("FP1_002t", 2, SummonSide.DEATHRATTLE)
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

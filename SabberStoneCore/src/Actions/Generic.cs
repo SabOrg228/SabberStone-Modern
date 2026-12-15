@@ -388,7 +388,8 @@ namespace SabberStoneCore.Actions
 			}
 
 			if (g.History || power.Aura != null || power.Trigger != null || power.DeathrattleTask != null || enchantmentCard.Modular ||
-			    enchantmentCard.Id == "MAW_021e" || enchantmentCard.Id == "GDB_304e" || enchantmentCard.Id == "TTN_079e")
+			    enchantmentCard.Id == "MAW_021e" || enchantmentCard.Id == "GDB_304e" || enchantmentCard.Id == "TTN_079e" ||
+			    enchantmentCard.Id == "CATA_493e") // Duke counts existing bonuses on each zone entry.
 			{	// Create Enchantment instance Only when it is needed.
 				// As an owner entity for Auras, Triggers or Deathrattle tasks.
 				// We also maintain Modular (Magnetic) Enchantments for Kangor's Endless Army.

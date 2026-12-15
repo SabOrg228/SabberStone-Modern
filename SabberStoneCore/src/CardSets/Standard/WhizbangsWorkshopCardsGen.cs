@@ -233,7 +233,7 @@ namespace SabberStoneCore.CardSets.Standard
             });
             cards["TOY_606"] = new CardDef(new Power
             {
-                DeathrattleTask = new EnqueueTask(8, ComplexTask.DamageRandomTargets(1, EntityType.OP_MINIONS, 1))
+                DeathrattleTask = ComplexTask.Repeat(ComplexTask.DamageRandomTargets(1, EntityType.OP_MINIONS, 1), 8)
             });
             string[] stones = { "TOY_645", "TOY_645t", "TOY_645t1" };
             for (int i = 0; i < stones.Length; i++)
