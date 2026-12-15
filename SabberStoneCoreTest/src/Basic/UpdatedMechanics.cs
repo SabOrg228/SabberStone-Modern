@@ -163,21 +163,5 @@ namespace SabberStoneCoreTest.Basic
 			}
 		}
 
-		[Fact(Skip ="Not implemented.")]
-		public static void Transform()
-		{
-			// Shifter Zerus, Molten Blade, and Shifting Scroll
-			// all transform in your hand at the start of every turn.
-			// Following the 12.0 update, they will no longer keep any enchantments when they transform.
-			// This includes things like hand buffs and Emperor Thaurissan mana-cost discounts.
-			// => Implemented
-
-			// TODO:
-			// The impact on Voodoo Doll is a little different with the update.
-			// If you transform the minion that’s already been cursed by Voodoo Doll,
-			// the curse will be broken, and the transformed (and formerly cursed) minion
-			// will not be killed when Voodoo Doll dies. Silencing the cursed minion will also break the curse,
-			// in addition to silencing the Voodoo Doll.
-		}
 	}
 }

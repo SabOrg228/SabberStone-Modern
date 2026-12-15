@@ -5504,47 +5504,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		// --------------------------------------- MINION - NEUTRAL
-		// [CS2_203] Ironbeak Owl - COST:3 [ATK:2/HP:1] 
-		// - Race: beast, Fac: horde, Set: expert1, Rarity: common
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		// GameTag:
-		// - BATTLECRY = 1
-		// --------------------------------------------------------
-		// PlayReq:
-		// - REQ_MINION_TARGET = 0
-		// - REQ_TARGET_IF_AVAILABLE = 0
-		// --------------------------------------------------------
-		// RefTag:
-		// - SILENCE = 1
-		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
-		public void IronbeakOwl_CS2_203()
-		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player2HeroClass = CardClass.PRIEST,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-
-			IPlayable minion1 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Leper Gnome"));
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, minion1));
-
-			Assert.True(((Minion)minion1).HasDeathrattle);
-
-			IPlayable minion2 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Ironbeak Owl"));
-			game.Process(PlayCardTask.MinionTarget(game.CurrentPlayer, minion2, (ICharacter) minion1));
-
-			Assert.False(((Minion)minion1).HasDeathrattle);
-		}
-
-		// --------------------------------------- MINION - NEUTRAL
 		// [CS2_221] Spiteful Smith - COST:5 [ATK:4/HP:6] 
 		// - Fac: horde, Set: expert1, Rarity: common
 		// --------------------------------------------------------

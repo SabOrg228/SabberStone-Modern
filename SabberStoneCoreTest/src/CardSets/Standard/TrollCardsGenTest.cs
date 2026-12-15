@@ -4771,43 +4771,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		// --------------------------------------- MINION - NEUTRAL
-		// [TRL_535] Snapjaw Shellfighter - COST:5 [ATK:3/HP:8] 
-		// - Set: troll, Rarity: epic
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
-		public void SnapjawShellfighter_TRL_535()
-		{
-			// TODO SnapjawShellfighter_TRL_535 test
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player1Deck = new List<Card>()
-				{
-					Cards.FromName("Snapjaw Shellfighter"),
-				},
-				Player2HeroClass = CardClass.MAGE,
-				Shuffle = false,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			//var testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Snapjaw Shellfighter"));
-
-			Minion target1 = game.ProcessCard<Minion>("Wisp");
-			var testCard = (Minion)game.ProcessCard<Minion>("Snapjaw Shellfighter");
-			Minion target2 = game.ProcessCard<Minion>("Wisp");
-			Minion target3 = game.ProcessCard<Minion>("Wisp");
-
-			game.ProcessCard("Fireball", target1);
-			Assert.False(target1.IsDead);
-			Assert.Equal(6, testCard.Damage);
-		}
-
-		// --------------------------------------- MINION - NEUTRAL
 		// [TRL_537] Da Undatakah - COST:8 [ATK:8/HP:5] 
 		// - Set: troll, Rarity: legendary
 		// --------------------------------------------------------

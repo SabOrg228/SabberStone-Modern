@@ -3752,10 +3752,7 @@ namespace SabberStoneCore.CardSets
 			// - TAUNT = 1
 			// - BATTLECRY = 1
 			// --------------------------------------------------------
-			cards.Add("LOOT_998k", new CardDef(new Power
-			{
-				PowerTask = new ChangeEntityTask(EntityType.HAND, CardType.MINION, CardClass.INVALID, Rarity.LEGENDARY)
-			}));
+			cards.Add("LOOT_998k", Standard.MovementOfEnvyCardsGen.GoldenKobold());
 
 			// ---------------------------------------- SPELL - NEUTRAL
 			// [LOOT_526t] Darkness Candle (*) - COST:4

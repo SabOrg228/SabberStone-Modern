@@ -1977,36 +1977,6 @@ namespace SabberStoneCoreTest.CardSets
 		}
 
 		// ----------------------------------------- MINION - ROGUE
-		// [AT_029] Buccaneer - COST:1 [ATK:2/HP:1] 
-		// - Race: pirate, Set: tgt, Rarity: common
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
-		public void Buccaneer_AT_029()
-		{
-			// TODO Buccaneer_AT_029 test
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.ROGUE,
-				Player2HeroClass = CardClass.ROGUE,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			IPlayable testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Buccaneer"));
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, testCard));
-			IPlayable weapon = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Assassin's Blade"));
-			//game.Process(PlayCardTask.Any(game.CurrentPlayer, weapon));
-			game.Process(HeroPowerTask.Any(game.CurrentPlayer));
-			//Assert.Equal(1, game.CurrentPlayer.HandZone.Triggers.Count);
-			Assert.Equal(game.CurrentPlayer.Hero.Weapon.Card[GameTag.ATK] + 1,
-				game.CurrentPlayer.Hero.Weapon.AttackDamage);
-		}
-
-		// ----------------------------------------- MINION - ROGUE
 		// [AT_030] Undercity Valiant - COST:2 [ATK:3/HP:2] 
 		// - Set: tgt, Rarity: common
 		// --------------------------------------------------------
@@ -3568,53 +3538,6 @@ namespace SabberStoneCoreTest.CardSets
 			game.Player1.BaseMana = 10;
 			game.Player2.BaseMana = 10;
 			//var testCard = Generic.DrawCard(game.CurrentPlayer,Cards.FromName("Argent Horserider"));
-		}
-
-		// --------------------------------------- MINION - NEUTRAL
-		// [AT_088] Mogor's Champion - COST:6 [ATK:8/HP:5] 
-		// - Set: tgt, Rarity: rare
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		// GameTag:
-		// - FORGETFUL = 1
-		// --------------------------------------------------------
-		[Fact(Skip = "Unimplemented FORGETFUL mechanic")]
-		public void MogorsChampion_AT_088()
-		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player2HeroClass = CardClass.MAGE,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			IPlayable testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Mogor's Champion"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, testCard));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			IPlayable minion1 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Stonetusk Boar"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, minion1));
-			IPlayable minion2 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Stonetusk Boar"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, minion2));
-			IPlayable minion3 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Stonetusk Boar"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, minion3));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			Minion ttMin = game.CurrentOpponent.BoardZone[0];
-			game.Process(MinionAttackTask.Any(game.CurrentPlayer, testCard, ttMin));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			ttMin = game.CurrentOpponent.BoardZone[0];
-			game.Process(MinionAttackTask.Any(game.CurrentPlayer, testCard, ttMin));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			ttMin = game.CurrentOpponent.BoardZone[0];
-			game.Process(MinionAttackTask.Any(game.CurrentPlayer, testCard, ttMin));
-
-			Assert.True(game.CurrentOpponent.Hero.Health  < 30 || (minion1 as Minion).IsDead && (minion2 as Minion).IsDead && (minion3 as Minion).IsDead);
-			Assert.True(game.CurrentOpponent.Hero.Health == 30 || !((minion1 as Minion).IsDead && (minion2 as Minion).IsDead && (minion3 as Minion).IsDead));
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

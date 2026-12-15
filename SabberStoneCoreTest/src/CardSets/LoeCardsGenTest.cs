@@ -950,35 +950,6 @@ namespace SabberStoneCoreTest.CardSets
 			//var testCard = Generic.DrawCard(game.CurrentPlayer,Cards.FromName("Fierce Monkey"));
 		}
 
-		// --------------------------------------- WEAPON - WARRIOR
-		// [LOE_118] Cursed Blade - COST:1 [ATK:2/HP:0] 
-		// - Set: loe, Rarity: rare
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		// GameTag:
-		// - DURABILITY = 3
-		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
-		public void CursedBlade_LOE_118()
-		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.WARRIOR,
-				Player2HeroClass = CardClass.WARRIOR,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			IPlayable testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Cursed Blade"));
-			game.Process(PlayCardTask.Spell(game.CurrentPlayer, testCard));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			IPlayable spell = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Fireball"));
-			game.Process(PlayCardTask.SpellTarget(game.CurrentPlayer, spell, game.CurrentOpponent.Hero));
-			Assert.Equal(18, game.CurrentOpponent.Hero.Health);
-		}
 	}
 
 

@@ -3299,41 +3299,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		// --------------------------------------- MINION - WARRIOR
-		// [GIL_655] Festeroot Hulk - COST:5 [ATK:2/HP:7] 
-		// - Set: gilneas, Rarity: rare
-		// --------------------------------------------------------
-		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
-		public void FesterootHulk_GIL_655()
-		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.WARRIOR,
-				Player1Deck = new List<Card>()
-				{
-					Cards.FromName("Festeroot Hulk"),
-				},
-				Player2HeroClass = CardClass.WARRIOR,
-				Shuffle = false,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-
-			Minion test = game.ProcessCard<Minion>("Festeroot Hulk");
-			IPlayable m1 = game.ProcessCard("Stonetusk Boar");
-			IPlayable m2 = game.ProcessCard("Stonetusk Boar");
-
-			game.Process(MinionAttackTask.Any(game.CurrentPlayer, m1, game.CurrentOpponent.Hero));
-			Assert.Equal(3, test.AttackDamage);
-			game.Process(MinionAttackTask.Any(game.CurrentPlayer, m2, game.CurrentOpponent.Hero));
-			Assert.Equal(4, test.AttackDamage);
-		}
-
-		// --------------------------------------- MINION - WARRIOR
 		// [GIL_803] Militia Commander - COST:4 [ATK:2/HP:5] 
 		// - Set: gilneas, Rarity: rare
 		// --------------------------------------------------------

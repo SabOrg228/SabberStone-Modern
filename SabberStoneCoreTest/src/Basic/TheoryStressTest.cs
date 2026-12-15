@@ -505,54 +505,6 @@ namespace SabberStoneCoreTest.Basic
 			Assert.Equal(3, game.Player1.DeckZone.Count);
 		}
 
-		[Fact(Skip="Outdated")]
-		public static void ChangeEntityCostEnchantment()
-		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.ROGUE,
-				Player2HeroClass = CardClass.MAGE,
-				FillDecks = true
-			});
-
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-
-			Assert.Equal(4, game.CurrentPlayer.HandZone.Count);
-			game.ProcessCard("Swashburglar");
-			game.ProcessCard("Swashburglar");
-			game.ProcessCard("Swashburglar");
-			game.ProcessCard("Swashburglar");
-			game.ProcessCard("Swashburglar");
-
-			int[] costs = game.CurrentPlayer.HandZone.Skip(4).Select(p => p.Cost).ToArray();
-
-			game.ProcessCard("Ethereal Peddler", asZeroCost: true);
-			for (int i = 0; i < costs.Length; i++)
-			{
-				if (costs[i] > 2)
-					costs[i] -= 2;
-				else
-					costs[i] = 0;
-			}
-
-			// Cost -2 enchantments are applied to all the opponent-class cards in the hand.
-			Assert.Equal(costs, game.CurrentPlayer.HandZone.Skip(4).Select(p => p.Cost));
-
-			// Play Golden Kobold to ChangeEntity the whole hand.
-			//game.ProcessCard("Golden Kobold", asZeroCost: true);
-			IPlayable kobold = Generic.DrawCard(game.CurrentPlayer, Cards.FromId("LOOT_998k"));
-			kobold.Cost = 0;
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, kobold));
-			Assert.True(game.CurrentPlayer.HandZone.ToList()
-				.TrueForAll(p => p.Card.Rarity == Rarity.LEGENDARY && p.Card.Type == CardType.MINION));
-
-			// Test if the cost enchantment remains as it is.
-			Assert.True(game.CurrentPlayer.HandZone.Skip(4).ToList()
-				.TrueForAll(p => p.Cost == (p.Card.Cost - 2 > 0 ? p.Card.Cost - 2 : 0)));
-		}
-
 		[Fact]
 		public static void ChangeEntityCostAura()
 		{

@@ -147,6 +147,23 @@ namespace SabberStoneCore.CardSets.Standard
 
 		private static bool IsBeastOrUndead(Card p) => p.IsRace(Race.BEAST) || p.IsRace(Race.UNDEAD);
 
+		internal static CardDef GoldenKobold() => new CardDef(new Power
+		{
+			PowerTask = new CustomTask((g, c, s, t, st) =>
+			{
+				int count = c.HandZone.Count;
+				foreach (IPlayable card in c.HandZone.ToList())
+					Generic.RemoveFromZone(c, card);
+				for (int i = 0; i < count; i++)
+				{
+					Card legendary = M63.RandomCard(g, p => p.Type == CardType.MINION && p.Rarity == Rarity.LEGENDARY);
+					IPlayable added = legendary == null ? null : M64.AddCopy(c, s, legendary);
+					if (added != null)
+						M85.ReduceCost(g, s, added, 1);
+				}
+			})
+		});
+
 		internal static void AddAll(IDictionary<string, CardDef> cards)
 		{
 			// [ETC_085] Symphony of Sins - Discover and play a Movement. Shuffle the other 6 into your deck.
@@ -373,22 +390,7 @@ namespace SabberStoneCore.CardSets.Standard
 				})
 			});
 			// [VAC_702t4] Golden Kobold - Taunt. Battlecry: Replace your hand with Legendary minions. They cost (1) less.
-			cards["VAC_702t4"] = new CardDef(new Power
-			{
-				PowerTask = new CustomTask((g, c, s, t, st) =>
-				{
-					int count = c.HandZone.Count;
-					foreach (IPlayable card in c.HandZone.ToList())
-						Generic.RemoveFromZone(c, card);
-					for (int i = 0; i < count; i++)
-					{
-						Card legendary = M63.RandomCard(g, p => p.Type == CardType.MINION && p.Rarity == Rarity.LEGENDARY);
-						IPlayable added = legendary == null ? null : M64.AddCopy(c, s, legendary);
-						if (added != null)
-							M85.ReduceCost(g, s, added, 1);
-					}
-				})
-			});
+			cards["VAC_702t4"] = GoldenKobold();
 
 			// [AV_317] Tamsin's Phylactery - Discover a friendly Deathrattle minion that died this game. Give your minions its Deathrattle.
 			// Replays: the pick goes to the hand, every friendly minion gets AV_317e (TAG_SCRIPT_DATA_NUM_1 = the pick).
