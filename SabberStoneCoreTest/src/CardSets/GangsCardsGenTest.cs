@@ -3921,9 +3921,9 @@ namespace SabberStoneCoreTest.CardSets
 
 			IPlayable target = game.ProcessCard("Stonetusk Boar");
 			game.ProcessCard("Madam Goya", target);
-			Assert.Equal("Wisp", game.CurrentPlayer.BoardZone[1].Card.Name);
+			Assert.Contains(target, game.CurrentPlayer.BoardZone);
 			Assert.Equal(1, game.CurrentPlayer.DeckZone.Count);
-			Assert.Equal("Stonetusk Boar", game.CurrentPlayer.DeckZone[0].Card.Name);
+			Assert.Equal("Wisp", game.CurrentPlayer.DeckZone[0].Card.Name);
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

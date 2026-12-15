@@ -65,6 +65,8 @@ namespace SabberStoneCore.Model.Zones
 			((Playable)entity).CostAtLastFriendlyPlay = -1;
 			((Playable)entity).HasPlayedHigherCostWhileHeld = false;
 			CardSets.Standard.CardEventCounters.OnEnterHand(entity);
+			if (Game.Turn > 0 && !Cards.IsClassOrNeutral(entity.Card, CardClass.ROGUE))
+				Controller[Controller.NonRogueCardsAdded]++;
 			CardSets.Standard.SunkenCardsGen.ResetHeldSpells(entity);
 			CardSets.Standard.SpaceOpeningCardsGen.OnEnterHand(entity);
 			CardSets.Standard.LightOfTheNewMoonCardsGen.UpdateElementalHint(entity, Game.CurrentPlayer == Controller);

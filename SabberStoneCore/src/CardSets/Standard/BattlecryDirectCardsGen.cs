@@ -491,33 +491,36 @@ namespace SabberStoneCore.CardSets.Standard
                 })
             });
 
-            // DRG_099 Kronx Dragonhoof:
-            //   Battlecry: Draw Galakrond. If you're already Galakrond, unleash
-            //   a Devastation: deal 5 damage to all enemy minions and 5 to the
-            //   enemy hero.
-            //
-            // Galakrond cards are identified by MAIN_GALAKROND / GALAKROND_HERO_CARD
-            // tags in the frozen snapshot; the invocation state (you already are
-            // Galakrond) is the hero's GALAKROND_IN_PLAY tag. If no Galakrond is
-            // left in the deck, the Devastation branch still fires -- that matches
-            // the Hearthstone behaviour where Kronx works even with no Galakrond
-            // left (it summons Devastation via the Galakrond hero power).
+            // Kronx draws Galakrond or offers a Devastation if already transformed.
             cards["DRG_099"] = new CardDef(new Power
             {
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    IPlayable galakrond = c.DeckZone.FirstOrDefault(p =>
-                        p.Card[GameTag.MAIN_GALAKROND] == 1 && !p.ToBeDestroyed);
-                    if (galakrond != null)
-                        Generic.Draw(c, galakrond);
-                    if (c.Hero[GameTag.GALAKROND_IN_PLAY] == 1)
+                    if (InvokeMechanics.IsGalakrondInPlay(c))
                     {
-                        foreach (Minion m in c.Opponent.BoardZone.GetAll().ToList())
-                            Generic.DamageCharFunc.Invoke((IPlayable)s, m, 5, false);
-                        Generic.DamageCharFunc.Invoke((IPlayable)s, c.Opponent.Hero, 5, false);
+                        Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.KEEP,
+                            new[] { "DRG_099t1", "DRG_099t2", "DRG_099t3", "DRG_099t4" }.Select(Cards.FromId).ToArray(),
+                            new CustomTask((game, owner, kronx, choice, stack) =>
+                                choice.Card.Power.PowerTask.Process(game, owner, kronx, null, stack)));
+                        return;
                     }
+                    var cardsInDeck = c.DeckZone.Where(p => InvokeMechanics.IsGalakrond(p.Card.Id) && !p.ToBeDestroyed).ToArray();
+                    if (cardsInDeck.Length == 0) return;
+                    g.OnRandomHappened(cardsInDeck.Length > 1);
+                    Generic.Draw(c, cardsInDeck[g.Random.Next(cardsInDeck.Length)]);
                 })
             });
+
+            cards["DRG_099t1"] = new CardDef(new Power
+            {
+                PowerTask = ComplexTask.Create(new DamageTask(5, EntityType.OP_HERO), new HealTask(5, EntityType.HERO))
+            });
+            cards["DRG_099t2"] = new CardDef(new Power { PowerTask = new SummonTask("DRG_099t2t") });
+            cards["DRG_099t3"] = new CardDef(new Power
+            {
+                PowerTask = new AddEnchantmentTask("DRG_099t3e", EntityType.MINIONS_NOSOURCE)
+            });
+            cards["DRG_099t4"] = new CardDef(new Power { PowerTask = new DamageTask(5, EntityType.ALLMINIONS_NOSOURCE) });
 
             // DRG_208 Valdris Felgorge:
             //   Battlecry: Increase your maximum hand size to 12. Draw 4 cards.
@@ -609,23 +612,13 @@ namespace SabberStoneCore.CardSets.Standard
 
             // BOT_543 Omega Mind:
             //   Battlecry: If you have 10 Mana Crystals, your spells have Lifesteal this turn.
-            //   Realised as a one-turn Lifesteal enchant on the hero (the engine's
-            //   Aura stack cannot carry keyword effects to spell cards;).
             cards["BOT_543"] = new CardDef(new Power
             {
-                PowerTask = ComplexTask.Create(
-                    new ConditionTask(EntityType.SOURCE, SelfCondition.IsManaCrystalFull),
-                    new FlagTask(true,
-                        new AddEnchantmentTask("BOT_543e", EntityType.HERO)))
-            });
-            cards["BOT_543e"] = new CardDef(new Power
-            {
-                Enchant = new Enchant(Effects.Lifesteal)
+                PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    IsOneTurnEffect = true
-                }
+                    if (c.BaseMana >= 10) c[Spell.LifestealTurn] = g.Turn;
+                })
             });
-
             // DRG_207 Abyssal Summoner:
             //   Battlecry: Summon a Demon with Taunt and stats equal to your hand size.
             cards["DRG_207"] = new CardDef(new Power

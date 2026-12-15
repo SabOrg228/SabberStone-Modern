@@ -599,7 +599,7 @@ namespace SabberStoneCore.Tasks
 
 				IList<Card> playedCards = c.PlayHistory
 					.Select(e => e.SourceCard)
-					.Where(card => card.Class != CardClass.NEUTRAL && card.Class != c.Hero.Card.Class)
+					.Where(card => !Cards.IsClassOrNeutral(card, c.HeroClass))
 					.ToArray()
 					.Shuffle(g.Random);
 
@@ -1147,11 +1147,11 @@ namespace SabberStoneCore.Tasks
 
 				var cards = Cards.FormatTypeClassCards(game.FormatType)[randClass].Where(p => p.Class == randClass && !p.IsQuest).ToArray();
 
-				// replace cards in hand
-				for (int i = 0; i < controller.HandZone.Count; i++)
+				// Replace backwards so removal cannot skip a neighbouring card.
+				for (int i = controller.HandZone.Count - 1; i >= 0; i--)
 				{
 					IPlayable entity = controller.HandZone[i];
-					if (entity.Card.Class != CardClass.WARLOCK) continue;
+					if (!Cards.IsClassCard(entity.Card, CardClass.WARLOCK)) continue;
 					controller.HandZone.Remove(entity);
 					controller.SetasideZone.Add(entity);
 					var tags = new EntityData();
@@ -1171,12 +1171,12 @@ namespace SabberStoneCore.Tasks
 				for (int i = controller.DeckZone.Count - 1; i >= 0; i--)
 				{
 					IPlayable entity = controller.DeckZone[i];
+					if (!Cards.IsClassCard(entity.Card, CardClass.WARLOCK)) continue;
 					controller.DeckZone.Remove(entity);
 					controller.SetasideZone.Add(entity);
-					if (entity.Card.Class != CardClass.WARLOCK) continue;
 
 					Card randCard = cards.Choose(rnd);
-					IPlayable newEntity = Entity.FromCard(in controller, in randCard, null, controller.DeckZone);
+					IPlayable newEntity = Entity.FromCard(in controller, in randCard, null, controller.DeckZone, -1, i);
 					newEntity.NativeTags.Add(GameTag.DISPLAYED_CREATOR, source.Id);
 
 					//Enchantment.GetInstance(Controller, (IPlayable) Source, newEntity, EnchantmentCard);

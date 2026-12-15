@@ -824,7 +824,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("UNG_011", new CardDef(new Power
 			{
-				PowerTask = new DiscoverTask(DiscoverType.SECRET)
+				PowerTask = SpecificTask.ArcaneKeysmith
 			}));
 
 			// --------------------------------------- MINION - PALADIN
@@ -1427,20 +1427,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("UNG_061", new CardDef(new Power
 			{
-				// TODO: possible performance hit
-				Aura = new AdaptiveCostEffect(p =>
-				{
-					List<PlayHistoryEntry> history = p.Controller.PlayHistory;
-					CardClass heroClass = p.Controller.HeroClass;
-					int count = 0;
-					for (int i = 0; i < history.Count; i++)
-						if (history[i].SourceCard.Class != heroClass)
-							count++;
-					return count;
-				})
-				//{
-				//	UpdateTrigger = (TriggerType.AFTER_PLAY_CARD, TriggerSource.FRIENDLY, null)
-				//}
+				Aura = new AdaptiveCostEffect(p => p.Controller[Controller.NonRogueCardsAdded])
 			}));
 
 		}

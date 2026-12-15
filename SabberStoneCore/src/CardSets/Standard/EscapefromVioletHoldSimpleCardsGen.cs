@@ -142,7 +142,7 @@ namespace SabberStoneCore.CardSets.Standard
 			});
 
 			// [JAIL_703] Gullible Guard - Deathrattle: You can say Sorry this game. (No board effect.)
-			cards["JAIL_703"] = new CardDef(new Power { DeathrattleTask = new CustomTask((g, c, s, t, st) => { }) });
+			cards["JAIL_703"] = new CardDef(new Power { DeathrattleTask = new CustomTask((g, c, s, t, st) => c[(GameTag)91052] = 1) });
 
 			// [JAIL_123] Breakout Architect - Battlecry: Discover a spell that costs (5) or more. It casts twice when played.
 			cards["JAIL_123"] = new CardDef(new Power

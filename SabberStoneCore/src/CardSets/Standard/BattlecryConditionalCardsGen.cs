@@ -439,13 +439,18 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    HeroPower myHp = c.Hero.HeroPower;
-                    HeroPower opHp = c.Opponent.Hero.HeroPower;
-                    c.Hero.HeroPower = opHp;
-                    if (opHp != null) opHp.Controller = c;
-                    c.Opponent.Hero.HeroPower = myHp;
-                    if (myHp != null) myHp.Controller = c.Opponent;
+                    SwapPowers(c);
+                    Generic.AddEnchantmentBlock(g, Cards.FromId("DRG_401e"), (IPlayable)s, c);
                 })
+            });
+            cards["DRG_401e"] = new CardDef(new Power
+            {
+                Trigger = new Trigger(TriggerType.TURN_START)
+                {
+                    TriggerSource = TriggerSource.FRIENDLY,
+                    RemoveAfterTriggered = true,
+                    SingleTask = new CustomTask((g, c, s, t, st) => SwapPowers(c))
+                }
             });
 
             // DRG_402 Sathrovarr:
@@ -652,7 +657,26 @@ namespace SabberStoneCore.CardSets.Standard
             //   Battlecry: Discover a spell or pick a mystery choice.
             cards["ULD_209"] = new CardDef(new Power
             {
-                PowerTask = new DiscoverTask(DiscoverType.SPELL)
+                PowerTask = new CustomTask((g, c, s, t, st) =>
+                {
+                    var offers = EmeraldDreamMechanics.DiscoverChoices(g, c, p => p.Type == CardType.SPELL);
+                    if (offers.Length == 0) return;
+                    Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.KEEP,
+                        offers.Concat(new[] { Cards.FromId("ULD_209t") }).ToArray(),
+                        new CustomTask((game, owner, source, pick, stack) =>
+                        {
+                            Card result = pick.Card;
+                            if (result.Id == "ULD_209t")
+                            {
+                                var pool = EmeraldDreamMechanics.FormatPool(game)
+                                    .Where(p => p.Type == CardType.SPELL && Cards.CanGenerate(p) && Cards.IsClassOrNeutral(p, owner.HeroClass)).ToArray();
+                                if (pool.Length == 0) return;
+                                game.OnRandomHappened(pool.Length > 1);
+                                result = pool[game.Random.Next(pool.Length)];
+                            }
+                            BreakingOutMechanics.AddToHand(owner, source, result);
+                        }));
+                })
             });
 
             // ULD_236 Tortollan Pilgrim:
@@ -787,5 +811,15 @@ namespace SabberStoneCore.CardSets.Standard
                 { PlayReq.REQ_FRIENDLY_TARGET, 0 }
             };
         }
+        private static void SwapPowers(Controller c)
+        {
+            var mine = c.Hero.HeroPower;
+            var theirs = c.Opponent.Hero.HeroPower;
+            c.Hero.HeroPower = theirs;
+            c.Opponent.Hero.HeroPower = mine;
+            if (theirs != null) theirs.Controller = c;
+            if (mine != null) mine.Controller = c.Opponent;
+        }
+
     }
 }

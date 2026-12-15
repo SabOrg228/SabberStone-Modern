@@ -192,7 +192,7 @@ namespace SabberStoneCore.CardSets.Standard
 		internal static void UpdateDeployment(IPlayable playable)
 		{
 			if (StarshipMechanics.Launches(playable.Controller) > 0 &&
-				(playable.Card.Id == "SC_413" || playable.Card.Id == "SC_414"))
+				(playable.Card.Id == "SC_412" || playable.Card.Id == "SC_413" || playable.Card.Id == "SC_414"))
 				Generic.ChangeEntityBlock(playable.Controller, playable, Cards.FromId(playable.Card.Id + "t"), false);
 		}
 

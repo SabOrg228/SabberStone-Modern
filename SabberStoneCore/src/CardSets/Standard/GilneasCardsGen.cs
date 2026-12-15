@@ -1640,12 +1640,15 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("GIL_537", new CardDef(new Power
 			{
-				// TODO [GIL_537] Deadly Arsenal && Test: Deadly Arsenal_GIL_537
-				// RevealCardBlock
 				PowerTask = ComplexTask.Create(
 					new IncludeTask(EntityType.DECK),
 					new FilterStackTask(SelfCondition.IsWeapon),
 					new RandomTask(1, EntityType.STACK),
+					new CustomTask((g, c, s, t, st) =>
+					{
+						var weapon = st.Playables.FirstOrDefault();
+						if (weapon != null) Generic.RevealCardBlock((IPlayable)s, weapon);
+					}),
 					new GetGameTagTask(GameTag.ATK, EntityType.STACK),
 					new DamageNumberTask(EntityType.ALLMINIONS, true))
 			}));

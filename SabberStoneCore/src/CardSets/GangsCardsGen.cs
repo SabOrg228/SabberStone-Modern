@@ -2139,17 +2139,19 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("CFM_672", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0},{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ_FRIENDLY_TARGET,0}}, new Power
 			{
-				PowerTask = ComplexTask.Create(
-					new ConditionTask(EntityType.TARGET, SelfCondition.IsInZone(Zone.PLAY)),
-					new FlagTask(true, ComplexTask.Create(
-						new ConditionTask(EntityType.SOURCE, SelfCondition.HasMinionInDeck()),
-						new FlagTask(true, ComplexTask.Create(
-							new IncludeTask(EntityType.DECK),
-								new FilterStackTask(SelfCondition.IsMinion),
-								new RandomTask(1, EntityType.STACK),
-								new RemoveFromDeck(EntityType.STACK),
-								new MoveToDeck(EntityType.TARGET),
-								new SummonTask())))))
+				PowerTask = new CustomTask((g, c, s, t, st) =>
+				{
+					if (t == null) return;
+					foreach (var copy in c.DeckZone.GetAll())
+					{
+						if (c.BoardZone.IsFull) break;
+						if (copy is Minion m && m.Card.Id == t.Card.Id)
+						{
+							c.DeckZone.Remove(m);
+							Actions.Generic.SummonBlock.Invoke(g, m, -1, s);
+						}
+					}
+				})
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

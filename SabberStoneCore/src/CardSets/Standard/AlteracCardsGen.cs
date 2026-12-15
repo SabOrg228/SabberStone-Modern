@@ -196,8 +196,11 @@ namespace SabberStoneCore.CardSets.Standard
 				PowerTask = new CustomTask((game, controller, source, target, stack) =>
 				{
 					Spell spell = DrawSpell(game, controller);
-					int damage = spell?.Card[GameTag.SPELL_SCHOOL] == Fel ? 3 : 2;
-					new DamageTask(damage, EntityType.ENEMIES, true).Process(game, controller, source, target);
+					// Each marked damage value receives the bonus before the hit.
+					int damage = Generic.SpellDamageAmount((Spell)source, 2);
+					if (spell?.Card[GameTag.SPELL_SCHOOL] == Fel)
+						damage += Generic.SpellDamageAmount((Spell)source, 1);
+					new DamageTask(damage, EntityType.ENEMIES).Process(game, controller, source, target);
 				})
 			});
 			cards["AV_284"] = new CardDef(new Power

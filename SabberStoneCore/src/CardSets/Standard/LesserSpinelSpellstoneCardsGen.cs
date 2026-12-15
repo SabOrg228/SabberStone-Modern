@@ -333,7 +333,7 @@ namespace SabberStoneCore.CardSets.Standard
                 bool hasMinion = c.DeckZone.Any(p => p.Card.Type == CardType.MINION);
                 for (int i = 0; i < 3; i++)
                 {
-                    IPlayable drawn = StrangeEnergyMinionsCardsGen.DrawWhere(g, c, p => true);
+                    IPlayable drawn = Generic.Draw(c);
                     if (!hasMinion && drawn != null)
                         Effects.ReduceCost(3).ApplyTo(drawn);
                 }

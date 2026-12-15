@@ -405,8 +405,9 @@ namespace SabberStoneCore.CardSets.Standard
 
             cards["RLK_815"] = Effect((g, c, s, t, st) =>
             {
-                int damage = UndeadDiedAfterLastTurn(c) ? 4 : 2;
-                new DamageTask(damage, EntityType.ENEMIES, true).Process(g, c, s, null, st);
+                int damage = Generic.SpellDamageAmount((Spell)s, 2);
+                if (UndeadDiedAfterLastTurn(c)) damage *= 2;
+                new DamageTask(damage, EntityType.ENEMIES).Process(g, c, s, null, st);
             });
 
             cards["RLK_817"] = Effect((g, c, s, t, st) =>

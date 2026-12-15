@@ -113,6 +113,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		{
 			Game g = Bob(out Minion _);
 			CardPlayTestHelper.Pick(g, 1);
+			CardPlayTestHelper.Pick(g);
 			Assert.Equal(Yeti, Assert.Single(g.Player1.HandZone).Card.Id);
 			Assert.Equal(3, g.Player2.HandZone.Count(p => p.Card.Id == "GAME_005"));
 		}

@@ -50,6 +50,10 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 Aura = new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(1))
             });
+            cards["SC_412t"] = new CardDef(new Power
+            {
+                Aura = new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(2), Effects.Rush)
+            });
 
             // ETC_337 Funkfin: Your minions with Divine Shield have +2 Attack.
             cards["ETC_337"] = new CardDef(new Power

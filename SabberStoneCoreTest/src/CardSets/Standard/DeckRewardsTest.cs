@@ -23,7 +23,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Contains(contents, card => card.Card.Rarity != Rarity.COMMON);
 			Assert.All(contents, card =>
 			{
-				Assert.Contains(card.Card.Set, Cards.StandardSets);
+				Assert.Contains(card.Card.Set, new[] { CardSet.EMERALD_DREAM, CardSet.THE_LOST_CITY, CardSet.TIME_TRAVEL,
+					CardSet.CATACLYSM, CardSet.ESCAPEFROM_VIOLET_HOLD, CardSet.BE });
 				Assert.NotEqual(CardSet.CORE, card.Card.Set);
 				Assert.IsNotType<HandZone>(card.Zone);
 			});

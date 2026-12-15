@@ -29,12 +29,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
     //            on the battlefield." -> Power empty (TODO stub), not playable
     //   ULD_214 Sandstorm Titan -> "<b>Reborn</b> Your opponent's cards cost
     //            (1) less." -> Power empty, not playable
-    //   OG_118 Renounce Darkness -> "Replace your Hero Power and Warlock cards
-    //            with another class's." -> SpecificTask.RenonunceDarkness uses
-    //            a for-index loop over HandZone while Remove+Add shifting
-    //            positions inside the loop, so only about half of the Warlock
-    //            cards get replaced when 2+ are in hand (repro: 2 Warlock cards
-    //            -> 1 replaced, 1 stays Warlock).
     public sealed class VendettaTest
     {
         private static Game CreateGame(CardClass playerClass, CardClass opponentClass = CardClass.PRIEST)
@@ -161,9 +155,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Assert.Equal(0, vendetta.Cost);
         }
 
-        // OG_118 Renounce Darkness: FINDING — the engine replaces only about
-        // half of the Warlock cards in hand. Printed text says "Replace your
-        // Hero Power and Warlock cards with another class's" (all of them).
         [Fact]
         public void OG_118_Only_Some_Warlock_Cards_Replaced_Finding()
         {
@@ -206,15 +197,13 @@ namespace SabberStoneCoreTest.CardSets.Standard
             IPlayable renounce = InHand(game, "OG_118");
             game.AuraUpdate();
             int warlockBefore = game.Player1.HandZone.GetAll().Count(p => p.Card.Class == CardClass.WARLOCK);
-            Assert.True(warlockBefore >= 3, $"expected >=3 Warlock cards in hand, got {warlockBefore}");
+            Assert.Equal(4, warlockBefore);
             game.Player1.UsedMana = 0;
             Assert.True(game.Process(PlayOption(game, renounce)));
             game.AuraUpdate();
             int warlockAfter = game.Player1.HandZone.GetAll().Count(p => p.Card.Class == CardClass.WARLOCK);
-            // FINDING: at least one Warlock card must remain (engine only replaced
-            // about half). Expected per printed text: 0. Got: warlockAfter > 0.
-            Assert.True(warlockAfter > 0, "expected at least one Warlock card to survive (engine bug)");
-            Assert.True(warlockAfter < warlockBefore, "engine should have replaced some Warlock cards");
+            Assert.Equal(0, warlockAfter);
+            Assert.Equal(3, game.Player1.HandZone.Count);
         }
     }
 }

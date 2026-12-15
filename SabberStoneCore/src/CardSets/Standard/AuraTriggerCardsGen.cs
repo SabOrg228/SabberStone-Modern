@@ -220,15 +220,7 @@ namespace SabberStoneCore.CardSets.Standard
             //   All minions have a 50% chance to attack the wrong enemy.
             cards["GVG_112"] = new CardDef(new Power
             {
-                Trigger = new Trigger(TriggerType.ATTACK)
-                {
-                    TriggerSource = TriggerSource.ALL,
-                    SingleTask = new CustomTask((g, c, s, t, st) =>
-                    {
-                        if (g.CurrentEventData?.EventSource is Minion m)
-                            m[GameTag.FORGETFUL] = 1;
-                    })
-                }
+                Aura = new Aura(AuraType.CONTROLLERS, new Effect(GameTag.FORGETFUL, EffectOperator.ADD, 1))
             });
 
             // GVG_122 Wee Spellstopper:

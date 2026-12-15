@@ -185,14 +185,21 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
-					List<Minion> enemies = c.Opponent.BoardZone.ToList();
-					if (enemies.Count > 0)
+					var enemies = c.Opponent.BoardZone.Where(m => !m.Untouchable && !m.ToBeDestroyed).Select(m => m.Id).ToList();
+					if (enemies.Count == 0) return;
+					Generic.QueueChoice(c, new Choice(c)
 					{
-						g.OnRandomHappened(enemies.Count > 1);
-						ToHand(c, enemies[g.Random.Next(enemies.Count)].Card, s);
-					}
-					for (int i = 0; i < 3; i++)
-						ToHand(c.Opponent, Cards.FromId("GAME_005"), s);
+						ChoiceType = ChoiceType.GENERAL,
+						ChoiceAction = ChoiceAction.KEEP,
+						Choices = enemies,
+						SourceId = s.Id,
+						AfterChooseTask = new CustomTask((game, owner, source, pick, stack) =>
+						{
+							ToHand(owner, pick.Card, source);
+							for (int i = 0; i < 3; i++)
+								ToHand(owner.Opponent, Cards.FromId("GAME_005"), source);
+						})
+					});
 				})
 			});
 			// [BG31_BOBt3] Refresh the Tavern - Discover a 3-Cost minion. Refresh 3 Mana Crystals.

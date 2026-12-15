@@ -290,7 +290,7 @@ namespace SabberStoneCore.CardSets.Standard
 					}
 				})
 			});
-			cards["EDR_874e"] = new CardDef(new Power { Enchant = new Enchant(new Effect(GameTag.SPELLPOWER, EffectOperator.ADD, 1)) });
+			cards["EDR_874e"] = new CardDef(new Power { Enchant = new Enchant(new Effect(EmeraldDreamMechanics.OwnSpellDamage, EffectOperator.ADD, 1)) });
 
 			// [FIR_906] Overheat - Give your minions +1/+1. Discard a random Nature spell to give them +1/+1 more.
 			cards["FIR_906"] = new CardDef(new Power
@@ -488,12 +488,9 @@ namespace SabberStoneCore.CardSets.Standard
 			// [BT_129] Germination - Summon a copy of a friendly minion. Give the copy Taunt.
 			cards["BT_129"] = new CardDef(FriendlyMinion, new Power
 			{
-				PowerTask = new CustomTask((g, c, s, t, st) =>
-				{
-					if (!(t is Minion m)) return;
-					Minion copy = M85.Summon(g, c, s, m.Card);
-					if (copy != null) M74.Enchant(g, s, copy, "BT_129e");
-				})
+				PowerTask = ComplexTask.Create(
+					new SummonCopyTask(EntityType.TARGET, addToStack: true),
+					new AddEnchantmentTask("BT_129e", EntityType.STACK))
 			});
 			cards["BT_129e"] = new CardDef(new Power { Enchant = new Enchant(Effects.TauntEff) });
 

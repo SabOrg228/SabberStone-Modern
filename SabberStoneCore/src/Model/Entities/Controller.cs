@@ -49,6 +49,8 @@ namespace SabberStoneCore.Model.Entities
 		/// during the game. Can be empty.
 		/// </summary>
 		public HandZone HandZone;
+		internal const GameTag NonRogueCardsAdded = (GameTag)91053;
+		public bool CanEmoteSorry => this[(GameTag)91052] != 0;
 
 		/// <summary>
 		/// The minions friendly to this player.
@@ -765,6 +767,9 @@ namespace SabberStoneCore.Model.Entities
 			// Returns 0 Array if there is no available target
 			Character[] GetTargets(Card card, IPlayable source = null)
 			{
+				if (card.Id == "CATA_161")
+					return GetFriendlyMinions().Concat(HandZone.OfType<Minion>()
+						.Where(m => m != source && m.Card.Type == CardType.MINION)).ToArray();
 				if (card.PlayRequirements.ContainsKey(PlayReq.REQ_LOCATION_TARGET))
 					return BoardZone.Concat(Opponent.BoardZone).OfType<Location>()
 						.Where(location => (!card.PlayRequirements.ContainsKey(PlayReq.REQ_FRIENDLY_TARGET) || location.Controller == this) &&

@@ -676,13 +676,22 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DAL_177", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_TO_PLAY,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
-				// TODO Position
-				PowerTask = ComplexTask.Create(
-					new GetGameTagTask(GameTag.COST, EntityType.TARGET),
-					new DestroyTask(EntityType.TARGET, true),
-					new EnqueueTask(2, ComplexTask.Create(
-						new RandomMinionNumberTask(GameTag.COST),
-						new SummonTask())))
+				PowerTask = new CustomTask((g, c, s, t, st) =>
+				{
+					if (!(t is Minion m)) return;
+					var owner = m.Controller;
+					int cost = m.Cost;
+					int position = m.ZonePosition;
+					m.Destroy();
+					g.DeathProcessingAndAuraUpdate();
+					if (!Cards.CostMinionCards(g.FormatType).TryGetValue(cost, out var pool) || pool.Count == 0) return;
+					for (int i = 0; i < 2 && !owner.BoardZone.IsFull; i++)
+					{
+						g.OnRandomHappened(pool.Count > 1);
+						var copy = (Minion)Entity.FromCard(owner, pool[g.Random.Next(pool.Count)]);
+						Generic.SummonBlock.Invoke(g, copy, Math.Min(position + i, owner.BoardZone.Count), s);
+					}
+				})
 			}));
 
 			// ------------------------------------------- SPELL - MAGE

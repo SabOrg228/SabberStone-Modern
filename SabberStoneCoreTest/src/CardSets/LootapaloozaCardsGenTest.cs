@@ -5448,7 +5448,8 @@ namespace SabberStoneCoreTest.CardSets
 			Assert.Equal(20, game.CurrentOpponent.DeckZone.Count);
 
 			game.ProcessCard("King Togwaggle");
-			Assert.Equal(21, game.CurrentOpponent.DeckZone.Count);
+			Assert.Equal(20, game.CurrentOpponent.DeckZone.Count);
+			var ransom = Assert.Single(game.CurrentOpponent.HandZone, p => p.Card.Id == "LOOT_541t");
 			Assert.Equal(20, game.CurrentPlayer.DeckZone.Count);
 
 			foreach (IPlayable entity in game.CurrentPlayer.DeckZone)
@@ -5459,10 +5460,7 @@ namespace SabberStoneCoreTest.CardSets
 			}
 
 			game.EndTurn();
-			if (game.CurrentPlayer.HandZone.Last().Card.Id != "LOOT_541t")
-				Generic.Draw(game.CurrentPlayer, game.CurrentPlayer.DeckZone.First(p => p.Card.Id == "LOOT_541t"));
-
-			game.ProcessCard(game.CurrentPlayer.HandZone.Last());
+			CardPlayTestHelper.Play(game, ransom);
 
 			foreach (IPlayable entity in game.CurrentPlayer.DeckZone)
 			{

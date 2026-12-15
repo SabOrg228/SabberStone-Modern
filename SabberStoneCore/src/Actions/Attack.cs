@@ -50,7 +50,8 @@ namespace SabberStoneCore.Actions
 					return false;
 
 				// Random attacks ignore Taunt and Stealth after a legal declaration.
-				if (!source.IsSilenced && source[GameTag.FORGETFUL] > 0)
+				if ((!source.IsSilenced && source[GameTag.FORGETFUL] > 0) ||
+					source is Minion && c[GameTag.FORGETFUL] > 0)
 				{
 					var alternatives = c.Opponent.BoardZone.GetAll().Cast<ICharacter>()
 						.Where(p => p != target && !p.ToBeDestroyed && p.Health > 0).ToList();

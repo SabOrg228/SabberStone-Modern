@@ -97,10 +97,14 @@ namespace SabberStoneCore.Actions
 				bool wasTemporary = handPosition >= 0 && CardSets.Standard.EmeraldDreamMechanics.IsTemporary(source);
 				if (handPosition >= 0)
 					CardSets.Standard.SkittishSaucierCardsGen.RememberHandNeighbours(c, source, handPosition);
+				bool mirage = handPosition >= 0 && source is Minion &&
+					source.AppliedEnchantments?.Exists(e => e.Card.Id == "WW_337e") == true;
 				if (!RemoveFromZone.Invoke(c, source))
 					return false;
 				if (handPosition >= 0)
 				{
+					if (mirage)
+						c.HandZone.Add(Entity.FromCard(c, Cards.FromId("WW_337t")), handPosition);
 					CardSets.Standard.ShroomscavateCardsGen.AfterHandRemoval(c, source, handPosition);
 					CardSets.Standard.RedAspectEssenceCardsGen.AfterHandRemoval(c, source, handPosition);
 				}

@@ -275,8 +275,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game game = BoardAndWeaponFixture.NewGame(CardClass.MAGE);
 			CardPlayTestHelper.PlayFromHand(game, "EDR_874");
 			Assert.Equal(2, game.Player1.HandZone.Count);
-			Assert.Contains(game.Player1.HandZone, p => p.Card.Name == "Moonfire" && p[GameTag.SPELLPOWER] >= 1);
-			Assert.Contains(game.Player1.HandZone, p => p.Card.Name == "Starfire" && p[GameTag.SPELLPOWER] >= 1);
+			Assert.Contains(game.Player1.HandZone, p => p.Card.Name == "Moonfire" && p[(GameTag)90065] == 1);
+			Assert.Contains(game.Player1.HandZone, p => p.Card.Name == "Starfire" && p[(GameTag)90065] == 1);
 		}
 
 		[Fact]

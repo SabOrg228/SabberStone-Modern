@@ -105,7 +105,7 @@ namespace SabberStoneCore.CardSets.Standard
 						M74.Enchant(g, s, p, "CATA_458e");
 				})
 			});
-			cards["CATA_458e"] = new CardDef(new Power { Enchant = new Enchant(new Effect(GameTag.SPELLPOWER, EffectOperator.ADD, 1)) });
+			cards["CATA_458e"] = new CardDef(new Power { Enchant = new Enchant(new Effect(EmeraldDreamMechanics.OwnSpellDamage, EffectOperator.ADD, 1)) });
 
 			// [TIME_015] Hardlight Protector - Divine Shield. Battlecry: Restore 3 Health to your hero and give them Divine Shield.
 			cards["TIME_015"] = new CardDef(new Power
@@ -287,9 +287,7 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
-					IPlayable target = t as Minion;
-					if (target == null)
-						target = M74.RandomOf(g, c.HandZone.Where(p => p.Card.Type == CardType.MINION).ToList());
+					if (!(t is Minion target) || target.Controller != c) return;
 					M74.Enchant(g, s, target, "CATA_161e", ((Minion)s).AttackDamage);
 				})
 			});

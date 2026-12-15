@@ -1135,11 +1135,9 @@ namespace SabberStoneCoreTest.CardSets
 			game.Player1.BaseMana = 10;
 			game.Player2.BaseMana = 10;
 			IPlayable testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Hydrologist"));
-			game.Process(PlayCardTask.Spell(game.CurrentPlayer, testCard));
-			int choice = game.CurrentPlayer.Choice.Choices[0];
-			game.Process(ChooseTask.Pick(game.CurrentPlayer, choice));
-			Assert.Equal(CardType.SPELL, game.CurrentPlayer.HandZone[4].Card.Type);
-			Assert.True(((Spell)game.CurrentPlayer.HandZone[4]).IsSecret);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Play(game, testCard);
+			var choice = SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Pick(game);
+			Assert.Same(choice, Assert.Single(game.CurrentPlayer.SecretZone));
 		}
 
 		// --------------------------------------- MINION - PALADIN

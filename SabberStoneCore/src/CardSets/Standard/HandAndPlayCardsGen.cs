@@ -253,6 +253,7 @@ namespace SabberStoneCore.CardSets.Standard
 						return;
 					Generic.RemoveFromZone(c, minion);
 					Generic.SummonBlock.Invoke(g, minion, -1, source);
+					if (minion.Card.Type == CardType.LOCATION) return;
 					// The Battlecry runs before the next card (replay) and before AutoPick: a queued Discover
 					// would leave its choice open into the opponent's turn (Regression:, Griftah).
 					g.TaskQueue.StartEvent();
@@ -533,8 +534,9 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					SingleTask = new CustomTask((g, c, s, t, st) =>
 					{
-						for (int i = 0; i < 3 && c.DeckZone.Count > 0; i++)
-							PlayFromDeck(g, c, s, c.DeckZone.TopCard);
+						foreach (var card in c.DeckZone.Reverse().Take(3).ToArray())
+							if (card.Zone == c.DeckZone)
+								PlayFromDeck(g, c, s, card);
 					})
 				}
 			});

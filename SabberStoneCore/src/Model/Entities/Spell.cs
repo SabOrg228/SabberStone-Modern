@@ -22,6 +22,13 @@ namespace SabberStoneCore.Model.Entities
 	/// <seealso cref="Playable" />
 	public partial class Spell : Playable
 	{
+		internal const GameTag LifestealTurn = (GameTag)91051;
+		public override bool HasLifeSteal
+		{
+			get => base.HasLifeSteal || (Game.Turn > 0 && Controller[LifestealTurn] == Game.Turn);
+			set => base.HasLifeSteal = value;
+		}
+
 		internal int LastCastChoice { get; set; }
 		/// <summary>Initializes a new instance of the <see cref="Spell"/> class.</summary>
 		/// <param name="controller">The controller.</param>

@@ -599,7 +599,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 				List<IPlayable> pack = FixtureGameBuilder.CreatedAfter(g, lastId, g.Player1)
 					.Where(p => p[GameTag.CREATOR] == avatar.Id && p.Card.Collectible).ToList();
 				Assert.Equal(5, pack.Count);
-				Assert.All(pack, p => Assert.Contains(p.Card.Set, Cards.StandardSets));
+				Assert.All(pack, p => Assert.Contains(p.Card.Set, new[] { CardSet.EMERALD_DREAM, CardSet.THE_LOST_CITY, CardSet.TIME_TRAVEL,
+					CardSet.CATACLYSM, CardSet.ESCAPEFROM_VIOLET_HOLD, CardSet.BE }));
 				Assert.All(pack, p => Assert.NotEqual(CardSet.CORE, p.Card.Set));
 				Assert.Contains(pack, p => p.Card.Rarity != Rarity.COMMON);
 				Assert.All(pack, p => Assert.False(p.Zone is SabberStoneCore.Model.Zones.HandZone));

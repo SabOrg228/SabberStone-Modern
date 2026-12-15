@@ -20,11 +20,11 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			CardPlayTestHelper.PlayFromHand(game, "CFM_672", target);
 
-			Assert.Same(game.Player1.DeckZone, target.Zone);
-			Assert.DoesNotContain(target, game.Player1.BoardZone);
+			Assert.Same(game.Player1.BoardZone, target.Zone);
+			Assert.DoesNotContain(target, game.Player1.DeckZone);
 			Assert.Single(game.Player1.DeckZone);
 			Assert.Equal(3, game.Player1.BoardZone.Count);
-			Assert.Contains(game.Player1.BoardZone, minion => minion.Card.Id == "CS2_182");
+			Assert.Equal("CS2_182", game.Player1.DeckZone.TopCard.Card.Id);
 			Game clone = game.Clone(resetRandomSeed: false);
 			Assert.Equal(game.Hash(), clone.Hash());
 		}
@@ -38,9 +38,9 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			CardPlayTestHelper.PlayFromHand(game, "CFM_672", selected);
 
-			Assert.Same(game.Player1.DeckZone, selected.Zone);
-			Assert.DoesNotContain(selected, game.Player1.BoardZone);
-			Assert.Equal(2, game.Player1.BoardZone.Count); // Goya plus the swapped-in deck minion.
+			Assert.Same(game.Player1.BoardZone, selected.Zone);
+			Assert.DoesNotContain(selected, game.Player1.DeckZone);
+			Assert.Equal(2, game.Player1.BoardZone.Count);
 		}
 
 		[Fact]
@@ -61,10 +61,10 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			CardPlayTestHelper.PlayFromHand(game, "CFM_672", target);
 
-			Assert.Same(game.Player1.DeckZone, target.Zone);
-			Assert.DoesNotContain(target, game.Player1.BoardZone);
-			Assert.Contains(game.Player1.BoardZone, minion => minion.Card.Id == "VAN_EX1_080");
-			Assert.Equal(1, game.Player1.DeckZone.Count(card => card.Card.Id == "GVG_067"));
+			Assert.Same(game.Player1.BoardZone, target.Zone);
+			Assert.DoesNotContain(target, game.Player1.DeckZone);
+			Assert.Equal("VAN_EX1_080", game.Player1.DeckZone.TopCard.Card.Id);
+			Assert.Equal(1, game.Player1.BoardZone.Count(card => card.Card.Id == "GVG_067"));
 		}
 
 		[Fact]

@@ -107,7 +107,7 @@ namespace SabberStoneCore.CardSets.Standard
 			IPlayable pick = M74.RandomOf(g, c.DeckZone.Where(p => p.Card.Type == CardType.MINION).ToList());
 			if (pick == null)
 				return;
-			new ChangeEntityTask(pick.Card.Id, EntityType.TARGET).Process(g, c, mirage, mirage);
+			mirage = Generic.ChangeEntityBlock(c, mirage, pick.Card, false);
 			if (!mirage.AppliedEnchantments?.Any(e => e.Card.Id == "WW_337e") ?? true)
 				Generic.AddEnchantmentBlock(g, Cards.FromId("WW_337e"), mirage, mirage);
 		}

@@ -573,8 +573,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
             game.Player1.BaseMana = 10;
             Assert.False(game.Player1.Hero.HasLifeSteal);
             PlayMinion(game, "BOT_543", 2, 2, 3);
-            // one-turn Lifesteal enchant (hero-targeted approximation)
-            Assert.True(game.Player1.Hero.HasLifeSteal);
+            Assert.False(game.Player1.Hero.HasLifeSteal);
+            Assert.True(CardPlayTestHelper.Hand(game, "CS2_029").HasLifeSteal);
         }
 
         [Fact]

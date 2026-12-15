@@ -116,7 +116,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// [BAR_546] Wildfire - Your Hero Power deals 1 more damage this game.
 			cards["BAR_546"] = new CardDef(new Power
 			{
-				PowerTask = new AddEnchantmentTask("BAR_546e", EntityType.HERO)
+				PowerTask = new AddEnchantmentTask("BAR_546e", EntityType.CONTROLLER)
 			});
 			cards["BAR_546e"] = new CardDef(new Power
 			{

@@ -359,20 +359,21 @@ namespace SabberStoneCore.CardSets.Standard
 				})
 			});
 
-			cards["SW_087"] = new CardDef(FriendlyMinionTarget, new Power
+			cards["SW_087"] = new CardDef(MinionTarget, new Power
 			{
 				PowerTask = new AddEnchantmentTask("SW_087e", EntityType.TARGET)
 			});
 			cards["SW_087e"] = new CardDef(new Power
 			{
 				Enchant = new Enchant(Effects.AttackHealth_N(1)),
-				DeathrattleTask = new CustomTask((g, c, s, t, st) => StormwindCardsGen.AddDelayedSteed(g, c, s))
+				DeathrattleTask = new SummonTask("SW_087t", SummonSide.DEATHRATTLE)
 			});
 			cards["SW_087e2"] = new CardDef(new Power
 			{
 				Trigger = new Trigger(TriggerType.TURN_END)
 				{
-					TriggerSource = TriggerSource.FRIENDLY,
+					TriggerSource = TriggerSource.ALL,
+					EitherTurn = true,
 					RemoveAfterTriggered = true,
 					SingleTask = new SummonTask("SW_087t")
 				}

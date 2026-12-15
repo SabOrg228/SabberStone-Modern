@@ -400,6 +400,7 @@ namespace SabberStoneCore.Enchants
 		private int _spellPower;
 		private int _steadyShotCanTarget;
 		private int _extraDeathrattles;
+		private int _forgetful;
 		private int _extraMinionDeathrattles;
 
 		public ControllerAuraEffects() { }
@@ -448,6 +449,8 @@ namespace SabberStoneCore.Enchants
 						return _steadyShotCanTarget >= 1 ? 1 : 0;
 					case GameTag.EXTRA_DEATHRATTLES_BASE:
 						return _extraDeathrattles;
+					case GameTag.FORGETFUL:
+						return _forgetful;
 					case GameTag.EXTRA_MINION_DEATHRATTLES_BASE:
 						return _extraMinionDeathrattles;
 					default:
@@ -502,6 +505,9 @@ namespace SabberStoneCore.Enchants
 					case GameTag.EXTRA_DEATHRATTLES_BASE:
 						_extraDeathrattles = value;
 						return;
+					case GameTag.FORGETFUL:
+						_forgetful = value;
+						return;
 					case GameTag.EXTRA_MINION_DEATHRATTLES_BASE:
 						_extraMinionDeathrattles = value;
 						return;
@@ -538,6 +544,7 @@ namespace SabberStoneCore.Enchants
 			sb.Append(_spellPower);
 			sb.Append(_steadyShotCanTarget);
 			sb.Append(_extraDeathrattles);
+			if (_forgetful != 0) sb.Append("F").Append(_forgetful);
 			sb.Append(_extraMinionDeathrattles);
 			sb.Append("]");
 			return sb.ToString();
@@ -556,6 +563,7 @@ namespace SabberStoneCore.Enchants
 			       _heroPowerDisabled == other._heroPowerDisabled && _allHealingDouble == other._allHealingDouble &&
 			       _extraBattlecryAndCombo == other._extraBattlecryAndCombo && _spellPower == other._spellPower &&
 			       _steadyShotCanTarget == other._steadyShotCanTarget && _extraDeathrattles == other._extraDeathrattles &&
+			       _forgetful == other._forgetful &&
 			       _extraMinionDeathrattles == other._extraMinionDeathrattles;
 		}
 
@@ -585,6 +593,7 @@ namespace SabberStoneCore.Enchants
 				hashCode = (hashCode * 397) ^ _spellPower;
 				hashCode = (hashCode * 397) ^ _steadyShotCanTarget;
 				hashCode = (hashCode * 397) ^ _extraDeathrattles;
+				hashCode = (hashCode * 397) ^ _forgetful;
 				hashCode = (hashCode * 397) ^ _extraMinionDeathrattles;
 				return hashCode;
 			}

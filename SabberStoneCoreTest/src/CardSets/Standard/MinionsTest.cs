@@ -47,8 +47,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			IPlayable inHand = CardPlayTestHelper.Hand(game, BoardAndWeaponFixture.Fireball);
 			IPlayable inDeck = CardPlayTestHelper.Deck(game.Player1, BoardAndWeaponFixture.Frostbolt, BoardAndWeaponFixture.Yeti)[0];
 			FixtureGameBuilder.PlayMinion(game, "CATA_458");
-			Assert.True(inHand[GameTag.SPELLPOWER] >= 1);
-			Assert.True(inDeck[GameTag.SPELLPOWER] >= 1);
+			Assert.Equal(1, inHand[(GameTag)90065]);
+			Assert.Equal(1, inDeck[(GameTag)90065]);
 		}
 
 		[Fact]

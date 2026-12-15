@@ -193,11 +193,12 @@ namespace SabberStoneCore.CardSets.Standard
      Effects.Attack_N(attack).ApplyTo(source);Effects.Health_N(health).ApplyTo(source);g.DeathProcessingAndAuraUpdate();
      break;
     case 5:
-     // Approximation: stop after 100 Pyroblasts; adjudication when both heroes survive needs server evidence.
-     for(int i=0;i<100 && !c.Hero.IsDead && !c.Opponent.Hero.IsDead;i++) {
+     // Rod of Roasting awards the caster the game at the historical 60-cast limit.
+     for(int i=0;i<60 && !c.Hero.IsDead && !c.Opponent.Hero.IsDead;i++) {
       var pyro=(Spell)Entity.FromCard(c,Cards.FromId("EX1_279"));
       Generic.CastSpell(c,g,pyro,pyro.GetRandomValidTarget(),0);g.DeathProcessingAndAuraUpdate();
      }
+     if(!c.Hero.IsDead && !c.Opponent.Hero.IsDead) c.Opponent.Hero.Destroy();
      break;
    }
   }

@@ -292,8 +292,10 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Minion enemy = InPlay(game.Player2, "CS2_120");
 
             m.IsExhausted = false;
-            m.Attack(enemy);
-            Assert.Equal(1, m[GameTag.FORGETFUL]);
+            game.DeathProcessingAndAuraUpdate();
+            Assert.Equal(1, game.Player1[GameTag.FORGETFUL]);
+            CardPlayTestHelper.Attack(game, m, enemy);
+            Assert.Equal(0, m[GameTag.FORGETFUL]);
         }
 
         [Fact]

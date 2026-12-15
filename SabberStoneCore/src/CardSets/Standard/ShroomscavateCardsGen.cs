@@ -613,10 +613,10 @@ namespace SabberStoneCore.CardSets.Standard
 		{
 			if (_packPool != null)
 				return _packPool;
-			// A pack holds any collectible card of the Standard sets, Titans and heroes included (Cards.AllStandard
-			// leaves those out).
-			Card[] all = Cards.All.Where(p => p.Collectible && Cards.StandardSets.Contains(p.Set) && Cards.CanGenerate(p) &&
-				p.Set != CardSet.CORE &&
+			// Expansion packs exclude Core and include collectible heroes and Titans.
+			var expansions = new[] { CardSet.EMERALD_DREAM, CardSet.THE_LOST_CITY, CardSet.TIME_TRAVEL,
+				CardSet.CATACLYSM, CardSet.ESCAPEFROM_VIOLET_HOLD, CardSet.BE };
+			Card[] all = Cards.All.Where(p => p.Collectible && expansions.Contains(p.Set) && Cards.CanGenerate(p) &&
 				p.Rarity != Rarity.FREE && p.Type != CardType.HERO_POWER).ToArray();
 			_packPool = new Dictionary<Rarity, Card[]>
 			{
