@@ -685,12 +685,14 @@ namespace SabberStoneCore.Actions
 					game.PowerHistory.Add(PowerHistoryBuilder.BlockStart(BlockType.POWER, weapon.Id, "", -1, 0));
 
 				game.TaskQueue.StartEvent();
+				var activation = weapon.Combo && c.IsComboActive && weapon.Power?.ComboTask != null
+					? PowerActivation.COMBO : PowerActivation.POWER;
 				bool shudderblock = weapon.Card[GameTag.BATTLECRY] > 0 &&
 					CardSets.Standard.KeywordCardsGen.ConsumeShudderblock(c);
 				for (int repeat = 0; repeat < (shudderblock ? 3 : 1); repeat++)
-					weapon.ActivateTask(PowerActivation.POWER, target, chooseOne);
+					weapon.ActivateTask(activation, target, chooseOne);
 				if (c.ExtraBattlecry && weapon.Card[GameTag.BATTLECRY] == 1 && !shudderblock)
-					weapon.ActivateTask(PowerActivation.POWER, target, chooseOne);
+					weapon.ActivateTask(activation, target, chooseOne);
 				ProcessBattlecryTasks(c, shudderblock, weapon);
 				game.TaskQueue.EndEvent();
 

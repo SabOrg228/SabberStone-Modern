@@ -1874,9 +1874,9 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			game.CurrentPlayer.UsedMana = 2;
 			Minion target2 = game.ProcessCard<Minion>("Core Hound", asZeroCost: true);
-			Spell secondSpell = game.ProcessCard<Spell>("Forbidden Words", target2);
-			Assert.Equal("DAL_723", secondSpell.Card.Id);
-			Assert.Equal(0, game.CurrentPlayer.RemainingMana);
+			var secondSpell = CardPlayTestHelper.Hand(game, "DAL_723");
+			Assert.Null(CardPlayTestHelper.PlayOption(game, secondSpell, target2));
+			Assert.Equal(8, game.CurrentPlayer.RemainingMana);
 			Assert.False(target2.IsDead);
 		}
 

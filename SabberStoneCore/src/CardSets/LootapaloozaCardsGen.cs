@@ -44,7 +44,7 @@ namespace SabberStoneCore.CardSets
 			cards.Add("LOOT_048", new CardDef(new Power
 			{
 				//Aura = new AdaptiveEffect(GameTag.CANT_ATTACK, EffectOperator.SET, p => p.Controller.Hero.Armor > 2 ? 0 : 1)
-				Aura = new AdaptiveEffect(new SelfCondition(p => p.Controller.Hero.Armor <= 3), GameTag.CANT_ATTACK)
+				Aura = new AdaptiveEffect(new SelfCondition(p => p.Controller.Hero.Armor < 3), GameTag.CANT_ATTACK)
 			}));
 
 			// ----------------------------------------- MINION - DRUID
@@ -579,11 +579,10 @@ namespace SabberStoneCore.CardSets
 						{
 							int number = Math.Min(p.Controller.PlayHistory.Count(x => x.SourceCard.Cost >= 5 && x.SourceCard.Type == CardType.SPELL),
 								p.Controller.BoardZone.FreeSpace);
-							return number == 0 ? 0 : number % 2 == 0 ? number / 2 : (number / 2) + 1;
+							return number;
 						}),
-					new EnqueueNumberTask(ComplexTask.Create(
-						new SummonTask("LOOT_535t", SummonSide.LEFT),
-						new SummonTask("LOOT_535t", SummonSide.RIGHT))))
+					new CustomTask((g, c, s, t, st) =>
+						g.TaskQueue.Enqueue(new SummonTask("LOOT_535t", st.Number, SummonSide.ALTERNATE), c, s, t)))
 			}));
 
 			// ------------------------------------------ MINION - MAGE
@@ -3115,7 +3114,7 @@ namespace SabberStoneCore.CardSets
 			{
 				PowerTask = ComplexTask.Create(
 					new IncludeTask(EntityType.GRAVEYARD),
-					new FilterStackTask(SelfCondition.IsWeapon, SelfCondition.IsDead),
+					new FilterStackTask(new SelfCondition(p => p is Weapon weapon && weapon.WasDestroyed)),
 					new RandomTask(1, EntityType.STACK),
 					new CopyTask(EntityType.STACK, Zone.HAND))
 			}));

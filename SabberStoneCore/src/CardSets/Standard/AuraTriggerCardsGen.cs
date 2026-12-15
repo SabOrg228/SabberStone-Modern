@@ -106,7 +106,7 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
-                    int repeats = c.HandZone.Count;
+                    int repeats = 1 + c.HandZone.Count;
                     for (int i = 0; i < repeats; i++)
                     {
                         var alive = c.BoardZone.Concat(c.Opponent.BoardZone)
@@ -115,7 +115,7 @@ namespace SabberStoneCore.CardSets.Standard
                         if (alive.Count == 0) break;
                         var pick = alive[g.Random.Next(alive.Count)];
                         g.OnRandomHappened(true);
-                        pick.TakeDamage((IPlayable)s, 1);
+                        Generic.DamageCharFunc.Invoke((IPlayable)s, pick, 1, true);
                     }
                 })
             });

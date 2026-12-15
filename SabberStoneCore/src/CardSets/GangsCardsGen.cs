@@ -1771,7 +1771,7 @@ namespace SabberStoneCore.CardSets
 			{
 				DeathrattleTask = ComplexTask.Create(
 					new GetGameTagTask(GameTag.ATK, EntityType.SOURCE),
-					new DamageNumberTask(EntityType.ENEMIES))
+					new DamageNumberTask(EntityType.OP_MINIONS))
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

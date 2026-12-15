@@ -7894,8 +7894,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(75, game.Player1.TimeOut);
 			Assert.Equal(75, game.Player2.TimeOut);
 			game.Process(PlayCardTask.Minion(game.CurrentPlayer, testCard));
-			Assert.Equal(20, game.Player1.TimeOut);
-			Assert.Equal(20, game.Player2.TimeOut);
+			Assert.Equal(15, game.Player1.TimeOut);
+			Assert.Equal(15, game.Player2.TimeOut);
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

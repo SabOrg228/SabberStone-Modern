@@ -41,7 +41,7 @@ namespace SabberStoneCore.Tasks
 
 		internal static ISimpleTask GetRandomEntourageCardToHand(bool opponent = false)
 			=> Create(
-				new RandomEntourageTask(),
+				new RandomEntourageTask(opponent: opponent),
 				new AddStackTo(opponent ? EntityType.OP_HAND : EntityType.HAND));
 
 		internal static ISimpleTask LifeSteal(EntityType entityType)

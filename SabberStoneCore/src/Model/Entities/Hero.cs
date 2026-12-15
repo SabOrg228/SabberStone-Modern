@@ -131,6 +131,7 @@ namespace SabberStoneCore.Model.Entities
 					Weapon.ActivateTask(PowerActivation.DEATHRATTLE);
 			}
 
+			Weapon.WasDestroyed = true;
 			Game.TriggerManager.OnDeathTrigger(Weapon);
 
 			Game.Log(LogLevel.INFO, BlockType.PLAY, "Hero", !Game.Logging? "":$"Butcher's knife incoming to graveyard, say 'gugus' to {Weapon}");

@@ -3840,59 +3840,25 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		[Fact]
 		public void SacrificialPact_NEW1_003()
 		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.WARLOCK,
-				Player2HeroClass = CardClass.WARLOCK,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			game.Player2.Hero.Damage = 10;
+			var game = CardPlayTestHelper.NewGame(CardClass.WARLOCK, CardClass.WARLOCK);
+			var own = game.Player1;
+			own.Hero.Damage = 10;
+			var cleric = CardPlayTestHelper.Board(own, "CS2_235");
+			var demon = CardPlayTestHelper.Board(own, "BRM_006");
+			var enemy = CardPlayTestHelper.Board(game.Player2, "CS2_065");
+			var spell = CardPlayTestHelper.Hand(game, "NEW1_003");
+			Assert.Null(CardPlayTestHelper.PlayOption(game, spell, cleric));
+			Assert.Null(CardPlayTestHelper.PlayOption(game, spell, enemy));
+			CardPlayTestHelper.Play(game, spell, demon);
+			Assert.Contains(demon, own.GraveyardZone);
+			Assert.Equal(25, own.Hero.Health);
 
-			// Player 1 plays Northshire Cleric (not demon) and Imp Gang Boss (demon)
-			IPlayable cleric = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Northshire Cleric"));
-			IPlayable impgangboss = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Imp Gang Boss"));
-			Generic.PlayCard(game.CurrentPlayer, cleric);
-			Generic.PlayCard(game.CurrentPlayer, impgangboss);
-			Assert.Equal(2, game.CurrentPlayer[GameTag.NUM_CARDS_PLAYED_THIS_TURN]);
-
-			// end turn
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-
-			IPlayable spell = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Sacrificial Pact"));
-			// this should fail as target is not demon
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, spell, (ICharacter) cleric));
-			Assert.Equal(0, game.CurrentPlayer[GameTag.NUM_CARDS_PLAYED_THIS_TURN]);
-
-			// now kill the Imp Gang Boss
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, spell, (ICharacter) impgangboss));
-			Assert.Equal(1, game.CurrentPlayer[GameTag.NUM_CARDS_PLAYED_THIS_TURN]);
-
-			Assert.Equal(0, game.CurrentPlayer.BoardZone.Count);
-			Assert.Equal(1, game.CurrentPlayer.GraveyardZone.Count);
-			Assert.Equal(1, game.CurrentPlayer.Opponent.GraveyardZone.Count);
-			Assert.Equal(25, game.CurrentPlayer.Hero.Health);
-
-			// end turn
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-
-			// player 1 plays Lord Jaraxxus
-			IPlayable jaraxxus = Generic.DrawCard(game.CurrentPlayer, Cards.FromId("VAN_EX1_323"));
-			Generic.PlayCard(game.CurrentPlayer, jaraxxus);
-			Assert.Equal(1, game.CurrentPlayer[GameTag.NUM_CARDS_PLAYED_THIS_TURN]);
-
-			// end turn
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-
-			// player 2 kills opponent with Sacrificial Pact
-			spell = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Sacrificial Pact"));
-			game.Process(PlayCardTask.SpellTarget(game.CurrentPlayer, spell, game.CurrentPlayer.Opponent.Hero));
-
-			Assert.Equal(1, game.CurrentPlayer[GameTag.NUM_CARDS_PLAYED_THIS_TURN]);
+			CardPlayTestHelper.EndTurn(game);
+			CardPlayTestHelper.PlayFromHand(game, "VAN_EX1_323");
+			CardPlayTestHelper.EndTurn(game);
+			var pact = CardPlayTestHelper.Hand(game, "NEW1_003");
+			Assert.Null(CardPlayTestHelper.PlayOption(game, pact, game.Player2.Hero));
+			CardPlayTestHelper.PlayFromHand(game, "VAN_NEW1_003", game.Player2.Hero);
 			Assert.Equal(State.COMPLETE, game.State);
 		}
 

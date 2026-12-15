@@ -629,6 +629,9 @@ namespace SabberStoneCore.Loader
 				.Where(card => knownWild.Add(card.Id))).ToArray();
 
 			Dictionary<string, Dictionary<GameTag, int>> snapshotFixes = SnapshotStats.Get();
+			snapshotFixes["BE_171"] = new Dictionary<GameTag, int> { [GameTag.TAUNT] = 1 };
+			snapshotFixes["MEND_303"] = new Dictionary<GameTag, int> { [GameTag.TAUNT] = 1 };
+			snapshotFixes["UNG_067"] = new Dictionary<GameTag, int> { [GameTag.QUEST_PROGRESS_TOTAL] = 4 };
 			// Luekk's text specifies +2; the snapshot's SPELLPOWER=1 is a keyword flag.
 			snapshotFixes["DEEP_002t2"] = new Dictionary<GameTag, int> { [GameTag.SPELLPOWER] = 2 };
 			// Aegwynn's text also specifies +2.

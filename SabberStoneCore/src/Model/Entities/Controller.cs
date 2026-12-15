@@ -845,6 +845,8 @@ namespace SabberStoneCore.Model.Entities
 				// Filtering for target_if_available
 				if (source is Spell && SpellsCannotTargetHeroes)
 					targets = targets.Where(target => !(target is Hero)).ToArray();
+				if (card.PlayRequirements.ContainsKey(PlayReq.REQ85))
+					targets = targets.Where(target => target.AttackDamage <= RemainingMana).ToArray();
 				if (card.PlayRequirements.ContainsKey(PlayReq.REQ_DAMAGED_TARGET_UNLESS_COMBO) && !IsComboActive)
 					targets = targets.Where(target => target.Damage > 0).ToArray();
 				TargetingPredicate p = card.TargetingPredicate;

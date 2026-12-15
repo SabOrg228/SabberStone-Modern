@@ -37,14 +37,19 @@ namespace SabberStoneCore.CardSets.Standard
             foreach (string id in new[]
             {
                 "CS2_038", "CS2_088", "CS2_221", "EX1_002", "EX1_005", "EX1_009", "EX1_045",
-                "EX1_170", "EX1_522", "EX1_258", "EX1_277", "EX1_289", "EX1_312", "EX1_323", "EX1_365", "EX1_384",
-                "EX1_390", "EX1_393", "EX1_412", "EX1_414", "EX1_572", "EX1_613", "EX1_614", "EX1_620", "EX1_625",
-                "NEW1_003"
+                "EX1_170", "EX1_522", "EX1_258", "EX1_277", "EX1_289", "EX1_323", "EX1_365", "EX1_384",
+                "EX1_390", "EX1_393", "EX1_412", "EX1_414", "EX1_572", "EX1_613", "EX1_614", "EX1_620", "EX1_625"
             })
             {
                 CardDef src = cards[id];
                 cards["VAN_" + id] = new CardDef(src.Entourage, src.PlayReqs, src.Power);
             }
+
+            cards["VAN_NEW1_003"] = new CardDef(new Dictionary<PlayReq, int>
+            {
+                { PlayReq.REQ_TARGET_TO_PLAY, 0 }, { PlayReq.REQ_TARGET_WITH_RACE, 15 }
+            }, cards["NEW1_003"].Power);
+            cards["VAN_EX1_312"] = new CardDef(new Power { PowerTask = new DestroyTask(EntityType.ALLMINIONS) });
 
             foreach ((string alias, string source, string[] options) in new[]
             {

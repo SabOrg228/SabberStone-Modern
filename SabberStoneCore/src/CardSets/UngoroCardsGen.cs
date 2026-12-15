@@ -1579,8 +1579,8 @@ namespace SabberStoneCore.CardSets
 				PowerTask = ComplexTask.Create(
 					new ConditionTask(EntityType.SOURCE, SelfCondition.ElementalPlayedLastTurn),
 					new FlagTask(true, ComplexTask.Create(
-						new SummonTask("UNG_809t1", SummonSide.LEFT),
-						new SummonTask("UNG_809t1", SummonSide.RIGHT)))),
+						new SummonTask("UNG_208t", SummonSide.LEFT),
+						new SummonTask("UNG_208t", SummonSide.RIGHT)))),
 			}));
 
 			// ---------------------------------------- MINION - SHAMAN
@@ -1629,7 +1629,7 @@ namespace SabberStoneCore.CardSets
 			cards.Add("UNG_025", new CardDef(new Power
 			{
 				// TODO: Velen
-				PowerTask = new EnqueueTask(15, ComplexTask.DamageRandomTargets(1, EntityType.ALL, 1), true)
+				PowerTask = new EnqueueTask(15, ComplexTask.DamageRandomTargets(1, EntityType.ALLMINIONS, 1), true)
 			}));
 
 			// ----------------------------------------- SPELL - SHAMAN
@@ -1858,7 +1858,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("UNG_833", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.DiscardRandomCard(2)
+				PowerTask = new EnqueueTask(2, ComplexTask.DiscardLowestCostCard)
 			}));
 
 			// --------------------------------------- MINION - WARLOCK
@@ -3020,7 +3020,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("UNG_067t1e2", new CardDef(new Power
 			{
-				Enchant = Enchants.Enchants.GetAutoEnchantFromText("UNG_067t1e2")
+				Enchant = new Enchant(Effects.SetAttackHealth(5))
 			}));
 
 			// ---------------------------------- ENCHANTMENT - NEUTRAL

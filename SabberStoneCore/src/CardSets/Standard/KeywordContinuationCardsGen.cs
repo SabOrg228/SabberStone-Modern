@@ -390,6 +390,7 @@ namespace SabberStoneCore.CardSets.Standard
             cards["DMF_703t"] = Effect(new SummonTask("DMF_703t2", 2));
 
             cards["WON_064"] = CorruptCard(new DestroyTask(EntityType.TARGET), "WON_064ts", minion: true);
+            cards["WON_064"].TargetingPredicate = target => target.AttackDamage == 4;
             cards["WON_064ts"] = Effect(new CustomTask((g, c, s, t, st) =>
             {
                 foreach (Minion m in c.BoardZone.GetAll().Concat(c.Opponent.BoardZone.GetAll())
@@ -498,7 +499,7 @@ namespace SabberStoneCore.CardSets.Standard
             cards["REV_244"] = Effect(new SummonCopyTask(EntityType.SOURCE), MultiKeywordCardsGen.Infuse(3, "REV_244t"));
             cards["REV_244t"] = Effect(ComplexTask.Repeat(
                 new SummonCopyTask(EntityType.SOURCE), 2));
-            cards["REV_252"] = Infused(DestroyWeakMinions(3), 3, "REV_252t");
+            cards["REV_252"] = Effect(DestroyWeakMinions(3), MultiKeywordCardsGen.Infuse(3, "REV_252t"));
             cards["REV_252t"] = Effect(DestroyWeakMinions(6));
             cards["REV_336"] = Effect(new SummonTask("REV_336t2", 2), MultiKeywordCardsGen.Infuse(5, "REV_336t4"));
             cards["REV_336t4"] = Effect(new SummonTask("REV_336t3", 2));

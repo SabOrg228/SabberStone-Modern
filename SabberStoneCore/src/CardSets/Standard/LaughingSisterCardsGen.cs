@@ -679,7 +679,7 @@ namespace SabberStoneCore.CardSets.Standard
 					int repeats = M64.KindredCount(c, Cards.FromId("TLC_447"));
 					for (int i = 0; i < repeats; i++)
 						foreach (Minion minion in c.BoardZone.Concat(c.Opponent.BoardZone).ToList())
-							Generic.DamageCharFunc.Invoke((IPlayable)s, minion, 2, false);
+							Generic.DamageCharFunc.Invoke((IPlayable)s, minion, 2, true);
 				})
 			});
 

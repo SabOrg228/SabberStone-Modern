@@ -396,7 +396,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			var slagmaw = (Minion)CardPlayTestHelper.Hand(g, "WW_375");
 			IPlayable yeti = CardPlayTestHelper.Hand(g, Yeti);
 			CardPlayTestHelper.PlayFromHand(g, "GAME_005");
-			Assert.Equal((4, 4), (slagmaw.AttackDamage, slagmaw.Health));
+			Assert.Equal((5, 5), (slagmaw.AttackDamage, slagmaw.Health));
 
 			CardPlayTestHelper.Play(g, slagmaw);
 			Assert.Equal(1, slagmaw[GameTag.DORMANT]);
@@ -405,7 +405,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			g.Player1.UsedMana = 0;
 			CardPlayTestHelper.Play(g, yeti);
-			Assert.Equal((4, 4), (((Minion)yeti).AttackDamage, ((Minion)yeti).Health));
+			Assert.Equal((5, 5), (((Minion)yeti).AttackDamage, ((Minion)yeti).Health));
 		}
 
 		/// <summary>

@@ -73,7 +73,7 @@ namespace SabberStoneCore.CardSets.Standard
 						if (targets.Length == 0)
 							break;
 						g.OnRandomHappened(targets.Length > 1);
-						Generic.DamageCharFunc.Invoke((IPlayable)s, targets[g.Random.Next(targets.Length)], damage, true);
+						Generic.DamageCharFunc.Invoke((IPlayable)s, targets[g.Random.Next(targets.Length)], damage, false);
 					}
 				})
 			});

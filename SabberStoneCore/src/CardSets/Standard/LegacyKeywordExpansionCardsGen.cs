@@ -119,15 +119,12 @@ namespace SabberStoneCore.CardSets.Standard
             cards.Add("YOD_005", Targeted(new Power
             {
                 PowerTask = new AddEnchantmentTask("YOD_005e", EntityType.TARGET)
-            }, minion: true, friendly: true, targetRace: Race.BEAST));
+            }, minion: true, targetRace: Race.BEAST));
             cards["YOD_005e"] = new CardDef(new Power
             {
                 Enchant = Enchants.Enchants.GetAutoEnchantFromText("YOD_005e")
             });
-            cards["YOD_005ts"] = new CardDef(new Power
-            {
-                PowerTask = new AddEnchantmentTask("YOD_005e", EntityType.TARGET)
-            });
+            cards["YOD_005ts"] = cards["YOD_005"];
 
             cards.Add("YOD_012", new CardDef(new Power
             {

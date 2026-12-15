@@ -2684,8 +2684,8 @@ namespace SabberStoneCore.CardSets
 			cards.Add("ICC_098", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new IncludeTask(EntityType.GRAVEYARD),
-					new FilterStackTask(SelfCondition.IsDeathrattleMinion),
+					new CustomTask((g, c, s, t, st) => st.Playables = c.GraveyardZone.Concat(c.Opponent.GraveyardZone)
+						.Where(p => p is Minion m && m.ToBeDestroyed && m.HasDeathrattle).ToList()),
 					new RandomTask(1, EntityType.STACK),
 					new CopyTask(EntityType.STACK, Zone.HAND))
 			}));
@@ -2848,7 +2848,7 @@ namespace SabberStoneCore.CardSets
 			cards.Add("ICC_702", new CardDef(new Power
 			{
 				DeathrattleTask = ComplexTask.Create(
-					new RandomCardTask(CardType.INVALID, CardClass.INVALID, Race.INVALID, Rarity.INVALID, new[] { GameTag.DEATHRATTLE }),
+					new RandomCardTask(CardType.MINION, CardClass.INVALID, Race.INVALID, Rarity.INVALID, new[] { GameTag.DEATHRATTLE }),
 					new AddStackTo(EntityType.HAND))
 			}));
 

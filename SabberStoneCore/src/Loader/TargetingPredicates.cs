@@ -113,6 +113,9 @@ namespace SabberStoneCore.Loader
 		public static readonly AvailabilityPredicate ReqFriendlyMinionDiedThisGame
 			= (c, card) => c.GraveyardZone.Any(q => q is Minion m && m.ToBeDestroyed);
 
+		public static AvailabilityPredicate ReqFriendlyMinionOfRaceDiedThisGame(Race race) =>
+			(c, card) => c.GraveyardZone.Any(p => p is Minion m && m.ToBeDestroyed && m.IsRace(race));
+
 		public static AvailabilityPredicate ReqFriendlyMinionOfRaceDiedThisTurn(Race race)
 		{
 			return (c, card) =>

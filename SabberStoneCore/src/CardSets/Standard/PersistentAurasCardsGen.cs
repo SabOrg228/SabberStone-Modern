@@ -32,19 +32,17 @@ namespace SabberStoneCore.CardSets.Standard
             // VAN_EX1_507 Murloc Warleader: ALL other murlocs have +2/+1.
             cards["VAN_EX1_507"] = new CardDef(new Power
             {
-                Aura = new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(2), Effects.Health_N(1))
-                {
-                    Condition = SelfCondition.IsRace(Race.MURLOC)
-                }
+                Aura = new MultiAura(
+                    new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(2), Effects.Health_N(1)) { Condition = SelfCondition.IsRace(Race.MURLOC) },
+                    new Aura(AuraType.OP_BOARD, Effects.Attack_N(2), Effects.Health_N(1)) { Condition = SelfCondition.IsRace(Race.MURLOC) })
             });
 
             // VAN_EX1_508 Grimscale Oracle: ALL other Murlocs have +1 Attack.
             cards["VAN_EX1_508"] = new CardDef(new Power
             {
-                Aura = new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(1))
-                {
-                    Condition = SelfCondition.IsRace(Race.MURLOC)
-                }
+                Aura = new MultiAura(
+                    new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(1)) { Condition = SelfCondition.IsRace(Race.MURLOC) },
+                    new Aura(AuraType.OP_BOARD, Effects.Attack_N(1)) { Condition = SelfCondition.IsRace(Race.MURLOC) })
             });
 
             // SC_412 Hellion: Your other minions have +1 Attack.

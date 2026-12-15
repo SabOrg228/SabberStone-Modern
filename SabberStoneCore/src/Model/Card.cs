@@ -382,6 +382,9 @@ namespace SabberStoneCore.Model
 					case PlayReq.REQ_ENTIRE_ENTOURAGE_NOT_IN_PLAY:
 						PlayAvailabilityPredicate += TargetingPredicates.ReqEntireEntourageNotInPlay(assetId);
 						break;
+					case PlayReq.REQ_FRIENDLY_MINIONS_OF_RACE_DIED_THIS_GAME:
+						PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionOfRaceDiedThisGame((Race) requirement.Value);
+						break;
 					case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_GAME:
 						PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionDiedThisGame;
 						break;
@@ -554,6 +557,9 @@ namespace SabberStoneCore.Model
 					break;
 				case PlayReq.REQ_ENTIRE_ENTOURAGE_NOT_IN_PLAY:
 					PlayAvailabilityPredicate += TargetingPredicates.ReqEntireEntourageNotInPlay(AssetId);
+					break;
+				case PlayReq.REQ_FRIENDLY_MINIONS_OF_RACE_DIED_THIS_GAME:
+					PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionOfRaceDiedThisGame((Race) requirement.Value);
 					break;
 				case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_GAME:
 					PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionDiedThisGame;
@@ -842,6 +848,8 @@ namespace SabberStoneCore.Model
 		/// <returns><c>true</c> if the proposed target is valid, <c>false</c> otherwise.</returns>
 		public bool TargetingRequirements(in Controller c, in ICharacter target)
 		{
+			if (PlayRequirements.ContainsKey(PlayReq.REQ85) && target.AttackDamage > c.RemainingMana)
+				return false;
 			if (PlayRequirements.ContainsKey(PlayReq.REQ_DAMAGED_TARGET_UNLESS_COMBO) && !c.IsComboActive && target.Damage == 0)
 				return false;
 			if (PlayRequirements.ContainsKey(PlayReq.REQ_LOCATION_TARGET))

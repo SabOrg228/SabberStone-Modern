@@ -180,7 +180,9 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Game game = CreateGame();
             OnBoard(game, true);
             IPlayable source = InHand(game, "BT_714", 3);
-            AssertNotPlayable(game, source);
+            // The enemy hero is a legal target even on an empty opposing board.
+            Play(game, source, game.Player2.Hero);
+            Assert.True(game.Player2.Hero.IsFrozen);
         }
 
         [Fact]

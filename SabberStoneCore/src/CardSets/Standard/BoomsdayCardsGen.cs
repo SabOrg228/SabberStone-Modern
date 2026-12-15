@@ -3172,7 +3172,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("BOT_296e", new CardDef(new Power
 			{
-				Enchant = Enchants.Enchants.GetAutoEnchantFromText("BOT_296e")
+				Enchant = new Enchant(Effects.Attack_N(10))
 			}));
 
 			// ---------------------------------- ENCHANTMENT - NEUTRAL
@@ -3329,7 +3329,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("BOT_700e", new CardDef(new Power
 			{
 				Enchant = Enchants.Enchants.GetAutoEnchantFromText("BOT_700e"),
-				DeathrattleTask = new SummonTask("BOT_312t", 3, SummonSide.DEATHRATTLE)
+				DeathrattleTask = new SummonTask("BOT_312t", 2, SummonSide.DEATHRATTLE)
 			}));
 
 			// ---------------------------------- ENCHANTMENT - NEUTRAL

@@ -167,7 +167,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
             IPlayable skies = InHand(game, "DRG_204");
             Assert.True(game.Process(PlayOption(game, skies)));
 
-            Assert.Equal(1, enemy.Health); // 3 - 2 = 1
+            Assert.Equal(0, enemy.Health);
+            Assert.Empty(game.Player2.BoardZone);
         }
 
         [Fact]

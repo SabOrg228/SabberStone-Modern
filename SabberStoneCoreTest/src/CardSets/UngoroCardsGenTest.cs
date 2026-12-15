@@ -2090,7 +2090,7 @@ namespace SabberStoneCoreTest.CardSets
 		// GameTag:
 		// - ELITE = 1
 		// - QUEST = 1
-		// - QUEST_PROGRESS_TOTAL = 5
+		// - QUEST_PROGRESS_TOTAL = 4
 		// - 676 = 1
 		// --------------------------------------------------------
 		[Fact]
@@ -2117,16 +2117,15 @@ namespace SabberStoneCoreTest.CardSets
 			Assert.Equal(1, quest.QuestProgress);
 			game.ProcessCard("Stonetusk Boar", null, true);
 			game.ProcessCard("Stonetusk Boar", null, true);
-			game.ProcessCard("Stonetusk Boar", null, true);
 			Assert.NotEqual("Crystal Core", game.CurrentPlayer.HandZone.Last().Card.Name);
 			game.ProcessCard("Stonetusk Boar", null, true);
 			Assert.Equal("Crystal Core", game.CurrentPlayer.HandZone.Last().Card.Name);
 
 			game.ProcessCard(game.CurrentPlayer.HandZone.Last());
 
-			Assert.True(game.Minions.TrueForAll(p => p.AttackDamage == 4 && p.Health == 4));
+			Assert.True(game.Minions.TrueForAll(p => p.AttackDamage == 5 && p.Health == 5));
 			Assert.True(game.CurrentPlayer.HandZone.Where(p => p is Minion).Cast<Minion>().ToList()
-				.TrueForAll(p => p.AttackDamage == 4 && p.Health == 4));
+				.TrueForAll(p => p.AttackDamage == 5 && p.Health == 5));
 		}
 
 		// ------------------------------------------ SPELL - ROGUE

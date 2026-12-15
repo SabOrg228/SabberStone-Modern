@@ -32,11 +32,12 @@ namespace SabberStoneCore.CardSets.Standard
 					new ChangeEntityTask(token).Process(g, c, s, t, st);
 			});
 
-		private static CardDef Transform(string token, string id)
+		private static CardDef Transform(string token, string id, ISimpleTask effect, Dictionary<PlayReq, int> requirements = null)
 		{
 			M69.HoldingCards.Add(id);
-			return new CardDef(new Power
+			return new CardDef(requirements, new Power
 			{
+				PowerTask = effect,
 				Trigger = new Trigger(TriggerType.SPELL_CAST_RESOLVED)
 				{
 					TriggerActivation = TriggerActivation.HAND,
@@ -48,9 +49,12 @@ namespace SabberStoneCore.CardSets.Standard
 
 		internal static void AddAll(IDictionary<string, CardDef> cards)
 		{
-			cards["JAIL_801"] = Transform("JAIL_801t", "JAIL_801");
-			cards["JAIL_803"] = Transform("JAIL_803t", "JAIL_803");
-			cards["JAIL_805"] = Transform("JAIL_805t", "JAIL_805");
+			cards["JAIL_801"] = Transform("JAIL_801t", "JAIL_801",
+				new DamageTask(4, EntityType.TARGET, true), AnyTarget);
+			cards["JAIL_803"] = Transform("JAIL_803t", "JAIL_803",
+				ComplexTask.Create(ComplexTask.Freeze(EntityType.TARGET), new DrawTask(2)), EnemyTarget);
+			cards["JAIL_805"] = Transform("JAIL_805t", "JAIL_805",
+				new DamageTask(2, EntityType.OP_MINIONS, true));
 
 			// [JAIL_801t] Molten Gold Elemental - Battlecry: Deal 4 damage.
 			cards["JAIL_801t"] = new CardDef(AnyTarget, new Power { PowerTask = new DamageTask(4, EntityType.TARGET, true) });

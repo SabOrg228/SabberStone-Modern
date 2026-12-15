@@ -2224,6 +2224,7 @@ namespace SabberStoneCore.CardSets.Standard
 				DeathrattleTask = ComplexTask.Create(
 					new IncludeTask(EntityType.HAND),
 					new FilterStackTask(SelfCondition.IsRace(Race.BEAST)),
+					new RandomTask(1, EntityType.STACK),
 					new AddEnchantmentTask("TRL_505e", EntityType.STACK))
 			}));
 
@@ -2318,7 +2319,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("TRL_514", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new ConditionTask(EntityType.SOURCE, SelfCondition.IsOpBoardCount(2, RelaSign.GEQ)),
+					new ConditionTask(EntityType.SOURCE, new SelfCondition(p => p.Controller.Opponent.BoardZone.CountExceptUntouchables >= 2)),
 					new FlagTask(true, new AddEnchantmentTask("TRL_514e", EntityType.SOURCE)))
 			}));
 
@@ -2693,8 +2694,8 @@ namespace SabberStoneCore.CardSets.Standard
 					.SetTask(new DrawTask())
 					.SetSource(TriggerSource.HERO)
 					.SetCondition(
-						SelfCondition.IsCurrentEventNumber(3, RelaSign.GEQ) +
-						SelfCondition.IsEventSourceFriendly)
+						new SelfCondition(p => p.Game.CurrentEventData.EventNumber >= 3 &&
+							p.Game.CurrentEventData.EventSource.Controller == p.Controller))
 					.GetTrigger()
 			}));
 

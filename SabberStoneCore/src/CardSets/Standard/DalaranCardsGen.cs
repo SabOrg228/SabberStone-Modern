@@ -1274,7 +1274,8 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DAL_714", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.Conditional(SelfCondition.HoldingAnotherClassCard,
+				PowerTask = ComplexTask.Conditional(new SelfCondition(p => p.Controller.HandZone.Any(card =>
+					!Cards.IsClassOrNeutral(card.Card, p.Controller.HeroClass))),
 					new AddEnchantmentTask("DAL_714e", EntityType.SOURCE))
 			}));
 
@@ -1914,10 +1915,10 @@ namespace SabberStoneCore.CardSets.Standard
 			// - REQ_MINION_TARGET = 0
 			// - REQ_MANA_CRYSTAL = 10
 			// --------------------------------------------------------
-			cards.Add("DAL_770", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ_MANA_CRYSTAL,10}}, new Power
+			cards.Add("DAL_770", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ_TARGET_IF_AVAILABLE,0}}, new Power
 			{
 				PowerTask = ComplexTask.Conditional(SelfCondition.IsManaCrystalFull, new DamageTask(10, EntityType.TARGET))
-			}));
+			}) { TargetingAvailability = (c, card) => c.BaseMana == 10 });
 
 			// ---------------------------------------- SPELL - WARRIOR
 			// [DAL_008] Dr. Boom's Scheme - COST:4
@@ -2282,11 +2283,11 @@ namespace SabberStoneCore.CardSets.Standard
 			// PlayReq:
 			// - REQ_DRAG_TO_PLAY = 0
 			// --------------------------------------------------------
-			cards.Add("DAL_539", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_DRAG_TO_PLAY_PRE31761,0}}, new Power
+			cards.Add("DAL_539", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0}}, new Power
 			{
 				PowerTask = ComplexTask.Conditional(SelfCondition.Has5PlusCostSpellInHand,
 					new DamageTask(4, EntityType.TARGET))
-			}));
+			}) { TargetingAvailability = (c, card) => c.HandZone.Any(p => p.Card.Type == CardType.SPELL && p.Cost >= 5) });
 
 			// --------------------------------------- MINION - NEUTRAL
 			// [DAL_544] Potion Vendor - COST:1 [ATK:1/HP:1]
@@ -2356,7 +2357,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("DAL_551", new CardDef(new Power
 			{
 				Aura = new AdaptiveEffect(GameTag.ATK, EffectOperator.ADD,
-					p => p.Controller.BoardZone.Count == 1 ? 2 : 0)
+					p => p.Controller.BoardZone.CountExceptUntouchables == 1 ? 2 : 0)
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL
@@ -2411,7 +2412,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("DAL_560", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new FuncNumberTask(p => 2 * (p.Controller.BoardZone.Count - 1)),
+					new FuncNumberTask(p => 2 * (p.Controller.BoardZone.CountExceptUntouchables - 1)),
 					new AddEnchantmentTask("DAL_560e2", EntityType.SOURCE, true))
 			}));
 
@@ -2688,7 +2689,14 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("DAL_774", new CardDef(new Power
 			{
 				Trigger = TriggerBuilder.Type(TriggerType.CAST_SPELL)
-					.SetTask(ComplexTask.SummonRandomMinion(GameTag.COST, 3))
+					.SetTask(new CustomTask((g, c, s, t, st) =>
+					{
+						if (c.BoardZone.IsFull) return;
+						var beasts = RandomCardTask.GetCardList(s, CardType.MINION, race: Race.BEAST)
+							.Where(card => card.Cost == 3).ToArray();
+						var beast = StrangeEnergyMinionsCardsGen.RandomOf(g, beasts);
+						if (beast != null) Generic.SummonBlock.Invoke(g, (Minion)Entity.FromCard(c, beast), -1, s);
+					}))
 					.SetSource(TriggerSource.FRIENDLY)
 			}));
 

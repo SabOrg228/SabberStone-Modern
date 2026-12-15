@@ -2251,7 +2251,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("EX1_182", new CardDef(new Power
 			{
-				PowerTask = ComplexTask.AddRandomOpClassCardToHand
+				PowerTask = ComplexTask.AddRandomOtherClassCardToHand()
 			}));
 
 			// ----------------------------------------- WEAPON - ROGUE
@@ -2809,7 +2809,12 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("EX1_312", new CardDef(new Power
 			{
-				PowerTask = new DestroyTask(EntityType.ALLMINIONS)
+				PowerTask = new CustomTask((g, c, s, t, st) =>
+				{
+					foreach (var side in new[] { c, c.Opponent })
+						foreach (Minion m in side.BoardZone.GetAllIncludingDormant())
+							if (m is Location || !m.Untouchable) m.Destroy();
+				})
 			}));
 
 			// ---------------------------------------- SPELL - WARLOCK
@@ -4536,7 +4541,7 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("EX1_560", new CardDef(new Power
 			{
-				Aura = new Aura(AuraType.CONTROLLERS, new Effect(GameTag.TIMEOUT, EffectOperator.SET, -55))
+				Aura = new Aura(AuraType.CONTROLLERS, new Effect(GameTag.TIMEOUT, EffectOperator.SET, -60))
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

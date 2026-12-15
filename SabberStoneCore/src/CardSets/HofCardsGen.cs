@@ -18,6 +18,7 @@ using SabberStoneCore.Model.Zones;
 using System;
 #endif
 using System.Collections.Generic;
+using System.Linq;
 using SabberStoneCore.Auras;
 using SabberStoneCore.Enchants;
 using SabberStoneCore.Conditions;
@@ -186,7 +187,7 @@ namespace SabberStoneCore.CardSets
 				// TODO Test: Glitter Moth_GIL_837
 				PowerTask = ComplexTask.Create(
 					new ConditionTask(EntityType.SOURCE, SelfCondition.HasNoEvenCostInDeck),
-					new AddEnchantmentTask("GIL_837e", EntityType.MINIONS_NOSOURCE))
+					new FlagTask(true, new AddEnchantmentTask("GIL_837e", EntityType.MINIONS_NOSOURCE)))
 			}));
 			// ----------------------------------------- SPELL - PRIEST
 			// [DS1_233] Mind Blast - COST:2
@@ -249,14 +250,14 @@ namespace SabberStoneCore.CardSets
 			// PlayReq:
 			// - REQ_DRAG_TO_PLAY = 0
 			// --------------------------------------------------------
-			cards.Add("GIL_530", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_DRAG_TO_PLAY_PRE29933,0}}, new Power
+			cards.Add("GIL_530", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0}}, new Power
 			{
 				// TODO Test: Murkspark Eel_GIL_530
 				// play requirement?
 				PowerTask = ComplexTask.Create(
 					new ConditionTask(EntityType.SOURCE, SelfCondition.HasNoOddCostInDeck),
 					new FlagTask(true, new DamageTask(2, EntityType.TARGET)))
-			}));
+			}) { TargetingAvailability = (c, card) => c.DeckZone.All(p => p.Card.Cost % 2 == 0) });
 
 		}
 
@@ -444,7 +445,7 @@ namespace SabberStoneCore.CardSets
 				Trigger = new Trigger(TriggerType.START_OF_GAME)
 				{
 					TriggerActivation = TriggerActivation.DECK,
-					Condition = SelfCondition.HasNoOddCostInDeck,
+					Condition = new SelfCondition(p => p.Controller.DeckZone.NoOddCostCards),
 					SingleTask = new AddEnchantmentTask("GIL_692e", EntityType.HERO_POWER),
 					RemoveAfterTriggered = true
 				}
@@ -466,7 +467,7 @@ namespace SabberStoneCore.CardSets
 				Trigger = new Trigger(TriggerType.START_OF_GAME)
 				{
 					TriggerActivation = TriggerActivation.DECK,
-					Condition = SelfCondition.HasNoEvenCostInDeck,
+					Condition = new SelfCondition(p => p.Controller.DeckZone.NoEvenCostCards),
 					SingleTask = SpecificTask.JusticarTrueheart,
 					RemoveAfterTriggered = true
 				}

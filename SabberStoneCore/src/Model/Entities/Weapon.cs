@@ -40,7 +40,12 @@ namespace SabberStoneCore.Model.Entities
 		/// </summary>
 		/// <param name="controller">A target <see cref="Controller"/> instance.</param>
 		/// <param name="weapon">A source <see cref="Weapon"/>.</param>
-		private Weapon(in Controller controller, in Playable weapon) : base(in controller, in weapon) { }
+		private Weapon(in Controller controller, in Weapon weapon) : base(in controller, weapon)
+		{
+			WasDestroyed = weapon.WasDestroyed;
+		}
+
+		internal bool WasDestroyed { get; set; }
 
 		public override IPlayable Clone(in Controller controller)
 		{

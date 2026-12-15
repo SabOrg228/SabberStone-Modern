@@ -55,10 +55,13 @@ namespace SabberStoneCore.CardSets.Standard
 
             // BT_714 Frozen Shadoweaver:
             //   Battlecry: Freeze an enemy.
-            cards["BT_714"] = Targeted(new Power
+            cards["BT_714"] = new CardDef(new Dictionary<PlayReq, int>
+            {
+                { PlayReq.REQ_TARGET_IF_AVAILABLE, 0 }, { PlayReq.REQ_ENEMY_TARGET, 0 }
+            }, new Power
             {
                 PowerTask = ComplexTask.Freeze(EntityType.TARGET)
-            }, enemy: true);
+            });
 
             // CATA_612 Frostbitten Imp:
             //   Battlecry: Freeze this.
