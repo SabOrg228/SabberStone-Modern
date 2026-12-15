@@ -555,9 +555,10 @@ namespace SabberStoneCore.Model.Entities
 				return 0;
 			heal += source.Controller[CardSets.Standard.LightOfTheNewMoonCardsGen.HealingBonus];
 
-			if ((source is Spell || source is HeroPower) && source.Controller.ControllerAuraEffects[GameTag.SPELL_HEALING_DOUBLE] > 0)
+			if (source is Spell || source is HeroPower)
 			{
-				heal *= (int) Math.Pow(2, source.Controller.ControllerAuraEffects[GameTag.SPELL_HEALING_DOUBLE]);
+				GameTag multiplier = source is HeroPower ? GameTag.HERO_POWER_DOUBLE : GameTag.SPELL_HEALING_DOUBLE;
+				heal *= (int) Math.Pow(2, source.Controller.ControllerAuraEffects[multiplier]);
 			}
 			if (source is Spell && source.Controller.Hero?.Weapon?.Card.Id == "TIME_890t")   // Atiesh the Greatstaff
 				heal *= 2;
@@ -588,6 +589,7 @@ namespace SabberStoneCore.Model.Entities
 			Damage -= amount;
 			CardSets.Standard.LightsteedCardsGen.OnHealing(source, this);
 			source.Controller.RecordHealingThisTurn(amount);
+			if (amount > 0) source.Controller.AmountHealedThisGame += amount;
 
 			Game.TaskQueue.StartEvent();
 			EventMetaData temp = Game.CurrentEventData;

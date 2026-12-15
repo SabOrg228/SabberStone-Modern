@@ -1842,38 +1842,20 @@ namespace SabberStoneCoreTest.CardSets
 		[Fact]
 		public void PsychicScream_LOOT_008()
 		{
-			var game = new Game(new GameConfig
+			var game = SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.NewGame(CardClass.PRIEST);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.ClearDeck(game.Player1);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.ClearDeck(game.Player2);
+			for (int i = 0; i < 3; i++)
 			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.PRIEST,
-				Player1Deck = new List<Card>()
-				{
-					Cards.FromName("Psychic Scream"),
-				},
-				Player2HeroClass = CardClass.PRIEST,
-				Shuffle = false,
-				FillDecks = false,
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-
-			game.ProcessCard("Stonetusk Boar");
-			game.ProcessCard("Stonetusk Boar");
-			game.ProcessCard("Stonetusk Boar");
-			game.EndTurn();
-			game.ProcessCard("Bloodfen Raptor");
-			game.ProcessCard("Bloodfen Raptor");
-			game.ProcessCard("Bloodfen Raptor");
-			game.EndTurn();
-
-			game.Process(PlayCardTask.Any(game.CurrentPlayer, "Psychic Scream"));
-
-			Assert.Equal(6, game.CurrentPlayer.DeckZone.Count);
-			Assert.Empty(game.CurrentPlayer.BoardZone);
-			Assert.Empty(game.CurrentOpponent.BoardZone);
-
-			Assert.All(game.CurrentPlayer.DeckZone, p => Assert.Equal(p.Controller, game.CurrentPlayer));
+				SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Board(game.Player1, "CS2_171");
+				SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Board(game.Player2, "CS2_172");
+			}
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.PlayFromHand(game, "LOOT_008");
+			Assert.Empty(game.Player1.BoardZone);
+			Assert.Empty(game.Player2.BoardZone);
+			Assert.Empty(game.Player1.DeckZone);
+			Assert.Equal(6, game.Player2.DeckZone.Count);
+			Assert.All(game.Player2.DeckZone, p => Assert.Same(game.Player2, p.Controller));
 		}
 
 		// ----------------------------------------- SPELL - PRIEST

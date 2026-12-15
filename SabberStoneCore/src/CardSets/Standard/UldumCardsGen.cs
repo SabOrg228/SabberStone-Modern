@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using SabberStoneCore.Actions;
 using SabberStoneCore.Auras;
 using SabberStoneCore.Enchants;
@@ -810,7 +811,7 @@ namespace SabberStoneCore.CardSets.Standard
 			cards.Add("ULD_239", new CardDef(new Power
 			{
 				// TODO [ULD_239] Flame Ward && Test: Flame Ward_ULD_239
-				Trigger = new Trigger(TriggerType.ATTACK)
+				Trigger = new Trigger(TriggerType.AFTER_ATTACK)
 				{
 					// "After a minion attacks" — a hero attack does not trigger it (as EX1_594)
 					TriggerSource = TriggerSource.OP_MINIONS,
@@ -1570,13 +1571,10 @@ namespace SabberStoneCore.CardSets.Standard
 			// RefTag:
 			// - MARK_OF_EVIL = 1
 			// --------------------------------------------------------
-			cards.Add("ULD_170", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ88,0}}, new Power
+			cards.Add("ULD_170", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0}}, new Power
 			{
-				// TODO [ULD_170] Weaponized Wasp && Test: Weaponized Wasp_ULD_170
-				PowerTask = ComplexTask.Create(
-					new ConditionTask(EntityType.SOURCE, SelfCondition.IsControllingLackey),
-					new FlagTask(true, new DamageTask(3, EntityType.OP_HERO)))
-			}));
+				PowerTask = new DamageTask(3, EntityType.TARGET)
+			}) { TargetingAvailability = (c, card) => c.BoardZone.Any(m => m.Card[GameTag.MARK_OF_EVIL] == 1) });
 
 			// ---------------------------------------- MINION - SHAMAN
 			// [ULD_173] Vessina - COST:4 [ATK:2/HP:6]
@@ -1762,13 +1760,15 @@ namespace SabberStoneCore.CardSets.Standard
 			// RefTag:
 			// - MARK_OF_EVIL = 1
 			// --------------------------------------------------------
-			cards.Add("ULD_162", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0},{PlayReq.REQ_FRIENDLY_TARGET,0},{PlayReq.REQ_MINION_TARGET,0},{PlayReq.REQ87,0}}, new Power
+			cards.Add("ULD_162", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0},{PlayReq.REQ_FRIENDLY_TARGET,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
 				// TODO [ULD_162] EVIL Recruiter && Test: EVIL Recruiter_ULD_162
 				PowerTask = ComplexTask.Create(
-					new DestroyTask(EntityType.TARGET),
-					new SummonTask("ULD_162t"))
-			}));
+					new ConditionTask(EntityType.TARGET, new SelfCondition(p => p.Card[GameTag.MARK_OF_EVIL] == 1)),
+					new FlagTask(true, ComplexTask.Create(
+						new DestroyTask(EntityType.TARGET),
+						new SummonTask("ULD_162t"))))
+			}) { TargetingPredicate = target => target.Card[GameTag.MARK_OF_EVIL] == 1 });
 
 			// --------------------------------------- MINION - WARLOCK
 			// [ULD_163] Expired Merchant - COST:2 [ATK:2/HP:1]

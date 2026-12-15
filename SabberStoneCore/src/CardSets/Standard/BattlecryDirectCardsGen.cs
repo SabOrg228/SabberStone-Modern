@@ -95,16 +95,16 @@ namespace SabberStoneCore.CardSets.Standard
             });
 
             // TRL_522 Wartbringer:
-            //   Battlecry: If you played 2 spells this turn, deal 2 damage to a random
-            //   enemy minion.
-            cards["TRL_522"] = new CardDef(new Power
+            cards["TRL_522"] = new CardDef(new Dictionary<PlayReq, int>
             {
-                PowerTask = ComplexTask.Create(
-                    new ConditionTask(EntityType.SOURCE, SelfCondition.SpellsPlayedThisTurn(2)),
-                    new FlagTask(true, ComplexTask.Create(
-                        new RandomTask(1, EntityType.OP_MINIONS),
-                        new DamageTask(2, EntityType.STACK))))
-            });
+                { PlayReq.REQ_TARGET_IF_AVAILABLE, 0 }
+            }, new Power
+            {
+                PowerTask = new DamageTask(2, EntityType.TARGET)
+            })
+            {
+                TargetingAvailability = (c, card) => c.CardsPlayedThisTurn.Count(p => p.Type == CardType.SPELL) >= 2
+            };
 
             // ULD_165 Riftcleaver:
             //   Battlecry: Destroy a minion. Your hero takes damage equal to its Health.
@@ -310,7 +310,7 @@ namespace SabberStoneCore.CardSets.Standard
                     var target = new List<IPlayable> { s as IPlayable };
                     Generic.CreateChoiceCards.Invoke(c, s, target, ChoiceType.GENERAL,
                         ChoiceAction.ADAPT, options, null);
-                    // queue the second choice of the same four
+                    // The first pick is removed when the second choice opens.
                     if (c.Choice != null)
                         c.Choice.AppendNext(c.Choice.Choices.ToList());
                 })
@@ -522,15 +522,10 @@ namespace SabberStoneCore.CardSets.Standard
             // DRG_208 Valdris Felgorge:
             //   Battlecry: Increase your maximum hand size to 12. Draw 4 cards.
             //
-            // The controller carries GameTag.MAXHANDSIZE (set to 12); the 4-card
-            // draw follows. NOTE: the engine's HandZone capacity is a compile-time
-            // constant (Controller.MaxHandSize == 10), so a 12-card hand cannot be
-            // physically held; the tag is the only supported observable and is what
-            // this test asserts.
             cards["DRG_208"] = new CardDef(new Power
             {
                 PowerTask = ComplexTask.Create(
-                    new SetGameTagTask(GameTag.MAXHANDSIZE, 12, EntityType.HERO),
+                    new CustomTask((g, c, s, t, st) => c[GameTag.MAXHANDSIZE] = 12),
                     new DrawTask(4))
             });
         }

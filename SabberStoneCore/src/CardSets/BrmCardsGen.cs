@@ -236,7 +236,7 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("BRM_018", new CardDef(new Power
 			{
-				PowerTask = new AddEnchantmentTask("BRM_018e", EntityType.SOURCE)
+				PowerTask = new AddEnchantmentTask("BRM_018e", EntityType.CONTROLLER)
 			}));
 
 			// ---------------------------------------- SPELL - PALADIN

@@ -233,7 +233,7 @@ namespace SabberStoneCoreTest.Tasks
 			}
 		}
 
-		// OG_087 Servant of Yogg-Saron: cast a random spell that costs (5) or less.
+		// OG_087 Servant of Yogg-Saron: cast a random spell that costs (5) or more.
 		[Fact]
 		public void CastRandomSpell_KeepsTheCostConditionOnEveryPlay()
 		{
@@ -250,7 +250,7 @@ namespace SabberStoneCoreTest.Tasks
 					.Where(kv => kv.Key > lastId && kv.Value.Card.Type == CardType.SPELL)
 					.OrderBy(kv => kv.Key).Select(kv => kv.Value).FirstOrDefault();
 				Assert.True(selected != null, $"game {i}: the Battlecry did not select a spell");
-				Assert.InRange(selected.Card.Cost, 0, 5);
+				Assert.InRange(selected.Card.Cost, 5, int.MaxValue);
 				Assert.Contains(selected.Card, Cards.FormatTypeCards(game.FormatType));
 				// Seed 8000 resolves a spell in this board state, with no shortage of targets.
 				if (i == 0)

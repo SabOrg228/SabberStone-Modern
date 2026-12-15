@@ -301,8 +301,7 @@ namespace SabberStoneCore.CardSets.Standard
                 {
                     foreach (Minion m in c.BoardZone.Where(m => !ReferenceEquals(m, s) && m.IsRace(Race.MECHANICAL)))
                     {
-                        m.HasStealth = true;
-                        m[GameTag.STEALTH] = 1;
+                        new AddEnchantmentTask("DRG_074e", EntityType.TARGET).Process(g, c, s, m, st);
                     }
                 })
             });

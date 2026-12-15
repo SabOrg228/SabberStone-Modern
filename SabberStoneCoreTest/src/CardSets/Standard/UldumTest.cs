@@ -715,7 +715,7 @@ namespace SabberStoneCoreTest.CardSets.Undefined
 			AddBoardMinion(controller, "DAL_613");
 			int heroHealthBefore = controller.Opponent.Hero.Health;
 
-			PlayRoot(game, "ULD_170");
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.PlayFromHand(game, "ULD_170", controller.Opponent.Hero);
 
 			Assert.Equal(heroHealthBefore - 3, controller.Opponent.Hero.Health);
 		}

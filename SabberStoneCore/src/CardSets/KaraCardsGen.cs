@@ -347,7 +347,7 @@ namespace SabberStoneCore.CardSets
 					new ConditionTask(EntityType.SOURCE, SelfCondition.AnyNonClassCardInHand(CardClass.ROGUE)),
 					new FlagTask(true, ComplexTask.Create(
 						new IncludeTask(EntityType.HAND),
-						new FilterStackTask(SelfCondition.IsNotCardClass(CardClass.ROGUE)),
+						new FilterStackTask(new SelfCondition(p => !Cards.IsClassOrNeutral(p.Card, p.Controller.HeroClass))),
 						new AddAuraEffect(Effects.ReduceCost(2), EntityType.STACK))))
 			}));
 

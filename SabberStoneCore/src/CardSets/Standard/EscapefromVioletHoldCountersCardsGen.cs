@@ -69,7 +69,7 @@ namespace SabberStoneCore.CardSets.Standard
 				{
 					int sets = c.NumFriendlyMinionsThatDiedThisTurn > 0 ? 2 : 1;
 					for (int i = 0; i < sets; i++)
-						new EnqueueTask(3, ComplexTask.DamageRandomTargets(1, EntityType.ENEMIES, 1, true))
+						new EnqueueTask(Generic.SpellDamageAmount((Spell)s, 3), ComplexTask.DamageRandomTargets(1, EntityType.ENEMIES, 1))
 							.Process(g, c, s, t, st);
 				})
 			});

@@ -297,7 +297,7 @@ namespace SabberStoneCore.CardSets.Standard
 
 			// [TLC_522] Opu the Unseen - Stealth. Battlecry, Combo, and Deathrattle: Cast 'Fan of Knives'.
 			ISimpleTask fan = new CustomTask((g, c, s, t, st) => M69.Recast(g, c, s, Cards.FromId("EX1_129"), true));
-			cards["TLC_522"] = new CardDef(new Power { PowerTask = fan, ComboTask = fan, DeathrattleTask = fan });
+			cards["TLC_522"] = new CardDef(new Power { PowerTask = fan, ComboTask = ComplexTask.Create(fan, fan), DeathrattleTask = fan });
 
 			// [SCH_717] Keymaster Alabaster - Whenever your opponent draws a card, add a copy to your hand that costs (1).
 			cards["SCH_717"] = new CardDef(new Power

@@ -1332,7 +1332,7 @@ namespace SabberStoneCore.CardSets.Standard
 				//	new AddStackTo(EntityType.HAND))
 				DeathrattleTask = ComplexTask.Create(
 					GetCapturedCardTask.Task,
-					new AddStackTo(EntityType.HAND))
+					new AddStackTo(EntityType.DECK))
 			}));
 
 			// ----------------------------------- ENCHANTMENT - PRIEST

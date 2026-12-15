@@ -247,15 +247,17 @@ namespace SabberStoneCore.CardSets.Standard
                     Card[] demons = Cards.FormatTypeCards(g.FormatType)
                         .Where(card => card.Type == CardType.MINION && card.IsRace(Race.DEMON)).ToArray();
                     if (demons.Length == 0) return;
-                    Card first = Random(g, demons);
-                    Card second = Random(g, demons);
                     if (SelfCondition.IsOutcast.Eval((IPlayable)s))
                     {
-                        Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.HAND,
-                            new[] { first, second }, null);
+                        for (int i = 0; i < 2; i++)
+                        {
+                            var choices = DiscoverTask.GetChoices(new[] { demons }, 3, g.Random);
+                            Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.HAND, choices, null);
+                        }
                         return;
                     }
-                    Generic.DrawCard(c, first);
+                    Generic.DrawCard(c, Random(g, demons));
+                    Card second = Random(g, demons);
                     Generic.DrawCard(c, second);
                 })
             });

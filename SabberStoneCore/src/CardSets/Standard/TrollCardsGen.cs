@@ -156,7 +156,7 @@ namespace SabberStoneCore.CardSets.Standard
 				PowerTask = ComplexTask.Create(
 					new IncludeTask(EntityType.MINIONS),
 					new FilterStackTask(SelfCondition.IsTreant),
-					new ChangeEntityTask("TRL_341t", EntityType.STACK))
+					new TransformTask("TRL_341t", EntityType.STACK, useOldMechanism: true))
 			}));
 
 			// ----------------------------------------- MINION - DRUID

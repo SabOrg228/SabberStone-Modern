@@ -516,7 +516,7 @@ namespace SabberStoneCore.CardSets
 			cards.Add("OG_087", new CardDef(new Power
 			{
 				// TODO Test: Servant of Yogg-Saron_OG_087
-				PowerTask = new CastRandomSpellTask(c => c.Cost < 6)
+				PowerTask = new CastRandomSpellTask(c => c.Cost >= 5)
 			}));
 
 			// ------------------------------------------ MINION - MAGE

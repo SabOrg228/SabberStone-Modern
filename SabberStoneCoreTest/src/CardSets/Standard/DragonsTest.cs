@@ -358,7 +358,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
             // the transformed Frog is the only enemy minion
             Minion frog = game.Player2.BoardZone.GetAll().Single();
             Assert.Equal("hexfrog", frog.Card.Id);
-            PlayMinion(game, "TRL_522", 1);
+            PlayMinionTargeted(game, "TRL_522", 1, frog);
             // 2 spells this turn -> 2 damage to the Frog, which dies (0/1)
             Assert.DoesNotContain(game.Player2.BoardZone.GetAll(), m => m.Card.Id == "hexfrog");
         }
@@ -473,7 +473,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Game game = CreateGame(CardClass.WARLOCK);
             int handBefore = game.Player1.HandZone.Count;
             PlayMinion(game, "DRG_208", 7, 4, 4);
-            Assert.Equal(12, game.Player1.Hero[GameTag.MAXHANDSIZE]);
+            Assert.Equal(12, game.Player1[GameTag.MAXHANDSIZE]);
             Assert.Equal(handBefore + 4, game.Player1.HandZone.Count);
         }
 

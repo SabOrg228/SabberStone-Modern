@@ -4467,40 +4467,16 @@ namespace SabberStoneCoreTest.CardSets
 		[Fact]
 		public void EliseTheTrailblazer_UNG_851()
 		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player1Deck = new List<Card>()
-				{
-					Cards.FromName("Murloc Raider"),
-					Cards.FromName("Murloc Raider"),
-					Cards.FromName("Grimscale Chum"),
-					Cards.FromName("Grimscale Chum")
-				},
-				Player2HeroClass = CardClass.MAGE,
-				Player2Deck = new List<Card>()
-				{
-					Cards.FromName("Murloc Raider"),
-					Cards.FromName("Murloc Raider"),
-					Cards.FromName("Grimscale Chum"),
-					Cards.FromName("Grimscale Chum")
-				},
-				FillDecks = false
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			IPlayable testCard =  Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Elise the Trailblazer"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, testCard));
-			Assert.True(game.CurrentPlayer.DeckZone.Any(p => p.Card.Id == "UNG_851t1")); // need to test this with [UNG_851t1] Un'Goro Pack
-			Assert.Equal(1, game.CurrentPlayer.DeckZone.Count);
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			Assert.Equal(0, game.CurrentPlayer.DeckZone.Count);
-			Assert.Equal("UNG_851t1", game.CurrentPlayer.HandZone[4].Card.Id);
-			game.Process(PlayCardTask.Spell(game.CurrentPlayer, game.CurrentPlayer.HandZone[4]));
-			Assert.Equal(9, game.CurrentPlayer.HandZone.Count);
+			var game = SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.NewGame();
+			var c = game.Player1;
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.ClearDeck(c);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.PlayFromHand(game, "UNG_851");
+			Assert.Empty(c.DeckZone);
+			var pack = Assert.Single(c.HandZone);
+			Assert.Equal("UNG_851t1", pack.Card.Id);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.PassRound(game);
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Play(game, pack);
+			Assert.Equal(5, c.HandZone.Count);
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

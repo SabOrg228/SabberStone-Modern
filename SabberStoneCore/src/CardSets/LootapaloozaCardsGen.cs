@@ -1212,7 +1212,7 @@ namespace SabberStoneCore.CardSets
 			{
 				PowerTask = ComplexTask.Create(
 					new IncludeTask(EntityType.ALLMINIONS),
-					new MoveToDeck(EntityType.STACK))
+					new MoveToDeck(EntityType.STACK, opponent: true))
 			}));
 
 			// ----------------------------------------- SPELL - PRIEST
@@ -2449,7 +2449,7 @@ namespace SabberStoneCore.CardSets
 				PowerTask = ComplexTask.Create(
 					new GetGameTagTask(GameTag.ARMOR, EntityType.HERO),
 					new SetGameTagTask(GameTag.ARMOR, 0, EntityType.HERO),
-					new DamageNumberTask(EntityType.OP_MINIONS))
+					new DamageNumberTask(EntityType.ALLMINIONS))
 			}));
 
 			// ---------------------------------------- SPELL - WARRIOR
@@ -3202,9 +3202,11 @@ namespace SabberStoneCore.CardSets
 			cards.Add("LOOT_521", new CardDef(new Power
 			{
 				PowerTask = ComplexTask.Create(
-					new RecruitTask(1, SelfCondition.IsTagValue(GameTag.ATK, 1)),
-					new RecruitTask(1, SelfCondition.IsTagValue(GameTag.ATK, 2)),
-					new RecruitTask(1, SelfCondition.IsTagValue(GameTag.ATK, 3)))
+					new CustomTask((g, c, s, t, st) =>
+					{
+						for (int attack = 1; attack <= 3 && !c.BoardZone.IsFull; attack++)
+							new RecruitTask(1, SelfCondition.IsTagValue(GameTag.ATK, attack)).Process(g, c, s, t, st);
+					}))
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

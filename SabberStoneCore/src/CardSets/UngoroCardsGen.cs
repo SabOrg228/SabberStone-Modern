@@ -12,6 +12,7 @@
 // GNU Affero General Public License for more details.
 #endregion
 using System.Collections.Generic;
+using System.Linq;
 using SabberStoneCore.Actions;
 using SabberStoneCore.Auras;
 using SabberStoneCore.Enchants;
@@ -1063,7 +1064,7 @@ namespace SabberStoneCore.CardSets
 			// - REQ_FRIENDLY_TARGET = 0
 			// - REQ_MINION_TARGET = 0
 			// --------------------------------------------------------
-			cards.Add("UNG_022", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0},{PlayReq.REQ_FRIENDLY_TARGET,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
+			cards.Add("UNG_022", new CardDef(new Dictionary<PlayReq, int>() {{PlayReq.REQ_TARGET_IF_AVAILABLE,0},{PlayReq.REQ_MINION_TARGET,0}}, new Power
 			{
 				PowerTask = ComplexTask.Create(
 					new CopyTask(EntityType.TARGET, Zone.PLAY, addToStack: true),
@@ -2897,7 +2898,13 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("UNG_851", new CardDef(new Power
 			{
-				PowerTask = new AddCardTo("UNG_851t1", EntityType.DECK)
+				PowerTask = new CustomTask((g, c, s, t, st) =>
+				{
+					bool singleton = c.DeckZone.Select(p => p.Card.Id).Distinct().Count() == c.DeckZone.Count;
+					var pack = Entity.FromCard(c, Cards.FromId("UNG_851t1"));
+					Generic.ShuffleIntoDeck.Invoke(c, s, pack);
+					if (singleton && pack.Zone == c.DeckZone) Generic.Draw(c, pack);
+				})
 			}));
 
 			// --------------------------------------- MINION - NEUTRAL

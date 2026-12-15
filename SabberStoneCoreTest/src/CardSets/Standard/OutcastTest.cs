@@ -409,11 +409,14 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			CardPlayTestHelper.Play(game, box);
 
 			Card[] offers = CardPlayTestHelper.ChoiceCards(game);
-			Assert.Equal(2, offers.Length);
+			Assert.Equal(3, offers.Length);
 			Assert.All(offers, c => Assert.True(c.Type == CardType.MINION && c.IsRace(Race.DEMON)));
 			Assert.Empty(game.Player1.HandZone);
 			IPlayable picked = CardPlayTestHelper.Pick(game, 0);
 			Assert.Equal(picked.Card.Id, Assert.Single(game.Player1.HandZone).Card.Id);
+			Assert.Equal(3, CardPlayTestHelper.ChoiceCards(game).Length);
+			CardPlayTestHelper.Pick(game);
+			Assert.Equal(2, game.Player1.HandZone.Count);
 		}
 
 		// ---------------------------------------------------------------- TOY_913 Ci'Cigi

@@ -290,6 +290,7 @@ namespace SabberStoneCore.CardSets.Standard
             {
                 Aura = new Aura(AuraType.BOARD_EXCEPT_SOURCE, Effects.Attack_N(2))
                 {
+                    Restless = true,
                     Condition = new SelfCondition(p =>
                         p.Controller.OverloadOwed > 0 || p.Controller.OverloadLocked > 0)
                 }

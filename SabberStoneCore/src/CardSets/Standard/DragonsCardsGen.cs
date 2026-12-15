@@ -617,9 +617,9 @@ namespace SabberStoneCore.CardSets.Standard
 			// --------------------------------------------------------
 			cards.Add("DRG_320t", new CardDef(new Power
 			{
-				// TODO [DRG_320t] Dream Portal && Test: Dream Portal_DRG_320t
-				//PowerTask = null,
-				//Trigger = null,
+				TopdeckTask = ComplexTask.Create(
+					new RandomCardTask(CardType.MINION, CardClass.INVALID, Race.DRAGON),
+					new SummonTask())
 			}));
 
 		}
@@ -962,7 +962,13 @@ namespace SabberStoneCore.CardSets.Standard
 				// TODO [DRG_322e] Draconic Magic && Test: Draconic Magic_DRG_322e
 				Aura = new Aura(AuraType.HAND, Effects.SetCost(0))
 				{
+					Condition = SelfCondition.IsSpell,
 					RemoveTrigger = (TriggerType.CAST_SPELL, null)
+				},
+				Trigger = new Trigger(TriggerType.TURN_END)
+				{
+					SingleTask = RemoveEnchantmentTask.Task,
+					RemoveAfterTriggered = true
 				}
 			}));
 

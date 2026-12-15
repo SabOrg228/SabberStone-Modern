@@ -199,12 +199,13 @@ namespace SabberStoneCore.CardSets.Standard
 					// the next roll and the summon kept after all damage.
 					new CustomTask((g, c, s, t, st) =>
 					{
-						for (int i = 0; i < 8; i++)
+						int hits = Generic.SpellDamageAmount((Spell)s, 8);
+						for (int i = 0; i < hits; i++)
 						{
 							ICharacter target = M74.RandomOf(g, Enemies(c));
 							if (target == null)
 								break;
-							Hit(s, target, 1);
+							Hit(s, target, 1, spellDamage: false);
 						}
 					}),
 					new CustomTask((g, c, s, t, st) => SummonMinion(g, c, s, RandomMinion(g, p => p.Cost == 8))))

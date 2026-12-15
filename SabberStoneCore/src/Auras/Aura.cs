@@ -671,6 +671,9 @@ namespace SabberStoneCore.Auras
 
 			switch (Type)
 			{
+				case AuraType.BOARD_EXCEPT_SOURCE:
+					Owner.Controller.BoardZone.ForEach(m => { if (m != Owner) Renew(m); });
+					break;
 				case AuraType.BOARD:
 					Owner.Controller.BoardZone.ForEach(Renew);
 					break;

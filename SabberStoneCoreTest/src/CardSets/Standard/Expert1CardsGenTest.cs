@@ -8817,28 +8817,14 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		[Fact]
 		public void Deathwing_NEW1_030()
 		{
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player2HeroClass = CardClass.MAGE,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			IPlayable minion1 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Stonetusk Boar"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, minion1));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			IPlayable minion2 = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Stonetusk Boar"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, minion2));
-			game.Process(EndTurnTask.Any(game.CurrentPlayer));
-			IPlayable testCard = Generic.DrawCard(game.CurrentPlayer, Cards.FromName("Deathwing"));
-			game.Process(PlayCardTask.Minion(game.CurrentPlayer, testCard));
-			Assert.Equal(0, game.CurrentPlayer.BoardZone.Count);
-			Assert.Equal(0, game.CurrentOpponent.BoardZone.Count);
-			Assert.Equal(0, game.CurrentPlayer.HandZone.Count);
+			var game = SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.NewGame();
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Board(game.Player1, "CS2_171");
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Board(game.Player2, "CS2_171");
+			SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.Hand(game, "CS2_120");
+			var dragon = SabberStoneCoreTest.CardSets.Standard.CardPlayTestHelper.PlayFromHand(game, "NEW1_030");
+			Assert.Same(dragon, Assert.Single(game.Player1.BoardZone));
+			Assert.Empty(game.Player2.BoardZone);
+			Assert.Empty(game.Player1.HandZone);
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

@@ -224,6 +224,7 @@ namespace SabberStoneCore.Triggers
 						case TriggerSource.ENCHANTMENT_TARGET:
 							((Minion)((Enchantment)source).Target).AfterAttackTrigger += instance._processHandler;
 							break;
+						case TriggerSource.OP_MINIONS:
 						case TriggerSource.ENEMY:
 						case TriggerSource.FRIENDLY:
 							source.Game.TriggerManager.AfterAttackTrigger += instance._processHandler;
@@ -442,6 +443,7 @@ namespace SabberStoneCore.Triggers
 							if (((Enchantment)_owner).Target is Minion afterAttackTarget)
 								afterAttackTarget.AfterAttackTrigger -= _processHandler;
 							break;
+						case TriggerSource.OP_MINIONS:
 						case TriggerSource.ENEMY:
 						case TriggerSource.FRIENDLY:
 							Game.TriggerManager.AfterAttackTrigger -= _processHandler;

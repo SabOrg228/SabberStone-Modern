@@ -39,6 +39,8 @@ namespace SabberStoneCore.Actions
 				case "JAIL_386t":
 				case "JAIL_443t":
 				case "JAIL_879t":
+				case "DAL_582t":
+				case "DRG_320t":
 				case "JAIL_881t":
 				case "ONY_034t":
 				case "SW_311t":

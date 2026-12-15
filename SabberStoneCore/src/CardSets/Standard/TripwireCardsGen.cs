@@ -18,7 +18,9 @@ namespace SabberStoneCore.CardSets.Standard
 	internal static class TripwireCardsGen
 	{
 		private static ISimpleTask SplitDamage() =>
-			new EnqueueTask(4, ComplexTask.DamageRandomTargets(1, EntityType.ENEMIES, 1, true));
+			new CustomTask((g, c, s, t, st) =>
+				new EnqueueTask(Generic.SpellDamageAmount((Spell)s, 4), ComplexTask.DamageRandomTargets(1, EntityType.ENEMIES, 1))
+					.Process(g, c, s, t, st));
 
 		internal static void AddAll(IDictionary<string, CardDef> cards)
 		{

@@ -142,7 +142,14 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			ChoiceAction choiceAction;
 
 			// Sets of cards to discover.
-			if (_discoverType != DiscoverType.INVALID)
+			if (_discoverType == DiscoverType.SECRET)
+			{
+				choiceAction = ChoiceAction.HAND;
+				cardsToDiscover = GetClassCard(game.FormatType, controller.HeroClass, list => list.Where(p => p[GameTag.SECRET] == 1));
+				if (cardsToDiscover[0].Length == 0)
+					cardsToDiscover = GetClassCard(game.FormatType, source.Card.Class, list => list.Where(p => p[GameTag.SECRET] == 1));
+			}
+			else if (_discoverType != DiscoverType.INVALID)
 				cardsToDiscover = Discover(in game, controller, in _discoverType, out choiceAction);
 			else
 			{
@@ -297,8 +304,8 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 						choiceAction = ChoiceAction.HEROPOWER;
 						Card[][] cardSets =
 						{
-							Cards.HeroCards().Where(p => p != controller.Hero.Card)
-								.Select(p => Cards.FromAssetId(p[GameTag.HERO_POWER])).ToArray()
+							Cards.HeroCards().Select(p => Cards.FromAssetId(p[GameTag.HERO_POWER]))
+								.Where(p => p != null && p.Id != controller.Hero.HeroPower.Card.Id).Distinct().ToArray()
 						};
 						// Not cached: the pool excludes the current hero's own power.
 						return cardSets;
@@ -326,21 +333,6 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 						choiceAction = ChoiceAction.HAND;
 						Card[][] cardSets = GetFilter(in format, in controller,
 							list => list.Where(p => p[GameTag.TAUNT] == 1));
-						
-						Cache(key, cardSets, choiceAction);
-						return cardSets;
-					}
-					case DiscoverType.SECRET:
-					{
-						choiceAction = ChoiceAction.HAND;
-						CardClass classForSecret =
-							controller.BaseClass == CardClass.PALADIN
-							|| controller.BaseClass == CardClass.MAGE
-							|| controller.BaseClass == CardClass.HUNTER
-								? controller.BaseClass
-								: CardClass.PALADIN;
-						Card[][] cardSets = GetClassCard(in format, classForSecret,
-							list => list.Where(p => p[GameTag.SECRET] == 1));
 						
 						Cache(key, cardSets, choiceAction);
 						return cardSets;
@@ -691,7 +683,7 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 
 			Card[][] cardSets = {
 				Cards.FormatTypeCards(format)
-					.Where(p => p.Type == CardType.WEAPON && p.Class != myClass && Cards.CanGenerate(p))
+					.Where(p => p.Type == CardType.WEAPON && !Cards.IsClassOrNeutral(p, myClass) && Cards.CanGenerate(p))
 					.ToArray()
 			};
 

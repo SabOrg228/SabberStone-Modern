@@ -161,6 +161,10 @@ namespace SabberStoneCore.Model
 				return false;
 			nextChoice.LastChoice = lastChoice;
 			nextChoice.TryPrepare();
+			if (ChoiceAction == ChoiceAction.ADAPT && nextChoice.SourceId == SourceId &&
+				Controller.Game.IdEntityDic.TryGetValue(SourceId, out var source) &&
+				(source.Card.Id == "ULD_178" || source.Card.Id == "CORE_ULD_178"))
+				nextChoice.Choices.Remove(lastChoice);
 			// A chained choice (AppendNext) shares this stack; an independent choice queued behind this one
 			// (an Adapt opened while a Discover is pending) keeps its own targets.
 			nextChoice.EntityStack ??= EntityStack;
