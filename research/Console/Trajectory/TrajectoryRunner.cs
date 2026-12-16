@@ -270,7 +270,7 @@ namespace SabberStoneCoreConsole.Trajectory
 			};
 		}
 
-		private static TrajectoryAction ToAction(PlayerTask task, int ordinal)
+		internal static TrajectoryAction ToAction(PlayerTask task, int ordinal)
 		{
 			ActionKey key = ActionKey.From(task);
 			return new TrajectoryAction

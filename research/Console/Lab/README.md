@@ -59,3 +59,19 @@ grant admission to the separate trajectory exporter.
 Silverfish is available in Lab. See the [source notice](../../../core-extensions/SabberStoneSilverfish/THIRD_PARTY_SOURCE.md)
 before redistribution. The legacy benchmark and trajectory exporter have
 separate data and admission requirements.
+
+## Synthetic decision export
+
+Add `--samples` to a match run to include `Match.Decisions`. Each row contains
+the acting seat, pre-action observation, public hero and location details,
+own secrets, offered choices, the ordered legal actions and the selected action
+key. The console records a decision only after the engine accepts the action.
+Discard all decisions from unfinished matches. Use `--registry` to attach
+effect, interaction and pool coverage. Exported identifiers and list order
+are for auditing. Use visible slots and canonical candidate order for learning.
+
+The synthetic package format `sabberstone.lab.v2` requires these fields and
+the actual starting side. To migrate a legacy trajectory, replay its inputs
+with the matching engine and validate the action sequence and result.
+Regenerate when inputs are missing. Legacy rows alone cannot recover offered
+card identities or power entity IDs. The legacy exporter remains unchanged.

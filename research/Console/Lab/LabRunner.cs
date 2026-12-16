@@ -7,6 +7,8 @@ using System.Linq;
 using System.Security.Cryptography;
 using System.Threading;
 using SabberStoneBasicAI.Search;
+using SabberStoneBasicAI.Policy;
+using System.Text.Json.Serialization;
 using SabberStoneCore.Actions;
 using SabberStoneCore.Config;
 using SabberStoneCore.Enums;
@@ -48,6 +50,8 @@ namespace SabberStoneCoreConsole.Lab
 
 	public sealed class Match
 	{
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+		public List<object> Decisions { get; init; }
 		public int Index { get; init; }
 		public int Seed { get; init; }
 		public StartDeck Player1 { get; init; }
@@ -91,7 +95,7 @@ namespace SabberStoneCoreConsole.Lab
 			}
 		}
 
-		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default)
+		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default, bool samples = false)
 		{
 			if (options.Games is < 1 or > 1000 || options.MaxTurns <= 0 || options.MaxActions <= 0 ||
 				options.MaxSeconds <= 0 || options.SearchDepth <= 0 || options.SearchNodes <= 0 || options.SearchWidth <= 0)
@@ -105,6 +109,7 @@ namespace SabberStoneCoreConsole.Lab
 				var (first, second) = options.Swap && i % 2 == 1 ? (b, a) : (a, b);
 				var match = new Match
 				{
+					Decisions = samples ? new() : null,
 					Index = i, Seed = unchecked(seed + round),
 					Player1 = first.Expected with { Seed = unchecked(first.Expected.Seed + round) },
 					Player2 = second.Expected with { Seed = unchecked(second.Expected.Seed + round) }
@@ -143,6 +148,13 @@ namespace SabberStoneCoreConsole.Lab
 			}
 		}
 
+		private static object PublicDetails(Controller player) => new
+		{
+			Player = player.Id, Hero = player.Hero.Card.Id, Class = player.Hero.Card.Class.ToString(),
+			Power = player.Hero.HeroPower.Id, Cost = player.Hero.HeroPower.Cost,
+			Locations = player.BoardZone.OfType<Location>().Select(l => new { l.Id, l.Durability }).ToArray()
+		};
+
 		private static void Play(Game game, LabOptions options, Match match, CancellationToken token)
 		{
 			SearchLimits Limits() => new SearchLimits
@@ -163,14 +175,27 @@ namespace SabberStoneCoreConsole.Lab
 				if (game.Turn > options.MaxTurns) { match.Status = "turn_limit"; break; }
 				if (clock.Elapsed.TotalSeconds >= options.MaxSeconds) { match.Status = "game_time_limit"; break; }
 				var player = game.CurrentPlayer;
+				var legal = player.Options();
 				var failure = TrajectoryRunner.SelectAction(game, player == game.Player1 ? p1 : p2,
-					player.Options(), out var decision, out var action);
+					legal, out var decision, out var action);
 				if (failure != null)
 					throw new InvalidOperationException(failure);
 				token.ThrowIfCancellationRequested();
 				if (clock.Elapsed.TotalSeconds >= options.MaxSeconds) { match.Status = "game_time_limit"; break; }
+				var snapshot = match.Decisions == null ? null : new
+				{
+					Index = match.Actions.Count,
+					Seat = player == game.Player1 ? 1 : 2,
+					Observation = TrajectoryObservationProjector.Project(PolicyObservationFactory.Create(game, player.Id)),
+					Friendly = PublicDetails(player), Opponent = PublicDetails(player.Opponent),
+					Secrets = player.SecretZone.Select(s => s.Card.Id).ToArray(),
+					Choices = player.Choice?.Choices.Select(id => new { Id = id, Card = game.IdEntityDic[id].Card.Id }).ToArray(),
+					Legal = legal.Select(TrajectoryRunner.ToAction).ToArray(),
+					Chosen = decision.ActionId
+				};
 				if (!game.Process(action))
 					throw new InvalidOperationException("process_failed_action");
+				match.Decisions?.Add(snapshot);
 				match.Actions.Add(decision.ActionId);
 				match.Turns = game.Turn;
 			}

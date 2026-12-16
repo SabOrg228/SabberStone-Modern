@@ -52,11 +52,12 @@ namespace SabberStoneCoreConsole.Lab
 			{
 				if (args.Length < 2)
 					throw new ArgumentException("Usage: --lab config.json [--check] [--registry support.json]");
-				bool check = false;
+				bool check = false, samples = false;
 				SupportRegistry registry = null;
 				for (int i = 2; i < args.Length; i++)
 				{
-					if (args[i] == "--check") check = true;
+					if (args[i] == "--samples") samples = true;
+					else if (args[i] == "--check") check = true;
 					else if (args[i] == "--registry" && i + 1 < args.Length)
 						registry = JsonSerializer.Deserialize<SupportRegistry>(File.ReadAllText(args[++i]), Json)
 							?? throw new ArgumentException("Empty registry.");
@@ -66,7 +67,7 @@ namespace SabberStoneCoreConsole.Lab
 				var options = JsonSerializer.Deserialize<LabOptions>(File.ReadAllText(args[1]), Json)
 					?? throw new ArgumentException("Empty configuration.");
 				int exit = 0;
-				foreach (var match in LabRunner.Run(options, check, stop.Token))
+				foreach (var match in LabRunner.Run(options, check, stop.Token, samples))
 				{
 					Console.WriteLine(JsonSerializer.Serialize(new
 					{
