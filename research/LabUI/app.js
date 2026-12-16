@@ -202,6 +202,11 @@ function show(s) {
 	$("progress").value = s.done || 0;
 	$("progress").hidden = !s.folder;
 	$("folder").textContent = s.folder || "";
+	if (s.folder && s.folder !== $("source").value) {
+		$("source").value = s.folder;
+		clearReview();
+	}
+	$("reader").disabled = busy;
 	$("open").hidden = !s.folder;
 	$("open").textContent = s.dataset ? "Open JSONL folder" : "Open folder";
 	$("csv").hidden = !s.done;
@@ -274,3 +279,108 @@ api("init")
 		if (busy) poll();
 	})
 	.catch(fail);
+
+// Decision indices in saved packets are zero-based. Controls are one-based.
+let reviewData, cursor;
+function clearReview() {
+	reviewData = null;
+	$("viewer").hidden = true;
+	$("reviewStatus").textContent = "";
+}
+function cardLine(c) {
+	return c.CardId + " #" + c.EntityId +
+		(c.Cost != null ? " (" + c.Cost + ")" : " " + c.Attack + "/" + c.Health) +
+		Object.keys(c).filter(k => c[k] === true).map(k => " " + k).join("");
+}
+function visible(r) {
+	const o = r.Observation;
+	const zones = [];
+	for (const side of ["Opponent", "Friendly"]) {
+		const hero = o[side + "Hero"], p = r[side];
+		zones.push(side + " · " + p.Class + " #" + hero.EntityId +
+			" · " + hero.Health + " HP + " + hero.Armor + " armor" +
+			(hero.HasWeapon ? " · weapon " + hero.WeaponAttack + "/" + hero.WeaponDurability : ""),
+			"Deck " + o[side + "DeckCount"] + " · hand " +
+			(side === "Friendly" ? o.FriendlyHand.length : o.OpponentHandCount) +
+			" · secrets " + o[side + "SecretCount"],
+			...o[side + "Board"].map(cardLine),
+			...p.Locations.map(l => "Location #" + l.Id + " · " + l.Durability), "");
+	}
+	zones.push("Mana " + o.CurrentMana + "/" + o.BaseMana + " · power " +
+		o.FriendlyHero.HeroPowerCardId + " (" + r.Friendly.Cost + ")",
+		...o.FriendlyHand.map(cardLine), ...r.Secrets,
+		...(r.Choices || []).map(c => "Choice #" + c.Id + " " + c.Card));
+	return zones.join("\n");
+}
+function changes(before, after, key = "") {
+	if (JSON.stringify(before) === JSON.stringify(after)) return [];
+	if (before && after && typeof before === "object" && typeof after === "object") {
+		return [...new Set([...Object.keys(before), ...Object.keys(after)])].flatMap(k =>
+			changes(before[k], after[k], key ? key + "." + k : k));
+	}
+	const format = x => x?.CardId ? cardLine(x) : (x ?? "–");
+	return [key + "   " + format(before) + " → " + format(after)];
+}
+function jump(n) {
+	const m = reviewData.Match;
+	cursor = Math.min(m.Actions.length, Math.max(1, n || 1));
+	const i = cursor - 1, r = m.Decisions?.[i];
+	$("decisionNo").value = cursor;
+	$("decisionNo").max = m.Actions.length;
+	$("turnNo").value = r?.Observation.Turn || "";
+	$("turnNo").disabled = !r;
+	$("prev").disabled = cursor === 1;
+	$("next").disabled = cursor === m.Actions.length;
+	$("position").textContent = r ? visible(r) : "No recorded observation.";
+	$("moves").textContent = r ? r.Legal.map(a =>
+		(a.ActionId === r.Chosen ? "► " : "  ") + a.Type +
+		(a.SourceEntityId ? " #" + a.SourceEntityId : "") +
+		(a.TargetEntityId ? " → #" + a.TargetEntityId : "") +
+		(a.ZonePosition >= 0 && a.Type === "PLAY_CARD" ? " · slot " + a.ZonePosition : "") +
+		(a.ChooseOne > 0 ? " · option " + a.ChooseOne : "") +
+		(a.ChoiceEntityIds.length ? " · " + a.ChoiceEntityIds.join(", ") : "")
+	).join("\n") : m.Actions[i];
+	$("changes").textContent = reviewData.After ?
+		changes(r.Observation, reviewData.After[i]).join("\n") || "No visible change." :
+		"Replay to compare before and after from the same seat.";
+	$("forkTools").hidden = reviewData.Mode !== "verified";
+	const seat = r && m["Player" + r.Seat];
+	const policy = seat && reviewData.Side === seat.Side && cursor >= reviewData.Decision ?
+		reviewData.Bot : seat?.Policy;
+	$("seat").textContent = "of " + m.Actions.length + (seat ? " · " + seat.Side + " · " + policy : "");
+	$("fork").textContent = "Switch to " + (policy === "random" ? "Basic Aggro" : "Random");
+}
+async function inspectGame(view, fork = null) {
+	const input = {folder: $("source").value.trim(), game: number("gameNo"), view};
+	if (fork) {
+		const m = reviewData.Match;
+		input.fork = fork;
+		input.bot = m["Player" + m.Decisions[fork-1].Seat].Policy === "random" ? "basic-aggro" : "random";
+	}
+	$("reader").disabled = true;
+	$("reviewStatus").textContent = view ? "Reading…" : "Replaying…";
+	try {
+		reviewData = await api("review", input);
+		const m = reviewData.Match, winner = m.Outcome?.WinnerPlayerId;
+		const outcome = m.Status === "completed" ? (winner ? "Winner " + m["Player" + (winner-1)].Side : "Draw") : m.Status;
+		$("reviewStatus").textContent = reviewData.Mode + " · " + outcome +
+			(reviewData.Parent ? " · game " + reviewData.Parent.Game + " branched at " + reviewData.Decision : "") +
+			(reviewData.Saved ? " · " + reviewData.Saved : "");
+		$("turnNo").replaceChildren(...Array.from(new Set((m.Decisions || []).map(r => r.Observation.Turn)), t => new Option(t,t)));
+		$("viewer").hidden = !m.Actions.length;
+		if (m.Actions.length) jump(fork || reviewData.Decision || 1);
+	} catch (e) {
+		clearReview();
+		$("reviewStatus").textContent = e.message + (view ? "" : " Try View record for unverified data.");
+	} finally {
+		$("reader").disabled = busy;
+	}
+}
+$("source").oninput = $("gameNo").oninput = clearReview;
+$("recorded").onclick = () => inspectGame(true);
+$("verify").onclick = () => inspectGame(false);
+$("fork").onclick = () => inspectGame(false, cursor);
+$("prev").onclick = () => jump(cursor - 1);
+$("next").onclick = () => jump(cursor + 1);
+$("decisionNo").onchange = () => jump(Math.trunc(number("decisionNo")));
+$("turnNo").onchange = () => jump(1 + reviewData.Match.Decisions.findIndex(r => r.Observation.Turn === Number($("turnNo").value)));

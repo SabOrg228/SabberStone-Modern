@@ -85,3 +85,38 @@ with its full Modern commit hash. Build from the same prepared resources
 that the packager hashes. The v2 plan uses logical build paths for DLL and
 resource fingerprints. At runtime the app checks the four engine DLLs and
 the bundled support registry. Raw card files are unnecessary.
+
+## Review a saved run
+
+From the bundle, point to the run containing matches/ or jsonl/. Game,
+decision and turn numbers start at one. Use the same engine, bot assemblies
+and data as the run. The console reader can be newer.
+
+```sh
+python review.py RUN --game 1 --view
+python review.py RUN --game 1
+python review.py RUN --game 1 --turn 3
+python review.py RUN --game 1 --decision 16
+python review.py RUN --game 1 --fork 16 --bot random
+python review.py RUN/branch-ID.json --view
+```
+
+Default mode checks the plan against recorded options, restores the decks
+and seeds, runs both bots, compares each chosen action before applying it
+and checks the final status, turns and outcome. Dataset decisions also
+require matching observations and legal options. A position filter selects
+one row from the full replay. After uses the acting player's perspective.
+Recorded view skips verification and needs no engine. Statistics alone only
+contain action IDs and results. Dataset rows include the acting hand.
+Treat the full file as private to the analyst.
+
+A fork checks the prefix, then replaces the acting bot before that decision
+with random or basic-aggro, starting with that seat's original seed. The other
+bot keeps its state. A new branch-*.json in the run stores the parent game,
+record digest, one-based decision, changed side, bot, original options,
+build and separate continuation including the shared prefix. Player metadata
+describes the starting seats. Use recorded view to inspect a branch.
+
+Stdout is one JSON object with Mode and Match or a selected position.
+Exit 0 means success, 3 means a game limit, 2 means invalid input or a
+mismatch (JSON error on stderr). Wall-clock cutoffs may be irreproducible.

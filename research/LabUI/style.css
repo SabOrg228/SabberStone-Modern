@@ -363,3 +363,13 @@ progress::-moz-progress-bar {
 		padding: 4px 8px;
 	}
 }
+
+#review { margin-top: 20px; }
+#review .tools { align-items: end; gap: 8px; flex-wrap: wrap; }
+#review label { width: 76px; min-width: 0; }
+#review .grow { flex: 1 1 240px; }
+#reviewStatus { margin-top: 8px; overflow-wrap: anywhere; user-select: all; }
+#viewer .pair, #viewer .tools { margin: 12px 0 6px; }
+#viewer pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; }
+#viewer #changes { max-height: 130px; }
+#seat { align-self: center; }

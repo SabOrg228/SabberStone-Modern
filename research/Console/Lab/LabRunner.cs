@@ -95,7 +95,7 @@ namespace SabberStoneCoreConsole.Lab
 			}
 		}
 
-		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default, bool samples = false)
+		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default, bool samples = false, LabReplay replay = null)
 		{
 			if (options.Games is < 1 or > 1000 || options.MaxTurns <= 0 || options.MaxActions <= 0 ||
 				options.MaxSeconds <= 0 || options.SearchDepth <= 0 || options.SearchNodes <= 0 || options.SearchWidth <= 0)
@@ -103,7 +103,7 @@ namespace SabberStoneCoreConsole.Lab
 			var a = new Entry(options.A, "A");
 			var b = new Entry(options.B, "B");
 			int seed = options.Seed ?? RandomNumberGenerator.GetInt32(int.MaxValue);
-			for (int i = 0; i < (checkOnly ? 1 : options.Games); i++)
+			for (int i = replay?.Index ?? 0; i < (checkOnly ? 1 : options.Games); i++)
 			{
 				int round = options.Swap ? i / 2 : i;
 				var (first, second) = options.Swap && i % 2 == 1 ? (b, a) : (a, b);
@@ -131,7 +131,7 @@ namespace SabberStoneCoreConsole.Lab
 					if (checkOnly)
 						match.Status = "checked";
 					else
-						Play(game, options, match, token);
+						Play(game, options, match, token, replay);
 				}
 				catch (OperationCanceledException) when (token.IsCancellationRequested)
 				{
@@ -143,7 +143,7 @@ namespace SabberStoneCoreConsole.Lab
 					match.Error = ex.Message;
 				}
 				yield return match;
-				if (match.Status is "cancelled" or "error")
+				if (replay != null || match.Status is "cancelled" or "error")
 					yield break;
 			}
 		}
@@ -155,7 +155,7 @@ namespace SabberStoneCoreConsole.Lab
 			Locations = player.BoardZone.OfType<Location>().Select(l => new { l.Id, l.Durability }).ToArray()
 		};
 
-		private static void Play(Game game, LabOptions options, Match match, CancellationToken token)
+		private static void Play(Game game, LabOptions options, Match match, CancellationToken token, LabReplay replay)
 		{
 			SearchLimits Limits() => new SearchLimits
 			{
@@ -168,6 +168,7 @@ namespace SabberStoneCoreConsole.Lab
 				throw new InvalidOperationException("process_failed_mulligan");
 			match.Turns = game.Turn;
 			match.FirstSide = game.FirstPlayer == game.Player1 ? match.Player1.Side : match.Player2.Side;
+			replay?.Start(match);
 			while (game.State != State.COMPLETE)
 			{
 				token.ThrowIfCancellationRequested();
@@ -176,6 +177,17 @@ namespace SabberStoneCoreConsole.Lab
 				if (clock.Elapsed.TotalSeconds >= options.MaxSeconds) { match.Status = "game_time_limit"; break; }
 				var player = game.CurrentPlayer;
 				var legal = player.Options();
+				int step = match.Actions.Count;
+				if (replay?.Fork == step)
+				{
+					var seat = player == game.Player1 ? match.Player1 : match.Player2;
+					if (seat.Policy == replay.Policy)
+						throw new ArgumentException("Choose a different bot.");
+					var replacement = Program.CreatePolicy(replay.Policy, seat.Seed, Limits());
+					if (player == game.Player1) p1 = replacement;
+					else p2 = replacement;
+					replay.Side = seat.Side;
+				}
 				var failure = TrajectoryRunner.SelectAction(game, player == game.Player1 ? p1 : p2,
 					legal, out var decision, out var action);
 				if (failure != null)
@@ -193,14 +205,18 @@ namespace SabberStoneCoreConsole.Lab
 					Legal = legal.Select(TrajectoryRunner.ToAction).ToArray(),
 					Chosen = decision.ActionId
 				};
+				replay?.Before(step, snapshot, decision.ActionId);
 				if (!game.Process(action))
 					throw new InvalidOperationException("process_failed_action");
+				if (replay != null)
+					replay.After.Add(TrajectoryObservationProjector.Project(PolicyObservationFactory.Create(game, player.Id)));
 				match.Decisions?.Add(snapshot);
 				match.Actions.Add(decision.ActionId);
 				match.Turns = game.Turn;
 			}
 			match.Status ??= "completed";
 			match.Outcome = TrajectoryRunner.CreateOutcome(game, match.Status, game.Player1.Id);
+			replay?.Finish(match);
 		}
 	}
 }

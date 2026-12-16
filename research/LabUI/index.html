@@ -167,6 +167,36 @@
 						><button id="open">Open folder</button>
 					</div>
 				</section>
+			<section id="review">
+					<h2 class="legend">Game review</h2>
+					<fieldset id="reader">
+						<div class="tools">
+							<label class="grow">Run folder or saved branch<input id="source" placeholder="Path to a Lab run"></label>
+							<label>Game<input id="gameNo" type="number" min="1" value="1"></label>
+							<button id="recorded">View record</button>
+							<button id="verify">Replay &amp; verify</button>
+						</div>
+						<p role="status" id="reviewStatus"></p>
+						<div id="viewer" hidden>
+							<div class="tools">
+								<label>Turn<select id="turnNo"></select></label>
+								<button id="prev">Previous</button>
+								<label>Decision<input id="decisionNo" type="number" min="1"></label>
+								<button id="next">Next</button>
+								<strong id="seat"></strong>
+							</div>
+							<div class="pair">
+								<div><h2>Visible state</h2><pre id="position"></pre></div>
+								<div><h2>Legal actions · ► chosen</h2><pre id="moves"></pre></div>
+							</div>
+							<h2>Changes after action</h2><pre id="changes"></pre>
+							<div id="forkTools" class="tools">
+								<button id="fork">Switch bot</button>
+								<span>Save a separate branch from this decision</span>
+							</div>
+						</div>
+					</fieldset>
+				</section>
 			</main>
 		</div>
 	</body>

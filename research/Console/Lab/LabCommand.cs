@@ -56,6 +56,7 @@ namespace SabberStoneCoreConsole.Lab
 				SupportRegistry registry = null;
 				for (int i = 2; i < args.Length; i++)
 				{
+					if (i == 2 && args.Length == 4 && args[i] == "--replay") break;
 					if (args[i] == "--samples") samples = true;
 					else if (args[i] == "--check") check = true;
 					else if (args[i] == "--registry" && i + 1 < args.Length)
@@ -66,6 +67,8 @@ namespace SabberStoneCoreConsole.Lab
 				registry?.Validate();
 				var options = JsonSerializer.Deserialize<LabOptions>(File.ReadAllText(args[1]), Json)
 					?? throw new ArgumentException("Empty configuration.");
+				if (args.Length == 4 && args[2] == "--replay")
+					return LabReplay.Execute(options, args[3], stop.Token);
 				int exit = 0;
 				foreach (var match in LabRunner.Run(options, check, stop.Token, samples))
 				{

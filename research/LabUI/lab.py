@@ -17,6 +17,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+from review import review
 from codec.lab_build import publish
 from codec.lab_dataset import encode, inspect_batch, lines, read, require, sha, verify
 
@@ -389,6 +390,17 @@ class Handler(BaseHTTPRequestHandler):
             action = self.path[1:]
             if action in ("check", "start", "resume"):
                 session.start(action, data)
+            elif action == "review":
+                with session.lock:
+                    require(not session.state["busy"], "A task is already running.")
+                    result = review(
+                        Path(data["folder"]),
+                        data["game"],
+                        data.get("fork"),
+                        data.get("bot"),
+                        data.get("view", False),
+                    )
+                return self.send(result)
             elif action == "stop":
                 session.stop.set()
             elif action == "csv":
