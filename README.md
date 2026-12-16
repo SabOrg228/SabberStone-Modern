@@ -28,7 +28,7 @@ If the English card snapshot endpoint is unavailable, supply a local copy of the
 python setup_public_data.py --cards-json path/to/enUS.cards.json
 ```
 
-Build and test the projects above directly. The root solution also includes legacy GUI and tooling projects with older framework requirements.
+Build and test the projects above directly. The root solution also includes legacy tooling projects with older framework requirements.
 
 ## Run a match
 

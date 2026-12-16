@@ -20,8 +20,6 @@ Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SabberStoneCore", "SabberSt
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SabberStoneCoreTest", "SabberStoneCoreTest\SabberStoneCoreTest.csproj", "{4858A01E-6F37-4170-AFE3-4C76E514FE19}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SabberStoneGui", "SabberStoneGui\SabberStoneGui.csproj", "{D96672D9-240A-4745-9067-4DE39E098E03}"
-EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SabberStoneCoreConsole", "core-extensions\SabberStoneCoreConsole\SabberStoneCoreConsole.csproj", "{A47F02BC-540C-4576-AD4F-96B3543DC2B4}"
 EndProject
 Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SabberStoneKettleClient", "core-extensions\SabberStoneKetteClient\SabberStoneKettleClient.csproj", "{5DB9BC27-E64B-4B89-B125-919AC57E0E9F}"
@@ -89,24 +87,6 @@ Global
 		{4858A01E-6F37-4170-AFE3-4C76E514FE19}.Release|x64.Build.0 = Release|Any CPU
 		{4858A01E-6F37-4170-AFE3-4C76E514FE19}.Release|x86.ActiveCfg = Release|Any CPU
 		{4858A01E-6F37-4170-AFE3-4C76E514FE19}.Release|x86.Build.0 = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|x64.ActiveCfg = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|x64.Build.0 = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|x86.ActiveCfg = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Debug|x86.Build.0 = Debug|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|Any CPU.ActiveCfg = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|Any CPU.Build.0 = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|x64.ActiveCfg = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|x64.Build.0 = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|x86.ActiveCfg = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.NoSpan|x86.Build.0 = NoSpan|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|Any CPU.Build.0 = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|x64.ActiveCfg = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|x64.Build.0 = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|x86.ActiveCfg = Release|Any CPU
-		{D96672D9-240A-4745-9067-4DE39E098E03}.Release|x86.Build.0 = Release|Any CPU
 		{A47F02BC-540C-4576-AD4F-96B3543DC2B4}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{A47F02BC-540C-4576-AD4F-96B3543DC2B4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{A47F02BC-540C-4576-AD4F-96B3543DC2B4}.Debug|x64.ActiveCfg = Debug|Any CPU
