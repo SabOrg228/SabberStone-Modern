@@ -662,6 +662,32 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Fact]
+		public void Broxigar_FourSuccessivePortals_ReturnsWithCharge()
+		{
+			Game game = Start(Deck30(Broxigar), p1: CardClass.DEMONHUNTER);
+			Controller player = game.Player1;
+			Ready(game);
+			for (int n = 1; n <= 4; n++)
+			{
+				string portal = "TIME_020t" + (n + 1);
+				Assert.Equal(1, Count(player, portal));
+				Assert.Contains(player.SetasideZone, p => p.Card.Id == Broxigar);
+				CardPlayTestHelper.Play(game, FromDeckToHand(player, portal));
+				Minion demon = Assert.Single(game.Player2.BoardZone);
+				Assert.Equal(portal + "t", demon.Card.Id);
+				Assert.Equal(n, demon.AttackDamage);
+				Assert.Equal(1, demon.Health);
+				CardPlayTestHelper.PlayFromHand(game, "CS2_008", demon);
+				Assert.Empty(game.Player2.BoardZone);
+			}
+			IPlayable back = Assert.Single(player.HandZone, p => p.Card.Id == Broxigar);
+			Assert.Equal(2, back.Cost);
+			CardPlayTestHelper.Play(game, back);
+			CardPlayTestHelper.Attack(game, Assert.Single(player.BoardZone), game.Player2.Hero);
+			Assert.Equal(18, game.Player2.Hero.Health);
+		}
+
+		[Fact]
 		public void Broxigar_FinalPortal_ItsDemonDying_BringsBroxigarBackToTheHand()
 		{
 			Game game = Start(Deck30(Broxigar));

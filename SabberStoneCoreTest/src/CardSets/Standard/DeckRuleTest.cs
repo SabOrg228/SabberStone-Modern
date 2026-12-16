@@ -206,6 +206,59 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		// ---------------- ETC_080 E.T.C., Band Manager ----------------
 
 		[Fact]
+		public void Etc_AutofillIncludesSpellsAndWeapons()
+		{
+			var types = new HashSet<CardType>();
+			for (int seed = 1; seed <= 64; seed++)
+			{
+				Game game = NewGame(Deck((Yeti, 29), (DeckRules.Etc, 1)), p1: CardClass.WARRIOR, seed: seed);
+				Ready(game);
+				CardPlayTestHelper.PlayFromHand(game, DeckRules.Etc);
+				Card[] options = CardPlayTestHelper.ChoiceCards(game);
+				Assert.Equal(3, options.Distinct().Count());
+				foreach (Card card in options)
+				{
+					Assert.True(Cards.IsClassOrNeutral(card, CardClass.WARRIOR));
+					Assert.DoesNotContain(card.Id, new[] { Yeti, DeckRules.Etc });
+					types.Add(card.Type);
+				}
+			}
+			Assert.Contains(CardType.SPELL, types);
+			Assert.Contains(CardType.WEAPON, types);
+		}
+
+		[Theory]
+		[InlineData(DeckRules.Etc, 0)]
+		[InlineData(DeckRules.King, 3)]
+		public void Sideboard_ChooseInCloneConsumesOnlyItsOwnPick(string rule, int discount)
+		{
+			var band = Deck((Croc, 1), (Raptor, 1), (Boar, 1));
+			Game game = NewGame(Deck((Yeti, 29), (rule, 1)),
+				choices: new Dictionary<string, List<Card>> { [rule] = band });
+			Ready(game);
+			CardPlayTestHelper.PlayFromHand(game, rule);
+			Game clone = game.Clone(resetRandomSeed: false);
+
+			void Choose(Game branch, string id)
+			{
+				Controller player = branch.Player1;
+				int pick = player.Choice.Choices.Single(n => branch.IdEntityDic[n].Card.Id == id);
+				Assert.True(branch.Process(player.Options().OfType<ChooseTask>().Single(o => o.Choices.Single() == pick)));
+				IPlayable selected = Assert.Single(player.HandZone);
+				Assert.Equal(id, selected.Card.Id);
+				Assert.Equal(System.Math.Max(0, selected.Card.Cost - discount), selected.Cost);
+				player.UsedMana = 0;
+				CardPlayTestHelper.PlayFromHand(branch, rule);
+				Assert.Equal(band.Where(card => card.Id != id).Select(card => card.Id).OrderBy(x => x),
+					CardPlayTestHelper.ChoiceCards(branch).Select(card => card.Id).OrderBy(x => x));
+			}
+
+			Choose(clone, Croc);
+			Assert.Empty(game.Player1.HandZone);
+			Choose(game, Raptor);
+		}
+
+		[Fact]
 		public void Etc_DiscoversFromTheBand_AtFullCost()
 		{
 			var band = new List<Card> { Cards.FromId(Yeti), Cards.FromId(Raptor), Cards.FromId(Boar) };

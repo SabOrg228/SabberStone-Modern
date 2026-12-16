@@ -155,9 +155,11 @@ namespace SabberStoneCore.Actions
 								AddToSideboard(c, beast, rule.Card);
 							break;
 						case Etc:
-							// Assumption: the band is three minions of the deck's class or neutral (replays show only minions).
+							// The band can also include spells, weapons and locations.
 							foreach (Card member in Pick(game, c, picks, Etc, SideboardSize,
-								p => p.Type == CardType.MINION && ClassOrNeutral(c, p)))
+								p => Cards.IsClassOrNeutral(p, c.BaseClass) &&
+									p[GameTag.DECK_RULE_MOD_DECK_SIZE] == 0 && p[GameTag.FABLED] == 0 &&
+									c.DeckZone.Count(e => e.Card == p) < p.MaxAllowedInDeck))
 								AddToSideboard(c, member, rule.Card);
 							break;
 						case Maestra:
@@ -291,11 +293,11 @@ namespace SabberStoneCore.Actions
 			if (rest.Count == 0)
 				return;
 
-			void Take(IPlayable picked)
+			void Take(Controller owner, IPlayable picked)
 			{
-				IPlayable left = Sideboard(c, rule).FirstOrDefault(e => e.Card == picked.Card);
+				IPlayable left = Sideboard(owner, rule).FirstOrDefault(e => e.Card == picked.Card);
 				if (left != null)
-					c.SetasideZone.Remove(left);
+					owner.SetasideZone.Remove(left);
 				if (discount > 0 && picked.Zone?.Type == Zone.HAND)
 					Effects.ReduceCost(discount).ApplyTo(picked);
 			}
@@ -307,13 +309,13 @@ namespace SabberStoneCore.Actions
 				IPlayable card = Entity.FromCard(c, rest[0].Card);
 				card[GameTag.DISPLAYED_CREATOR] = s.Id;
 				Generic.AddHandPhase.Invoke(c, card);
-				Take(card);
+				Take(c, card);
 				return;
 			}
 
 			Card[] options = rest.Select(e => e.Card).Distinct().Take(SideboardSize).ToArray();
 			Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.HAND, options,
-				new CustomTask((g2, c2, s2, picked, st2) => Take(picked)));
+				new CustomTask((g2, c2, s2, picked, st2) => Take(c2, picked)));
 		});
 	}
 }
