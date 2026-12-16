@@ -1,5 +1,7 @@
 # Wild matches on build 255130
 
+Build a custom [C# bot](../../BotExample/README.md) and play a match in process.
+
 The console and other .NET clients use `LabRunner.Run(LabOptions, checkOnly, cancellationToken)`.
 Run these commands from the repository root after preparing card data.
 

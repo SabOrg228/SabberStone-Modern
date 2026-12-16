@@ -66,7 +66,7 @@ namespace SabberStoneCoreConsole.Lab
 
 	public static class LabRunner
 	{
-		private sealed class Entry
+		internal sealed class Entry
 		{
 			public readonly Deck Deck;
 			public readonly List<Card> Cards;
@@ -95,11 +95,32 @@ namespace SabberStoneCoreConsole.Lab
 			}
 		}
 
-		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default, bool samples = false, LabReplay replay = null)
+		internal static void Validate(LabOptions options)
 		{
 			if (options.Games is < 1 or > 1000 || options.MaxTurns <= 0 || options.MaxActions <= 0 ||
 				options.MaxSeconds <= 0 || options.SearchDepth <= 0 || options.SearchNodes <= 0 || options.SearchWidth <= 0)
 				throw new ArgumentException("Expected 1..1000 games and positive limits.");
+		}
+
+		internal static Game CreateGame(Entry first, Entry second, int seed)
+		{
+			var game = new Game(new GameConfig
+			{
+				Player1HeroCard = first.Deck.GetHero(), Player1HeroClass = first.Deck.GetHero().Class,
+				Player2HeroCard = second.Deck.GetHero(), Player2HeroClass = second.Deck.GetHero().Class,
+				Player1Deck = new List<Card>(first.Cards), Player2Deck = new List<Card>(second.Cards),
+				Player1DeckRuleChoices = first.Choices, Player2DeckRuleChoices = second.Choices,
+				RandomSeed = seed, FormatType = FormatType.FT_WILD, StartPlayer = 1,
+				FillDecks = false, Shuffle = true, SkipMulligan = false, Logging = false, History = false
+			});
+			Entry.Verify(game.Player1, first.Expected);
+			Entry.Verify(game.Player2, second.Expected);
+			return game;
+		}
+
+		public static IEnumerable<Match> Run(LabOptions options, bool checkOnly = false, CancellationToken token = default, bool samples = false, LabReplay replay = null)
+		{
+			Validate(options);
 			var a = new Entry(options.A, "A");
 			var b = new Entry(options.B, "B");
 			int seed = options.Seed ?? RandomNumberGenerator.GetInt32(int.MaxValue);
@@ -117,17 +138,7 @@ namespace SabberStoneCoreConsole.Lab
 				try
 				{
 					token.ThrowIfCancellationRequested();
-					var game = new Game(new GameConfig
-					{
-						Player1HeroCard = first.Deck.GetHero(), Player1HeroClass = first.Deck.GetHero().Class,
-						Player2HeroCard = second.Deck.GetHero(), Player2HeroClass = second.Deck.GetHero().Class,
-						Player1Deck = new List<Card>(first.Cards), Player2Deck = new List<Card>(second.Cards),
-						Player1DeckRuleChoices = first.Choices, Player2DeckRuleChoices = second.Choices,
-						RandomSeed = match.Seed, FormatType = FormatType.FT_WILD, StartPlayer = 1,
-						FillDecks = false, Shuffle = true, SkipMulligan = false, Logging = false, History = false
-					});
-					Entry.Verify(game.Player1, match.Player1);
-					Entry.Verify(game.Player2, match.Player2);
+					var game = CreateGame(first, second, match.Seed);
 					if (checkOnly)
 						match.Status = "checked";
 					else
@@ -148,12 +159,13 @@ namespace SabberStoneCoreConsole.Lab
 			}
 		}
 
-		private static object PublicDetails(Controller player) => new
+		internal static string StopReason(Game game, LabOptions options, int count, Stopwatch clock)
 		{
-			Player = player.Id, Hero = player.Hero.Card.Id, Class = player.Hero.Card.Class.ToString(),
-			Power = player.Hero.HeroPower.Id, Cost = player.Hero.HeroPower.Cost,
-			Locations = player.BoardZone.OfType<Location>().Select(l => new { l.Id, l.Durability }).ToArray()
-		};
+			if (game.State == State.COMPLETE) return "completed";
+			if (count >= options.MaxActions) return "action_limit";
+			if (game.Turn > options.MaxTurns) return "turn_limit";
+			return clock.Elapsed.TotalSeconds >= options.MaxSeconds ? "game_time_limit" : null;
+		}
 
 		private static void Play(Game game, LabOptions options, Match match, CancellationToken token, LabReplay replay)
 		{
@@ -172,9 +184,8 @@ namespace SabberStoneCoreConsole.Lab
 			while (game.State != State.COMPLETE)
 			{
 				token.ThrowIfCancellationRequested();
-				if (match.Actions.Count >= options.MaxActions) { match.Status = "action_limit"; break; }
-				if (game.Turn > options.MaxTurns) { match.Status = "turn_limit"; break; }
-				if (clock.Elapsed.TotalSeconds >= options.MaxSeconds) { match.Status = "game_time_limit"; break; }
+				match.Status = StopReason(game, options, match.Actions.Count, clock);
+				if (match.Status != null) break;
 				var player = game.CurrentPlayer;
 				var legal = player.Options();
 				int step = match.Actions.Count;
@@ -194,17 +205,8 @@ namespace SabberStoneCoreConsole.Lab
 					throw new InvalidOperationException(failure);
 				token.ThrowIfCancellationRequested();
 				if (clock.Elapsed.TotalSeconds >= options.MaxSeconds) { match.Status = "game_time_limit"; break; }
-				var snapshot = match.Decisions == null ? null : new
-				{
-					Index = match.Actions.Count,
-					Seat = player == game.Player1 ? 1 : 2,
-					Observation = TrajectoryObservationProjector.Project(PolicyObservationFactory.Create(game, player.Id)),
-					Friendly = PublicDetails(player), Opponent = PublicDetails(player.Opponent),
-					Secrets = player.SecretZone.Select(s => s.Card.Id).ToArray(),
-					Choices = player.Choice?.Choices.Select(id => new { Id = id, Card = game.IdEntityDic[id].Card.Id }).ToArray(),
-					Legal = legal.Select(TrajectoryRunner.ToAction).ToArray(),
-					Chosen = decision.ActionId
-				};
+				var snapshot = match.Decisions == null ? null :
+					BotDecision.Capture(game, step, legal).WithLabel(decision.ActionId);
 				replay?.Before(step, snapshot, decision.ActionId);
 				if (!game.Process(action))
 					throw new InvalidOperationException("process_failed_action");

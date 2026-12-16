@@ -46,6 +46,8 @@ Run the same command with `--help` in place of `--headless --seed 42 --policy ra
 
 ### Run or validate two Wild lists
 
+Build a custom [C# bot](research/BotExample/README.md) and play a match in process.
+
 [Lab](research/Console/Lab/README.md) accepts deck codes and saved lists. Check both decks before the opening draw with the [example configuration](research/Console/Lab/example.json).
 
 ```powershell
