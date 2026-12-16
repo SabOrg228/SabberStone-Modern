@@ -201,7 +201,11 @@ def play(session, spec, games, info, measure=False):
 
 def export(rows, pair=None):
     buf = io.StringIO()
-    writer = csv.DictWriter(buf, fieldnames=list(rows[0]))
+    # The HTTP JSON encoder sorts object keys. Keep the same columns after a round trip.
+    columns = "game seed seat1 seat2 deck1 deck2 bot1 bot2 first status winner turns actions error".split()
+    if "ms1" in rows[0]:
+        columns.extend(("ms1", "ms2"))
+    writer = csv.DictWriter(buf, fieldnames=columns)
     writer.writeheader()
     count = 0
     for g in rows:

@@ -68,6 +68,9 @@ class Tournament(unittest.TestCase):
             dict(draw, status="turn_limit"),
             dict(draw, status="error", error="bad, list"),
         ]
+        for records in (rows, [dict(r, ms1=[0.1], ms2=[1]) for r in rows]):
+            saved = json.loads(json.dumps(records, sort_keys=True))
+            self.assertEqual(export(records), export(saved))
         cells = matrix(rows)
         self.assertEqual(
             cells[b][a],
