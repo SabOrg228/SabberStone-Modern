@@ -61,6 +61,14 @@
 					<form id="cupForm">
 						<fieldset id="cupControls">
 							<section>
+								<h2 class="legend">Bot benchmark</h2>
+								<p>Basic Aggro vs Random · fixed settings, independent of the tournament below.</p>
+								<div class="tools">
+									<button type="button" id="tuning">Tune · Warrior · 2 games</button>
+									<button type="button" id="control">Control · Rogue + Warlock · 24 games</button>
+								</div>
+							</section>
+							<section>
 								<h2 class="legend">Round robin</h2>
 								<div class="grid">
 									<label>Compare<select id="compare"><option>decks</option><option>bots</option></select></label>
@@ -96,6 +104,12 @@
 							<button id="allCsv">All games CSV</button>
 						</div>
 						<p id="scope"></p>
+						<section id="benchmark" hidden>
+							<h2 id="seriesTitle"></h2>
+							<p id="seriesInfo"></p>
+							<div class="scroll"><table id="ratings"></table></div>
+							<p id="evidence"></p>
+						</section>
 						<p>Row vs column · wins / draws / losses · completed games · 95% Wilson interval for wins. Select a cell to inspect games.</p>
 						<div class="scroll"><table id="matrix"></table></div>
 						<div id="pairGames" hidden>

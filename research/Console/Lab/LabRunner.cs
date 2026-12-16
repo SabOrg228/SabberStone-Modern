@@ -43,15 +43,23 @@ namespace SabberStoneCoreConsole.Lab
 
 	public sealed record LabOptions(Side A, Side B, int Games = 1, int? Seed = null, bool Swap = false,
 		int MaxTurns = 100, int MaxActions = 2000, int MaxSeconds = 60,
-		int SearchWidth = 32, int SearchNodes = 5000, int SearchDepth = 10);
+		int SearchWidth = 32, int SearchNodes = 5000, int SearchDepth = 10)
+	{
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+		public bool MeasureDecisions { get; init; }
+	}
 
 	public sealed record StartDeck(int Hero, int[] Main, int[] Band, string Policy, int Seed, string Side,
 		string Format = "Wild");
+
+	public sealed record DecisionTime(string Side, double Milliseconds);
 
 	public sealed class Match
 	{
 		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 		public List<object> Decisions { get; init; }
+		[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+		public List<DecisionTime> Timings { get; init; }
 		public int Index { get; init; }
 		public int Seed { get; init; }
 		public StartDeck Player1 { get; init; }
@@ -130,6 +138,7 @@ namespace SabberStoneCoreConsole.Lab
 				var (first, second) = options.Swap && i % 2 == 1 ? (b, a) : (a, b);
 				var match = new Match
 				{
+					Timings = options.MeasureDecisions ? new() : null,
 					Decisions = samples ? new() : null,
 					Index = i, Seed = unchecked(seed + round),
 					Player1 = first.Expected with { Seed = unchecked(first.Expected.Seed + round) },
@@ -199,8 +208,11 @@ namespace SabberStoneCoreConsole.Lab
 					else p2 = replacement;
 					replay.Side = seat.Side;
 				}
+				long start = match.Timings == null ? 0 : Stopwatch.GetTimestamp();
 				var failure = TrajectoryRunner.SelectAction(game, player == game.Player1 ? p1 : p2,
 					legal, out var decision, out var action);
+				match.Timings?.Add(new DecisionTime(player == game.Player1 ? match.Player1.Side : match.Player2.Side,
+					Stopwatch.GetElapsedTime(start).TotalMilliseconds));
 				if (failure != null)
 					throw new InvalidOperationException(failure);
 				token.ThrowIfCancellationRequested();

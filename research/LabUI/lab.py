@@ -17,6 +17,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import benchmark
 import tournament
 from review import review
 from codec.lab_build import publish
@@ -144,6 +145,12 @@ class Session:
     def start(self, action, form):
         with self.lock:
             require(not self.state["busy"], "A task is already running.")
+            if action == "benchmark":
+                split = form["split"]
+                form = benchmark.profile(split)
+                action = "tournament"
+            else:
+                split = None
             if action == "tournament":
                 games = tournament.schedule(form)
             else:
@@ -156,7 +163,7 @@ class Session:
                 done=0,
             )
             if action == "tournament":
-                self.state.update(tournament=form, total=len(games))
+                self.state.update(tournament=form, total=len(games), split=split)
             else:
                 games = None
                 self.state.update(form=form, total=form["config"]["Games"])
@@ -212,7 +219,12 @@ class Session:
             info = provenance()
             if action == "tournament":
                 self.state.update(phase="Playing")
-                report = tournament.play(self, form, games, info)
+                split = self.state.get("split")
+                report = (
+                    benchmark.run(self, split, form, games, info)
+                    if split
+                    else tournament.play(self, form, games, info)
+                )
                 self.state.update(phase="Complete", report=report)
                 return
             with tempfile.TemporaryDirectory() as tmp:
@@ -421,7 +433,7 @@ class Handler(BaseHTTPRequestHandler):
             require(0 < n <= 131072, "Invalid request size.")
             data = json.loads(self.rfile.read(n))
             action = self.path[1:]
-            if action in ("check", "start", "resume", "tournament"):
+            if action in ("check", "start", "resume", "tournament", "benchmark"):
                 session.start(action, data)
             elif action == "tournament-csv":
                 rows = session.state["report"]["games"]

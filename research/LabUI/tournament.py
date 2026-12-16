@@ -157,16 +157,31 @@ def result(g, m):
     )
 
 
-def play(session, spec, games, info):
+def play(session, spec, games, info, measure=False):
     rows = []
     with tempfile.TemporaryDirectory() as tmp:
         for g in games:
             try:
-                raw, _ = session.console(
-                    Path(tmp), config(spec, g), allow_match_error=True
-                )
+                cfg = config(spec, g)
+                if measure:
+                    cfg["MeasureDecisions"] = True
+                raw, _ = session.console(Path(tmp), cfg, allow_match_error=True)
                 m = json.loads(raw.read_text(encoding="utf-8-sig"))["Match"]
                 row = result(g, m)
+                if measure:
+                    timings = m["Timings"]
+                    require(
+                        all(t["Side"] in ("A", "B") for t in timings),
+                        "Invalid timing side.",
+                    )
+                    if row["status"] == "completed":
+                        require(
+                            len(timings) == row["actions"], "Missing decision times."
+                        )
+                    for side, key in (("A", "ms1"), ("B", "ms2")):
+                        row[key] = [
+                            t["Milliseconds"] for t in timings if t["Side"] == side
+                        ]
             except ValueError as exc:
                 row = dict(
                     g,
@@ -177,6 +192,8 @@ def play(session, spec, games, info):
                     actions=None,
                     error=str(exc),
                 )
+                if measure:
+                    row.update(ms1=[], ms2=[])
             rows.append(row)
             session.state.update(done=len(rows))
     return dict(spec=spec, build=info, games=rows, matrix=matrix(rows))

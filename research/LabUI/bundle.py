@@ -44,6 +44,8 @@ def bundle(dest, parser, registry, base):
     for name in (
         "lab.py",
         "experiment.py",
+        "benchmark.py",
+        "benchmark.json",
         "tournament.py",
         "tournament.example.json",
         "experiment.example.json",

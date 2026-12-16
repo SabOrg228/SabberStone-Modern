@@ -208,3 +208,54 @@ same settings file. Select Run tournament, then click any off-diagonal cell
 for the individual game rows and Pair CSV. Save results before starting
 another task. Stop discards the unfinished tournament. The tournament
 report contains game summaries, without decision traces.
+
+## Bot benchmark
+
+Run these commands from a fresh bundle built from one source revision.
+
+```sh
+python benchmark.py plan control
+python benchmark.py run tuning > tuning.json
+python benchmark.py run control > control.json
+python benchmark.py score control.json > checked.json
+python tournament.py csv control.json > games.csv
+```
+
+The two profiles in benchmark.json share bots and limits. Tune only on
+Warrior (101). Freeze changes before control on Rogue and Warlock (7001
+through 7006). This is a small reproducibility check using public examples.
+It cannot establish general playing strength. Plan prints the schedule.
+Run returns one JSON report. Score validates the profile, order and series
+identifier and recomputes statistics from its rows. The digest identifies
+conditions, not authenticity. Keep original results and the bundle together.
+Exit codes match tournaments. Each run starts fresh. Never pool different
+series. The series hashes the split, ordered schedule, profile, build
+(including rules, DLLs and registry), hardware, OS, Python and method.
+Production comparisons should use matching machines and runtime versions.
+
+Read CSV in game order. Skip limits and errors. Start each bot at 1500.
+For seat 1 use E = 1 / (1 + 10^((R2 - R1)/400)), S = 1, 0.5 or 0 for
+win, draw or loss. Add 32*(S-E) to R1 and subtract it from R2 using the
+same pregame ratings. Round only for display. Reverse Elo repeats this
+calculation from scratch in reverse game order. With no completed games
+both ratings are null. Incomplete runs are diagnostic only.
+
+The descriptive 95% Elo interval uses 1000 bootstrap schedules (Python
+Random seed 17, choices with replacement over sorted seeds, nearest ranks
+25 and 975). Each sampled seed replaces an entire round across both seats
+and all decks. Omit the interval for incomplete schedules or fewer than
+two seeds. Identical results can collapse it to a point. Limited evidence
+flags fewer than ten seeds, missing games or a single observed outcome.
+This warning is a heuristic. Even a narrow interval does not establish
+superiority outside these decks and conditions.
+
+ms1 and ms2 hold per-seat milliseconds for SelectAction, including selection
+and validation after legal moves are listed, before game processing. Each
+game starts a fresh process. Cold decisions count. For each bot pool all
+completed decisions, use the median and the nearest rank ceil(0.95*N).
+Compare timing distributions separately from deterministic outcomes.
+
+In Lab open Tournaments and choose Tune or Control. Both buttons run
+the bundled profile regardless of the editable round robin settings.
+Save results exports the JSON accepted by score. All games CSV includes
+the seat timings. Save before starting another run.

@@ -158,7 +158,7 @@ function show(s) {
 	$("switchView").disabled = $("cupControls").disabled = busy;
 	$("haltCup").hidden = !busy || !s.tournament;
 	$("cupStatus").textContent = s.tournament ?
-		s.phase + " · " + s.done + " / " + s.total + " games" : "";
+		(s.split ? s.split + " · " : "") + s.phase + " · " + s.done + " / " + s.total + " games" : "";
 	$("standings").hidden = !s.report;
 	if (s.report) renderCup(s.report);
 	$("check").textContent = s.phase === "Checking" ? "Checking..." : "Check decks";
@@ -284,7 +284,7 @@ api("init")
 		$("output").value = s.output;
 		if (s.form) load(s.form);
 		if (s.tournament) {
-			loadCup(s.tournament);
+			if (!s.split) loadCup(s.tournament);
 			viewCup(true);
 		}
 		show(s);
@@ -491,7 +491,36 @@ function openPair(report, x, y) {
 			g.status + (g.error ? " · " + g.error : "")]) row.insertCell().textContent = v ?? "—";
 	}
 }
+for (const split of ["tuning", "control"]) {
+	$(split).onclick = async () => {
+		try {
+			show(await api("benchmark", {split}));
+			if (busy) setTimeout(poll, 250);
+		} catch (err) { fail(err); }
+	};
+}
+function renderRatings(report) {
+	$("benchmark").hidden = !report.ratings;
+	if (!report.ratings) return;
+	const {split, series, method, hardware, ratings, completed, limitedEvidence} = report;
+	$("seriesTitle").textContent = split + " · " + completed + " completed · series " + series.slice(0, 12);
+	$("seriesInfo").textContent = "Elo " + method.initial + " · K " + method.k + " · scale " +
+		method.scale + " · " + hardware.cpu + " · " + hardware.system;
+	const table = $("ratings");
+	tableHeader(table, ["Bot", "Elo", "95% bootstrap", "Reverse Elo", "Decisions", "Median ms", "p95 ms"]);
+	const points = x => x == null ? "—" : x.toFixed(2);
+	for (const [bot, r] of Object.entries(ratings)) {
+		const row = table.insertRow();
+		for (const v of [bot, points(r.elo), r.bootstrap95?.map(points).join("–") ?? "—",
+			points(r.reverseElo), r.decisions, r.medianMs?.toFixed(4), r.p95Ms?.toFixed(4)])
+			row.insertCell().textContent = v ?? "—";
+	}
+	$("evidence").textContent = limitedEvidence ?
+		"Limited evidence. Too few independent rounds or outcomes to establish superiority." :
+		"Results apply only to these decks, rules and limits.";
+}
 function renderCup(report) {
+	renderRatings(report);
 	const { spec, matrix } = report, table = $("matrix"), names = Object.keys(matrix);
 	$("pairGames").hidden = true;
 	$("saveReport").onclick = () => download("results.json", JSON.stringify(report));
