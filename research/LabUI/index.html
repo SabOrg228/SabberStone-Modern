@@ -72,10 +72,11 @@
 								<h2 class="legend">Round robin</h2>
 								<div class="grid">
 									<label>Compare<select id="compare"><option>decks</option><option>bots</option></select></label>
-									<label>Fixed bot<select id="fixed"><option>basic-aggro</option><option>random</option></select></label>
+									<label id="fixedLabel">Fixed bot<select id="fixed"></select></label>
 									<label>Rounds<input id="rounds" type="number" min="1" required /></label>
 									<label>Seed<input id="cupSeed" type="number" min="0" required /></label>
 								</div>
+								<div class="tools" id="entrants" hidden></div>
 								<div class="grid" id="cupLimits"></div>
 								<div id="entries"></div>
 								<div class="tools">
@@ -253,6 +254,7 @@
 							</div>
 							<h2>Changes after action</h2><pre id="changes"></pre>
 							<div id="forkTools" class="tools">
+								<label class="grow">Switch to<select id="replacement"></select></label>
 								<button id="fork">Switch bot</button>
 								<span>Save a separate branch from this decision</span>
 							</div>

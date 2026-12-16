@@ -30,6 +30,28 @@ fieldset {
 	padding: 0;
 	border: 0;
 }
+:root.desktop {
+	background: var(--face);
+}
+.desktop .window {
+	width: 100%;
+	min-height: 100vh;
+	margin: 0;
+	padding: 0;
+	box-shadow: none;
+}
+.desktop .window > header {
+	display: none;
+}
+.desktop .toolbar {
+	margin: 0 -10px 16px;
+	border-top: 0;
+}
+@media (min-width: 781px) {
+	.desktop .deck textarea {
+		min-height: clamp(62px, calc(100vh - 510px), 34vh);
+	}
+}
 .window {
 	width: min(920px, 100%);
 	margin: clamp(0px, 5vh, 48px) auto;
@@ -375,7 +397,7 @@ progress::-moz-progress-bar {
 #seat { align-self: center; }
 
 #cup .tools, #cup .grid { gap: 8px; margin: 8px 0; flex-wrap: wrap; }
-#cup .tools input, #cup .tools select { flex: 1 1 120px; }
+#cup .tools input:not([type="checkbox"]), #cup .tools select { flex: 1 1 120px; }
 #cup #entries input:nth-child(2) { flex: 4 1 260px; }
 #cup .grid:first-of-type { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
 #cup .scroll { overflow: auto; margin: 8px 0; }

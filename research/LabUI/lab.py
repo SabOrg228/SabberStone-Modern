@@ -8,6 +8,7 @@ import secrets
 import shutil
 import signal
 import subprocess
+import sys
 import tempfile
 import threading
 import time
@@ -19,9 +20,9 @@ from pathlib import Path
 
 import benchmark
 import tournament
-from review import review
+from review import engine_command, review
 from codec.lab_build import publish
-from codec.lab_dataset import encode, inspect_batch, lines, read, require, sha, verify
+from codec.lab_dataset import POLICIES, encode, inspect_batch, lines, read, require, sha, verify
 
 HOME = Path(__file__).resolve().parent
 ENGINE = HOME / "engine"
@@ -35,7 +36,6 @@ LIMITS = (
     "SearchDepth",
     "SearchNodes",
 )
-POLICIES = ("random", "basic-aggro")
 SPLITS = ("train", "validation", "test", "transfer")
 
 
@@ -174,8 +174,7 @@ class Session:
         config = work / "config.json"
         config.write_text(encode(cfg), encoding="utf-8")
         cmd = [
-            "dotnet",
-            ENGINE / "SabberStoneCoreConsole.dll",
+            *engine_command(),
             "--lab",
             config,
             "--registry",
@@ -499,6 +498,7 @@ def lower_priority():
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument("--no-browser", action="store_true")
+    cli.add_argument("--desktop", action="store_true", help=argparse.SUPPRESS)
     args = cli.parse_args()
     lower_priority()
     session = Session()
@@ -506,6 +506,13 @@ if __name__ == "__main__":
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
         host = "127.0.0.1:" + str(server.server_port)
         url = f"http://{host}/#{token}"
+        if args.desktop:
+            def watch_parent():
+                sys.stdin.buffer.read(1)
+                session.stop.set()
+                server.shutdown()
+
+            threading.Thread(target=watch_parent, daemon=True).start()
         print("Open", url, "\nPress Ctrl+C here to quit.", flush=True)
         if not args.no_browser:
             webbrowser.open(url)

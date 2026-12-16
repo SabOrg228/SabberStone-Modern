@@ -8,9 +8,14 @@ The newest card-data snapshot used by this release is **Hearthstone build 255130
 
 The engine implements mechanics such as Excavate, Titans, Starships, and Assemble. Support for individual card effects varies. Some edge cases involving Morphing Card and Kindred still need confirmation against server play.
 
-## Local match interface
+## Windows x64
 
-[SabberStone Lab](research/LabUI/README.md) runs Wild matches in a local browser, exports CSV statistics and prepares verified synthetic decision packages. Building this preview requires the two pinned HearthAI modules.
+Choose a file from [Releases](https://github.com/SabOrg228/SabberStone-Modern/releases). Check its SHA-256 against `SHA256SUMS.txt`.
+
+- **SabberStone Lab** is an offline desktop installer. Launch Lab from the Start menu to play Wild matches, export CSV statistics and prepare synthetic decision packages. Python, the .NET runtime and the WebView2 offline installer are included.
+- **SabberStone Modern** is a portable console executable. Run `.\SabberStone-Modern-v1.0-win-x64.exe --help` in PowerShell. Use the same arguments as the source examples below, starting after the standalone `--` separator.
+
+See the [Lab guide](research/LabUI/README.md) for desktop builds, the browser interface and the experiment CLI. Both Windows builds include game data and the Silverfish dependency. Review the [third-party notices](NOTICE.md) before redistribution.
 
 ## Build and test
 

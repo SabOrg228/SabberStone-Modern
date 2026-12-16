@@ -10,10 +10,17 @@ import sys
 import tempfile
 import uuid
 
-from codec.lab_dataset import encode, lines, read, require, sha
+from codec.lab_dataset import POLICIES, encode, lines, read, require, sha
 
 HOME = Path(__file__).resolve().parent
 ENGINE = HOME / "engine"
+
+
+def engine_command():
+    app = ENGINE / "SabberStoneCoreConsole.exe"
+    if app.is_file():
+        return [app]
+    return ["dotnet", ENGINE / "SabberStoneCoreConsole.dll"]
 
 
 def load_game(folder, game):
@@ -104,8 +111,7 @@ def review(folder, game=1, fork=None, bot=None, view=False):
         config.write_text(encode(cfg), encoding="utf-8")
         source.write_text(encode(request), encoding="utf-8")
         cmd = [
-            "dotnet",
-            ENGINE / "SabberStoneCoreConsole.dll",
+            *engine_command(),
             "--lab",
             config,
             "--replay",
@@ -163,7 +169,7 @@ def main():
     cli.add_argument("--game", type=int, default=1)
     cli.add_argument("--view", action="store_true")
     cli.add_argument("--fork", type=int)
-    cli.add_argument("--bot", choices=["random", "basic-aggro"])
+    cli.add_argument("--bot", choices=POLICIES)
     position = cli.add_mutually_exclusive_group()
     position.add_argument("--decision", type=int)
     position.add_argument("--turn", type=int)

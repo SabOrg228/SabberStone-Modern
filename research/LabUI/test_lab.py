@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import experiment
+from codec import lab_dataset
 
 from lab import jobs, LIMITS
 
@@ -37,6 +38,29 @@ class Scheduling(unittest.TestCase):
         self.assertEqual([j["config"]["Seed"] for j in planned], [42, 44, 45, 46])
         self.assertEqual([j["config"]["B"]["Seed"] for j in planned], [29, 31, 32, 33])
         self.assertTrue(all(j["sides"] == ["A"] for j in planned))
+
+    def test_silverfish_selection(self):
+        self.cfg["A"]["Policy"] = "silverfish"
+        planned = list(jobs(self.form))
+        self.assertEqual([j["sides"] for j in planned], [["A"]] * 4)
+        self.assertEqual([j["config"]["A"]["Policy"] for j in planned], ["silverfish"] * 4)
+        self.cfg["A"]["Policy"] = "invalid"
+        with self.assertRaisesRegex(ValueError, "Unknown policy"):
+            list(jobs(self.form))
+
+    def test_silverfish_batches_keep_policies_separate(self):
+        examples = [
+            dict(split="train", policy="silverfish"),
+            dict(split="train", policy="random"),
+            dict(split="test", policy="silverfish"),
+        ]
+        with patch.object(lab_dataset, "examples", return_value=examples), patch.object(
+            lab_dataset, "collate", side_effect=list
+        ):
+            self.assertEqual(
+                list(lab_dataset.batches(None, None, "train", "silverfish")),
+                [[examples[0]]],
+            )
 
     def test_no_selected_examples(self):
         self.form["sides"] = "B"

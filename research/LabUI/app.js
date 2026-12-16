@@ -2,6 +2,24 @@
 const $ = (id) => document.getElementById(id);
 const token = location.hash.slice(1);
 const sides = ["A", "B"];
+const policies = {"basic-aggro": "Basic Aggro", random: "Random", silverfish: "Silverfish"};
+function botOptions(select, exclude) {
+	select.replaceChildren();
+	for (const [id, label] of Object.entries(policies))
+		if (id !== exclude) select.add(new Option(label, id));
+}
+botOptions($("fixed"));
+for (const [id, label] of Object.entries(policies)) {
+	const item = document.createElement("label");
+	item.className = "tick";
+	const box = document.createElement("input");
+	box.type = "checkbox";
+	box.value = id;
+	box.checked = id !== "silverfish";
+	item.append(box, label);
+	$("entrants").append(item);
+}
+const selectedBots = () => Array.from($("entrants").querySelectorAll(":checked"), box => box.value);
 const splits = ["train", "validation", "test", "transfer"];
 const limits = {
 	MaxTurns: ["Turns", 100],
@@ -34,12 +52,13 @@ for (const k of sides) {
     <h2 class="legend">Deck ${k}</h2><div class="title"><label for="list${k}">Saved deck</label><select aria-label="Saved deck ${k}" id="list${k}"></select></div>
     <textarea id="code${k}" aria-label="Deck code ${k}" required placeholder="Paste a Wild deck code or HDT export" spellcheck="false"></textarea>
     <div class="bot">
-    <label>Bot<select id="policy${k}"><option value="basic-aggro">Basic Aggro</option><option value="random">Random</option></select></label>
+    <label>Bot<select id="policy${k}"></select></label>
     <label>Bot seed<input id="seed${k}" type="number" min="0" required value="${k === "A" ? 17 : 29}"></label>
     <button type="button" id="save${k}">Save deck...</button></div>
     <details hidden><summary id="status${k}"></summary><pre id="support${k}"></pre></details>
     </section>`,
 	);
+	botOptions($("policy" + k));
 	$("list" + k).onchange = (e) => {
 		if (e.target.value) $("code" + k).value = decks[e.target.value];
 		clearChecks();
@@ -360,14 +379,13 @@ function jump(n) {
 	const policy = seat && reviewData.Side === seat.Side && cursor >= reviewData.Decision ?
 		reviewData.Bot : seat?.Policy;
 	$("seat").textContent = "of " + m.Actions.length + (seat ? " · " + seat.Side + " · " + policy : "");
-	$("fork").textContent = "Switch to " + (policy === "random" ? "Basic Aggro" : "Random");
+	botOptions($("replacement"), policy);
 }
 async function inspectGame(view, fork = null) {
 	const input = {folder: $("source").value.trim(), game: number("gameNo"), view};
 	if (fork) {
-		const m = reviewData.Match;
 		input.fork = fork;
-		input.bot = m["Player" + m.Decisions[fork-1].Seat].Policy === "random" ? "basic-aggro" : "random";
+		input.bot = $("replacement").value;
 	}
 	$("reader").disabled = true;
 	$("reviewStatus").textContent = view ? "Reading…" : "Replaying…";
@@ -400,7 +418,7 @@ $("turnNo").onchange = () => jump(1 + reviewData.Match.Decisions.findIndex(r => 
 function viewCup(active) {
 	$("cup").hidden = !active;
 	for (const id of ["settings", "load", "save"]) $(id).hidden = active;
-	$("switchView").textContent = active ? "Experiments" : "Tournaments";
+	$("switchView").textContent = active ? "← Back to experiments" : "Tournaments";
 	$("results").hidden = active || !$("folder").textContent;
 }
 $("switchView").onclick = () => viewCup($("cup").hidden);
@@ -409,9 +427,11 @@ for (const [id, [label, value]] of Object.entries(limits))
 		`<label>${label}<input id="cup${id}" type="number" min="1" required value="${value}"></label>`);
 function budget() {
 	const n = $("entries").childElementCount, bots = $("compare").value === "bots";
-	$("fixed").disabled = bots;
-	$("budget").textContent = (bots ? "Basic Aggro vs Random · " : "") +
-		(n * (bots ? 2 : n - 1) * number("rounds")) + " games · both seats";
+	$("fixedLabel").hidden = bots;
+	$("entrants").hidden = !bots;
+	const count = selectedBots().length;
+	$("budget").textContent = bots && count < 2 ? "Select at least two bots." :
+		(n * (bots ? count * (count - 1) : n - 1) * number("rounds")) + " games · both seats";
 }
 function addDeck(name = "", code = "") {
 	const row = document.createElement("div");
@@ -428,7 +448,14 @@ $("useDeck").onclick = () => addDeck($("library").value, decks[$("library").valu
 $("cupForm").oninput = budget;
 function loadCup(spec) {
 	$("compare").value = spec.mode;
-	$("fixed").value = spec.bots[0];
+	if (spec.mode === "bots") {
+		for (const box of $("entrants").querySelectorAll("input")) box.checked = spec.bots.includes(box.value);
+		// Preserve the pair order of imported schedules.
+		for (const bot of spec.bots) {
+			const box = Array.from($("entrants").querySelectorAll("input")).find(item => item.value === bot);
+			if (box) $("entrants").append(box.parentElement);
+		}
+	} else $("fixed").value = spec.bots[0];
 	$("rounds").value = spec.rounds;
 	$("cupSeed").value = spec.seed;
 	for (const k of Object.keys(limits)) $("cup" + k).value = spec.limits[k];
@@ -443,8 +470,9 @@ function cupSettings() {
 		if (Object.hasOwn(lists, name)) throw Error("Duplicate deck name.");
 		lists[name] = row.children[1].value.trim();
 	}
+	if (mode === "bots" && selectedBots().length < 2) throw Error("Select at least two bots.");
 	return { mode, decks: lists, rounds: number("rounds"), seed: number("cupSeed"),
-		bots: mode === "bots" ? ["basic-aggro", "random"] : [$("fixed").value],
+		bots: mode === "bots" ? selectedBots() : [$("fixed").value],
 		limits: Object.fromEntries(Object.keys(limits).map(k => [k, number("cup" + k)])) };
 }
 $("importCup").onclick = () => $("cupFile").click();

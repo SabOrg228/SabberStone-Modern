@@ -29,6 +29,18 @@ class Tournament(unittest.TestCase):
             self.assertEqual(g["deck1"], g["deck2"])
             self.assertNotEqual(g["bot1"], g["bot2"])
 
+    def test_silverfish_pairings(self):
+        fixed = schedule(dict(self.spec, bots=["silverfish"]))
+        self.assertEqual([(g["bot1"], g["bot2"]) for g in fixed], [("silverfish", "silverfish")] * 6)
+        bots = ["silverfish", "random", "basic-aggro"]
+        games = schedule(dict(self.spec, mode="bots", bots=bots))
+        self.assertEqual(len(games), 18)
+        for deck in self.spec["decks"]:
+            self.assertCountEqual(
+                [(g["bot1"], g["bot2"]) for g in games if g["deck1"] == deck],
+                [(a, b) for a in bots for b in bots if a != b],
+            )
+
     def test_interval_endpoints(self):
         for n in range(1, 1001):
             self.assertEqual(wilson(0, n)[0], 0)

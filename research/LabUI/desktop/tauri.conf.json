@@ -1,0 +1,13 @@
+{
+  "productName": "SabberStone Lab",
+  "version": "1.0.0",
+  "identifier": "org.sabberstone.lab",
+  "app": { "windows": [] },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "resources": { "backend/": "backend/" },
+    "windows": { "webviewInstallMode": { "type": "offlineInstaller" } }
+  }
+}

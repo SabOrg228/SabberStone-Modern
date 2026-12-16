@@ -33,7 +33,7 @@ namespace SabberStoneCoreConsole.Lab
 			if (Index < 0 || Index >= options.Games || options.Seed == null ||
 				options.A?.Seed == null || options.B?.Seed == null)
 				throw new ArgumentException("Missing seeds or invalid game index.");
-			if (Fork.HasValue && (Fork < 0 || Fork >= actions.Count || Policy is not ("random" or "basic-aggro")))
+			if (Fork.HasValue && (Fork < 0 || Fork >= actions.Count || Policy is not ("random" or "basic-aggro" or "silverfish")))
 				throw new ArgumentException("Invalid fork or replacement policy.");
 		}
 

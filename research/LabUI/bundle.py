@@ -11,8 +11,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 BIN = "core-extensions/SabberStoneCoreConsole/bin/Release/net8.0/"
 MODULES = {
-    "lab_build.py": "42da378f707958bcf8dfda19ce1b3117fe660421a8bdcee27a0e8b89d0add193",
-    "lab_dataset.py": "e8fac0c4d19a480335c3d11dbd812384a3808a503536ea24cdd1af22e55fdd7d",
+    "lab_build.py": "467ec9e569eb8d2a6ccbf18405cb08ed80fd8324023665644dd2b540886441ac",
+    "lab_dataset.py": "1a4c60d83b6016e969f17f706851beb9e665985c07b4352dd9bd9e1a32e84677",
 }
 
 
@@ -38,7 +38,7 @@ def bundle(dest, parser, registry, base):
     (vendor / "__init__.py").touch()
     for name, expected in MODULES.items():
         src = parser / name
-        if digest(src) != expected:
+        if hashlib.sha256(src.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != expected:
             raise ValueError("Unexpected HearthAI module: " + name)
         shutil.copyfile(src, vendor / name)
     for name in (

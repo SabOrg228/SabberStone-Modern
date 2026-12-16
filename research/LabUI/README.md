@@ -1,11 +1,50 @@
 # SabberStone Lab
 
-Local preview for Wild build 255130. Keep this bundle private. It includes
-locally prepared game resources in the engine, two HearthAI modules and the
-console's Silverfish dependency. See THIRD_PARTY_SOURCE.md in the bundle.
-The distribution terms of the referenced Silverfish adaptation remain unresolved.
+Lab runs locally with Wild build 255130. The engine includes prepared game
+resources and the console's Silverfish dependency. The distribution terms
+of the referenced Silverfish adaptation remain unresolved. See the
+[third-party notices](../../NOTICE.md).
 
-## Start
+## Windows desktop
+
+Run the Lab setup EXE and open SabberStone Lab from the Start menu.
+The Tauri window connects to a local server that stops when you close the
+app. No separate browser, SDK or runtime installation is needed.
+The release has no support registry evidence. A card marked no_data has
+unknown coverage.
+
+The installer also includes the engine CLI. From the Lab installation
+directory, run these PowerShell commands without starting the GUI.
+
+```powershell
+& .\backend\_internal\engine\SabberStoneCoreConsole.exe --help
+& .\backend\_internal\engine\SabberStoneCoreConsole.exe --lab config.json --check
+```
+
+Use a [Lab configuration](../Console/Lab/example.json) for `config.json`.
+The portable Modern EXE accepts the same arguments. The Python experiment
+tools below use the source bundle.
+
+### Build a Windows release
+
+On Windows x64 install the SDK in global.json, Python 3.13, Node.js with
+npm, stable Rust MSVC and Visual Studio C++ build tools with a Windows SDK.
+Run from the repository root in a clean checkout.
+
+```powershell
+python setup_public_data.py
+python -m pip install pyinstaller==6.22.2
+python research/LabUI/release_windows.py v1.0
+```
+
+The build checks both apps against the same decks and writes the installer,
+console and SHA256SUMS.txt under `research/LabUI/desktop/target/assets`.
+The [Windows release workflow](../../.github/workflows/release.yml) accepts
+a manual build without publication. Pushing a tag like `v1.0` or `v1.0.1`
+publishes both unsigned binaries and checksums after the checks pass.
+The file version for `v1.0` is 1.0.0.
+
+## Start the browser bundle
 
 Install Python 3.11 or later and the .NET 8 runtime. No IDE, SDK, Python
 packages, source checkout or network connection is needed to run the bundle.
@@ -15,7 +54,7 @@ packages, source checkout or network connection is needed to run the bundle.
 - Keep the terminal open. If the browser does not open, use the full local
   link printed there. Treat the link as private. Ctrl+C stops the server.
 
-Paste two Wild deck codes or HDT exports, choose Basic Aggro or Random for
+Paste two Wild deck codes or HDT exports, choose Basic Aggro, Random or Silverfish for
 each side and select **Check decks**. Expand each check for coverage.
 A successful import checks construction and preserves the reserve. It does
 not certify effect accuracy. Missing evidence appears as no_data.
@@ -40,7 +79,7 @@ Keep a trusted copy of plan.json separate from the data.
   games, completed decisions, metrics and a manifest. Selection by side and
   policy applies to examples at read time. Raw trajectories keep both seats
   for verification. Incomplete games have no training rows.
-- Read a completed dataset with HearthAI or the bundled reader. From the
+- Use the bundled reader for datasets containing Silverfish. From the
   bundle directory, replace RUN with the absolute path to the run folder.
 
 ```python
@@ -106,11 +145,11 @@ python experiment.py decks
   (diagnostic on stderr). `--progress` streams JSON updates to stderr.
 
 The [Lab console](../Console/Lab/README.md) runs individual matches for
-both interfaces. Both accept Wild codes, Random and Basic Aggro, explicit
+both interfaces. Both accept Wild codes, Random, Basic Aggro and Silverfish, explicit
 game and bot seeds, seat swapping and all six limits. Statistics supports
 odd game counts.
 
-Use the console directly for Silverfish, numeric deck lists, omitted or
+Use the console directly for numeric deck lists, omitted or
 negative seeds, a per-run registry or raw samples without paired games.
 The browser uses the registry chosen at build time. An experiment file
 wraps the console configuration in its config field. Packet-local game
@@ -119,14 +158,14 @@ indices restart at zero.
 ## Build a local bundle
 
 From the Modern checkout, prepare the pinned card data as described in the
-root README. Use an empty output directory outside the source tree. Replace
-PARSER with the src/parser directory from HearthAI revision 57f0d9d.
-Only lab_dataset.py and lab_build.py are copied. The builder checks their
-SHA-256 digests. Both are needed only at build time as external inputs.
+root README. Use an empty output directory outside the source tree. The two
+modules in [codec](codec) are based on HearthAI revision 57f0d9d. The local
+dataset reader also accepts Silverfish. The builder checks SHA-256 after
+normalizing line endings to LF before copying the modules.
 
 ```sh
 dotnet publish core-extensions/SabberStoneCoreConsole -c Release -r win-x64 --self-contained false -m:1 -p:DebugType=None -o OUT/engine
-python research/LabUI/bundle.py OUT PARSER --registry support.json
+python research/LabUI/bundle.py OUT research/LabUI/codec --registry support.json
 ```
 
 Use linux-x64 for the Linux build. Omit --registry to create a registry
@@ -161,7 +200,7 @@ contain action IDs and results. Dataset rows include the acting hand.
 Treat the full file as private to the analyst.
 
 A fork checks the prefix, then replaces the acting bot before that decision
-with random or basic-aggro, starting with that seat's original seed. The other
+with another policy (random, basic-aggro or silverfish), starting with that seat's original seed. The other
 bot keeps its state. A new branch-*.json in the run stores the parent game,
 record digest, one-based decision, changed side, bot, original options,
 build and separate continuation including the shared prefix. Player metadata
@@ -189,7 +228,7 @@ interrupted. Save stdout even on 3. A run returns the settings, build, game
 rows and matrix. Errors have a separate status and never count as losses.
 
 With mode "decks", use one fixed bot on both sides. Each unordered deck pair
-plays twice per round. With mode "bots", set bots to ["basic-aggro","random"].
+plays twice per round. With mode "bots", select two or three distinct bots from `basic-aggro`, `random` and `silverfish`.
 Each bot pair plays both seats on every listed deck, using identical lists
 on both sides. Each round uses seed + round index for the game and both bots
 across all pairings. Supply distinct names and codes, full Wild decks and
