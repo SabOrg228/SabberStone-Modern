@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>SabberStone Lab</title>
+		<link rel="stylesheet" href="style.css" />
+		<script defer src="app.js"></script>
+	</head>
+	<body>
+		<div class="window">
+			<header>
+				<svg
+					aria-hidden="true"
+					width="18"
+					height="16"
+					viewBox="0 0 18 16"
+					shape-rendering="crispEdges"
+				>
+					<path fill="#ddd" stroke="#111" d="M1 1h10v12H1z" />
+					<path fill="#3981e6" d="M3 3h6v8H3z" />
+					<path fill="white" stroke="#111" d="M6 3h10v12H6z" />
+					<path fill="#b00000" d="M11 5l3 4-3 4-3-4z" />
+				</svg>
+				<h1>SabberStone Lab</h1>
+			</header>
+			<main>
+				<div class="toolbar tools">
+					<button id="load">
+						<svg
+							aria-hidden="true"
+							width="18"
+							height="16"
+							viewBox="0 0 18 16"
+							shape-rendering="crispEdges"
+						>
+							<path fill="#e1a941" stroke="#533900" d="M1 13V3h6l2 2h6v8z" />
+							<path fill="#fff3a1" stroke="#715122" d="M1 13l3-6h13l-3 6z" />
+							<path fill="none" stroke="#fff" d="M5 8h11" /></svg
+						>Open experiment...
+					</button>
+					<input type="file" id="file" accept=".json" hidden />
+					<button id="save">
+						<svg
+							aria-hidden="true"
+							width="16"
+							height="16"
+							viewBox="0 0 16 16"
+							shape-rendering="crispEdges"
+						>
+							<path fill="#345392" stroke="#101020" d="M1 1h12l2 2v12H1z" />
+							<path fill="#eee" d="M4 2h8v5H4zM3 9h10v5H3z" />
+							<path fill="#222" d="M9 2h2v4H9z" />
+							<path stroke="#808080" d="M5 10h6m-6 2h6" /></svg
+						>Save settings...
+					</button>
+					<span>Wild &nbsp; | &nbsp; Build 255130</span>
+				</div>
+				<form id="settings">
+					<fieldset id="controls">
+						<div id="decks" class="pair"></div>
+						<section>
+							<h2 class="legend">Series</h2>
+							<div class="title">
+								<div class="switch">
+									<label
+										><input
+											type="radio"
+											name="mode"
+											value="stats"
+											checked
+										/>Statistics</label
+									><label
+										><input
+											type="radio"
+											name="mode"
+											value="dataset"
+										/>Dataset</label
+									>
+								</div>
+							</div>
+							<div class="grid">
+								<label
+									>Games<input
+										id="Games"
+										type="number"
+										min="1"
+										max="1000"
+										required
+										value="10"
+								/></label>
+								<label
+									>Game seed<input
+										id="Seed"
+										type="number"
+										min="0"
+										required
+										value="42"
+								/></label>
+								<label class="tick"
+									><input id="Swap" type="checkbox" checked />Swap seats</label
+								>
+								<label class="wide"
+									>Output directory<input id="output" required
+								/></label>
+							</div>
+							<div id="sampling" hidden>
+								<div class="grid">
+									<label
+										>Decisions<select id="sides">
+											<option value="AB">Both sides</option>
+											<option>A</option>
+											<option>B</option>
+										</select></label
+									>
+									<label class="tick"
+										><input type="checkbox" id="excludeRandom" />Exclude
+										Random</label
+									>
+									<label
+										>Train pairs<input type="number" id="train" readonly
+									/></label>
+									<label
+										>Validation pairs<input
+											type="number"
+											min="0"
+											id="validation"
+											value="1"
+									/></label>
+									<label
+										>Test pairs<input type="number" min="0" id="test" value="1"
+									/></label>
+									<label
+										>Transfer pairs<input
+											type="number"
+											min="0"
+											id="transfer"
+											value="0"
+									/></label>
+								</div>
+								<p id="estimate"></p>
+							</div>
+							<details>
+								<summary>Turn, action and search limits</summary>
+								<div id="limits" class="grid"></div>
+							</details>
+						</section>
+					</fieldset>
+					<div class="tools actions">
+						<button type="button" id="check">Check decks</button>
+						<button type="button" id="resume" hidden>Resume</button>
+						<button type="submit" class="primary" id="start">Run series</button>
+						<button type="button" class="danger" id="stop" hidden>Stop</button>
+					</div>
+				</form>
+				<p id="error" role="alert"></p>
+				<section id="results" hidden>
+					<div class="title">
+						<h2 id="phase" aria-live="polite"></h2>
+						<strong id="rate"></strong>
+					</div>
+					<progress id="progress"></progress>
+					<div id="summary"></div>
+					<p id="folder"></p>
+					<div class="tools">
+						<button id="csv">Download CSV</button
+						><button id="open">Open folder</button>
+					</div>
+				</section>
+			</main>
+		</div>
+	</body>
+</html>

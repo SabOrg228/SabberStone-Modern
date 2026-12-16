@@ -1,0 +1,276 @@
+"use strict";
+const $ = (id) => document.getElementById(id);
+const token = location.hash.slice(1);
+const sides = ["A", "B"];
+const splits = ["train", "validation", "test", "transfer"];
+const limits = {
+	MaxTurns: ["Turns", 100],
+	MaxActions: ["Actions", 2000],
+	MaxSeconds: ["Seconds", 60],
+	SearchDepth: ["Depth", 10],
+	SearchWidth: ["Width", 8],
+	SearchNodes: ["Nodes", 128],
+};
+let run = "",
+	busy = false,
+	previousSwap = true;
+const dataset = () => $("settings").elements.mode.value === "dataset";
+const number = (id) => $(id).valueAsNumber;
+const decks = Object.create(null);
+function refreshDecks() {
+	for (const k of sides) {
+		$("list" + k).replaceChildren(new Option("(none)", ""));
+		for (const name of Object.keys(decks))
+			$("list" + k).add(new Option(name, name));
+	}
+}
+for (const k of sides) {
+	$("decks").insertAdjacentHTML(
+		"beforeend",
+		`
+    <section class="deck ${k}">
+    <h2 class="legend">Deck ${k}</h2><div class="title"><label for="list${k}">Saved deck</label><select aria-label="Saved deck ${k}" id="list${k}"></select></div>
+    <textarea id="code${k}" aria-label="Deck code ${k}" required placeholder="Paste a Wild deck code or HDT export" spellcheck="false"></textarea>
+    <div class="bot">
+    <label>Bot<select id="policy${k}"><option value="basic-aggro">Basic Aggro</option><option value="random">Random</option></select></label>
+    <label>Bot seed<input id="seed${k}" type="number" min="0" required value="${k === "A" ? 17 : 29}"></label>
+    <button type="button" id="save${k}">Save deck...</button></div>
+    <details hidden><summary id="status${k}"></summary><pre id="support${k}"></pre></details>
+    </section>`,
+	);
+	$("list" + k).onchange = (e) => {
+		if (e.target.value) $("code" + k).value = decks[e.target.value];
+		clearChecks();
+	};
+	$("save" + k).onclick = () => {
+		const code = $("code" + k).value.trim();
+		if (!code) return $("code" + k).reportValidity();
+		const name = prompt("Deck name")?.trim();
+		if (
+			!name ||
+			(Object.hasOwn(decks, name) && !confirm("Replace saved deck?"))
+		)
+			return;
+		decks[name] = code;
+		api("decks", decks).catch(fail);
+		refreshDecks();
+		$("list" + k).value = name;
+	};
+}
+$("policyB").value = "random";
+refreshDecks();
+for (const [id, [label, value]] of Object.entries(limits))
+	$("limits").insertAdjacentHTML(
+		"beforeend",
+		`<label>${label}<input id="${id}" type="number" min="1" required value="${value}"></label>`,
+	);
+
+function clearChecks() {
+	for (const k of sides) {
+		const details = $("status" + k).parentElement;
+		details.hidden = true;
+		details.open = false;
+	}
+}
+function update() {
+	const d = dataset();
+	$("sampling").hidden = !d;
+	for (const key of splits) $(key).disabled = !d;
+	if (d && !$("Swap").disabled) previousSwap = $("Swap").checked;
+	if (d) $("Swap").checked = true;
+	else if ($("Swap").disabled) $("Swap").checked = previousSwap;
+	$("Swap").disabled = d;
+	$("Games").min = $("Games").step = d ? 2 : 1;
+	const n = Math.floor(number("Games") / 2);
+	const train = n - number("test") - number("validation") - number("transfer");
+	$("train").value = train;
+	$("estimate").textContent =
+		train < 0 || (number("transfer") && number("transfer") !== n)
+			? "Adjust pair counts. Transfer requires a separate series."
+			: "Estimated size: " +
+				((number("Games") * 288643) / 1048576).toFixed(1) +
+				" MiB";
+}
+function settings() {
+	const config = { Swap: $("Swap").checked };
+	for (const id of ["Games", "Seed", ...Object.keys(limits)])
+		config[id] = number(id);
+	for (const k of sides)
+		config[k] = {
+			Code: $("code" + k).value.trim(),
+			Policy: $("policy" + k).value,
+			Seed: number("seed" + k),
+		};
+	return {
+		config,
+		mode: dataset() ? "dataset" : "stats",
+		sides: $("sides").value,
+		excludeRandom: $("excludeRandom").checked,
+		split: Object.fromEntries(splits.map((k) => [k, number(k)])),
+		output: $("output").value.trim(),
+		run,
+	};
+}
+function load(data) {
+	const c = data.config;
+	for (const k of sides) {
+		$("code" + k).value = c[k].Code;
+		$("policy" + k).value = c[k].Policy;
+		$("seed" + k).value = c[k].Seed;
+		$("list" + k).value = "";
+	}
+	for (const k of ["Games", "Seed", ...Object.keys(limits)]) $(k).value = c[k];
+	$("Swap").disabled = false;
+	$("Swap").checked = c.Swap;
+	$("settings").elements.mode.value = data.mode;
+	$("sides").value = data.sides;
+	$("excludeRandom").checked = data.excludeRandom;
+	for (const k of splits) $(k).value = data.split[k];
+	$("output").value = data.output;
+	run = data.run || "";
+	$("resume").hidden = !run;
+	$("results").hidden = true;
+	clearChecks();
+	update();
+}
+function download(name, body) {
+	const a = document.createElement("a");
+	a.href = URL.createObjectURL(new Blob([body]));
+	a.download = name;
+	a.click();
+	setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+async function api(action, data = {}) {
+	const response = await fetch("/" + action, {
+		method: "POST",
+		headers: { "X-Lab": token, "Content-Type": "application/json" },
+		body: JSON.stringify(data),
+	});
+	if (response.status === 403)
+		throw Error("Open the full session link from the terminal.");
+	if (!response.ok) throw Error((await response.json()).error);
+	return action === "csv" ? response.text() : response.json();
+}
+function show(s) {
+	busy = s.busy;
+	$("check").textContent = s.phase === "Checking" ? "Checking..." : "Check decks";
+	for (const id of ["controls", "load", "save", "check", "start", "resume"])
+		$(id).disabled = busy;
+	$("stop").hidden = !busy;
+	$("error").textContent = s.error || "";
+	if (s.check)
+		sides.forEach((k, i) => {
+			const p = s.check.Match["Player" + (i + 1)],
+				r = s.check["Support" + (i + 1)];
+			$("status" + k).parentElement.hidden = false;
+			$("status" + k).textContent =
+				"Checked · " +
+				p.Main.length +
+				" cards + " +
+				p.Band.length +
+				" reserve";
+			$("support" + k).textContent =
+				"Hero DBF " +
+				p.Hero +
+				" · combinations " +
+				r.Combinations +
+				"\nPool weights unknown\n" +
+				Object.entries(r.Effects)
+					.map(
+						([id, v]) =>
+							id + "   " + v + (r.Pools[id] ? " · pool " + r.Pools[id] : ""),
+					)
+					.join("\n");
+		});
+	if (s.run) run = s.run;
+	$("resume").hidden = !run || busy || s.phase === "Complete";
+	$("start").textContent = s.phase === "Complete" ? "Run again" : "Run series";
+	$("results").hidden = !s.folder;
+	$("phase").textContent =
+		s.phase +
+		(s.folder
+			? " · " +
+				s.done +
+				" / " +
+				s.total +
+				" games · " +
+				(s.total - s.done) +
+				" left"
+			: "");
+	$("rate").textContent = s.speed ? s.speed + " games/s" : "";
+	$("progress").max = s.total || 1;
+	$("progress").value = s.done || 0;
+	$("progress").hidden = !s.folder;
+	$("folder").textContent = s.folder || "";
+	$("open").hidden = !s.folder;
+	$("open").textContent = s.dataset ? "Open JSONL folder" : "Open folder";
+	$("csv").hidden = !s.done;
+	const t = s.totals || {};
+	$("summary").textContent = s.folder
+		? `A wins ${t.A || 0}   ·   B wins ${t.B || 0}   ·   Draws ${t.draw || 0}   ·   Turn limits ${t.turn_limit || 0}   ·   Action limits ${t.action_limit || 0}   ·   Time limits ${t.game_time_limit || 0}` +
+			(s.dataset
+				? `\nAccepted ${t.selected || 0}   ·   Excluded by side / bot ${t.filtered || 0}   ·   Unfinished decisions ${t.unfinished || 0}`
+				: "")
+		: "";
+}
+const fail = (e) => ($("error").textContent = e.message);
+async function poll() {
+	try {
+		show(await api("state"));
+	} catch (e) {
+		fail(e);
+	}
+	if (busy) setTimeout(poll, 350);
+}
+async function launch(action) {
+	if (busy || !$("settings").reportValidity()) return;
+	clearChecks();
+	try {
+		const data = settings();
+		show({ phase: "Checking", busy: true });
+		show(await api(action, data));
+		if (busy) setTimeout(poll, 250);
+	} catch (e) {
+		show({ phase: "Failed", busy: false, error: e.message });
+	}
+}
+$("settings").oninput = (e) => {
+	if (/^(code|list|policy)/.test(e.target.id)) clearChecks();
+	if (e.target.id === "Games" && number("Games") <= 4)
+		$("test").value = $("validation").value = 0;
+	update();
+};
+$("settings").onsubmit = (e) => {
+	e.preventDefault();
+	launch("start");
+};
+$("check").onclick = () => launch("check");
+$("resume").onclick = () => launch("resume");
+$("stop").onclick = () => api("stop").catch(fail);
+$("save").onclick = () =>
+	download("experiment.json", JSON.stringify(settings(), null, 2));
+$("load").onclick = () => $("file").click();
+$("file").onchange = async (e) => {
+	try {
+		load(JSON.parse(await e.target.files[0].text()));
+	} catch {
+		fail(Error("Invalid experiment."));
+	}
+	e.target.value = "";
+};
+$("csv").onclick = () =>
+	api("csv")
+		.then((body) => download("statistics.csv", body))
+		.catch(fail);
+$("open").onclick = () => api("open").catch(fail);
+update();
+api("init")
+	.then((s) => {
+		Object.assign(decks, s.decks);
+		refreshDecks();
+		$("output").value = s.output;
+		if (s.form) load(s.form);
+		show(s);
+		if (busy) poll();
+	})
+	.catch(fail);

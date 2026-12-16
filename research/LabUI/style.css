@@ -1,0 +1,365 @@
+/* Classic Windows system colors and two-step control edges. */
+:root {
+	--face: #d4d0c8;
+	--raised:
+		inset 1px 1px white, inset -1px -1px #404040, inset 2px 2px #dfdfdf,
+		inset -2px -2px #808080;
+	--sunken:
+		inset 1px 1px #808080, inset -1px -1px white, inset 2px 2px #404040,
+		inset -2px -2px #dfdfdf;
+	font:
+		13px/1.35 Tahoma,
+		"Microsoft Sans Serif",
+		Arial,
+		sans-serif;
+	background: #3a6e75;
+	color: #000;
+}
+* {
+	box-sizing: border-box;
+}
+[hidden] {
+	display: none !important;
+}
+body,
+h1,
+h2,
+p,
+fieldset {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+.window {
+	width: min(920px, 100%);
+	margin: clamp(0px, 5vh, 48px) auto;
+	background: var(--face);
+	box-shadow: var(--raised);
+	padding: 4px;
+}
+header,
+.title,
+.tools,
+.switch,
+.switch label,
+.tick {
+	display: flex;
+	align-items: center;
+}
+header {
+	height: 25px;
+	padding: 0 5px;
+	gap: 5px;
+	background: linear-gradient(to right, #0a246a, #a6caf0);
+	color: white;
+}
+h1,
+h2 {
+	font:
+		bold 13px Tahoma,
+		Arial,
+		sans-serif;
+}
+main {
+	padding: 0 10px 10px;
+}
+.toolbar {
+	margin: 2px -9px 16px;
+	padding: 3px 6px;
+	border-top: 1px solid white;
+	box-shadow:
+		0 1px #808080,
+		0 2px white;
+}
+.toolbar span {
+	margin-left: auto;
+	padding: 0 5px;
+}
+button,
+input,
+textarea,
+select {
+	min-width: 0;
+	border: none;
+	border-radius: 0;
+	color: inherit;
+	font: inherit;
+}
+input:not([type="checkbox"], [type="radio"]),
+textarea,
+select,
+pre,
+progress {
+	width: 100%;
+	background: white;
+	box-shadow: var(--sunken);
+	padding: 4px 6px;
+}
+input:not([type="checkbox"], [type="radio"]),
+select {
+	height: 25px;
+}
+input[readonly] {
+	background: var(--face) !important;
+}
+input[type="checkbox"],
+input[type="radio"] {
+	accent-color: #000080;
+	margin: 0 5px 0 0;
+}
+button {
+	background: var(--face);
+	box-shadow: var(--raised);
+	min-width: 94px;
+	padding: 4px 13px;
+	height: 27px;
+}
+button:not(:disabled):active {
+	box-shadow: var(--sunken);
+	padding: 5px 12px 3px 14px;
+}
+button:focus-visible,
+summary:focus-visible {
+	outline: 1px dotted #000;
+	outline-offset: -4px;
+}
+button:disabled,
+fieldset:disabled label {
+	color: #626262;
+	text-shadow: 1px 1px white;
+}
+.toolbar button {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	box-shadow: none;
+	padding: 4px 8px;
+}
+.toolbar button:hover:not(:disabled) {
+	box-shadow:
+		inset 1px 1px white,
+		inset -1px -1px #808080;
+}
+.toolbar button:active:not(:disabled) {
+	box-shadow: var(--sunken);
+}
+.primary:not(:disabled),
+.danger {
+	outline: 1px solid black;
+}
+.primary:focus-visible,
+.danger:focus-visible {
+	box-shadow:
+		var(--raised),
+		inset 0 0 0 4px var(--face),
+		inset 0 0 0 5px black;
+}
+fieldset,
+section,
+.grid label,
+.bot label {
+	min-width: 0;
+}
+.pair,
+.grid,
+.bot {
+	display: grid;
+	gap: 12px;
+}
+.pair {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+}
+section {
+	position: relative;
+	padding: 16px 12px 10px;
+	border: 1px solid #808080;
+	box-shadow:
+		inset 1px 1px white,
+		1px 1px white;
+}
+.legend {
+	position: absolute;
+	top: -9px;
+	left: 8px;
+	padding: 0 5px;
+	background: var(--face);
+}
+.title {
+	justify-content: space-between;
+	gap: 10px;
+}
+.deck .title label {
+	white-space: nowrap;
+}
+.deck select {
+	flex: 1;
+}
+textarea,
+pre,
+#folder {
+	font:
+		13px/1.3 "Courier New",
+		monospace;
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+textarea {
+	display: block;
+	min-height: 62px;
+	resize: vertical;
+	margin: 8px 0;
+}
+.bot {
+	grid-template-columns: 1.55fr 1fr auto;
+	align-items: end;
+	gap: 9px;
+}
+.bot label > *,
+.grid label:not(.tick) > * {
+	display: block;
+	margin-top: 3px;
+}
+#controls > section {
+	margin-top: 19px;
+}
+.grid {
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: 10px;
+	margin-top: 9px;
+}
+.wide {
+	grid-column: span 3;
+}
+.tick {
+	align-self: end;
+	min-height: 25px;
+}
+.switch {
+	gap: 24px;
+}
+.switch label,
+.tick,
+summary {
+	cursor: pointer;
+}
+details {
+	margin-top: 10px;
+}
+summary {
+	list-style: none;
+	padding: 2px 0;
+}
+summary::before {
+	content: "+";
+	display: inline-block;
+	margin: 0 6px 0 1px;
+	text-align: center;
+	vertical-align: 1px;
+	background: white;
+	border: 1px solid #777;
+	width: 11px;
+	font: 12px/11px monospace;
+}
+details[open] summary::before {
+	content: "−";
+}
+pre {
+	margin: 6px 0 0;
+	max-height: 180px;
+	overflow: auto;
+}
+#sampling {
+	margin-top: 10px;
+	padding-top: 1px;
+	border-top: 1px solid #808080;
+	box-shadow: inset 0 1px white;
+}
+#estimate {
+	margin-top: 10px;
+}
+.actions {
+	justify-content: flex-end;
+	gap: 9px;
+	margin: 14px 1px 1px;
+}
+#error:not(:empty) {
+	margin-top: 10px;
+	color: #810000;
+	overflow-wrap: anywhere;
+}
+#results {
+	margin-top: 12px;
+	padding: 10px 12px;
+}
+#summary {
+	white-space: pre-line;
+	line-height: 1.7;
+}
+#folder:not(:empty) {
+	margin: 6px 0 10px;
+	user-select: all;
+}
+#results .tools {
+	gap: 8px;
+}
+progress {
+	appearance: none;
+	height: 20px;
+	margin: 8px 0;
+	padding: 3px;
+	background: var(--face);
+}
+progress::-webkit-progress-bar {
+	background: var(--face);
+}
+progress::-webkit-progress-value {
+	background: repeating-linear-gradient(
+		90deg,
+		#000080 0 10px,
+		var(--face) 10px 12px
+	);
+}
+progress::-moz-progress-bar {
+	background: #000080;
+}
+@media (max-width: 780px) {
+	.window {
+		margin: 0 auto;
+	}
+	.pair {
+		grid-template-columns: 1fr;
+		gap: 19px;
+	}
+	.grid {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+}
+@media (max-width: 520px) {
+	.toolbar span {
+		display: none;
+	}
+	.grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.wide {
+		grid-column: 1/-1;
+	}
+	.tools {
+		flex-wrap: wrap;
+	}
+	.bot {
+		grid-template-columns: 1fr 1fr;
+	}
+	.bot button {
+		grid-column: 1/-1;
+		justify-self: end;
+	}
+	.actions {
+		gap: 6px;
+	}
+	button {
+		min-width: 76px;
+		padding: 4px 8px;
+	}
+}

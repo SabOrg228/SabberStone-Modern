@@ -8,6 +8,10 @@ The newest card-data snapshot used by this release is **Hearthstone build 255130
 
 The engine implements mechanics such as Excavate, Titans, Starships, and Assemble. Support for individual card effects varies. Some edge cases involving Morphing Card and Kindred still need confirmation against server play.
 
+## Local match interface
+
+[SabberStone Lab](research/LabUI/README.md) runs Wild matches in a local browser, exports CSV statistics and prepares verified synthetic decision packages. Building this preview requires the two pinned HearthAI modules.
+
 ## Build and test
 
 Install the .NET 9 SDK selected by [global.json](global.json) and Python 3.10 or later. The tests and headless runner also require the .NET 8 runtime. For a fresh checkout, allow access to the data sources and NuGet so setup and restore can fetch their inputs. The commands below were verified on Windows.
