@@ -143,14 +143,14 @@ namespace SabberStoneCore.CardSets.Standard
 								return;
 							string[] tier = root.Card.Id == "TLC_100t1" ? EliseTier1 :
 								root.Card.Id == "TLC_100t2" ? EliseTier5 : EliseTier10;
-							Card[] offers = RandomCards(g2, tier.Select(Cards.FromId), 7);
+							Card[] offers = RandomCards(g2, tier.Select(Cards.FromId), 3);
 							Generic.CreateChoiceCards.Invoke(c2, s2, null, ChoiceType.GENERAL, ChoiceAction.STACK, offers,
 								new CustomTask((g3, c3, s3, t3, st3) =>
 								{
 									if (!(t3 is IPlayable firstEffect))
 										return;
 									Card[] secondOffers = RandomCards(g3,
-										tier.Where(id => id != firstEffect.Card.Id).Select(Cards.FromId), 6);
+										tier.Where(id => id != firstEffect.Card.Id).Select(Cards.FromId), 3);
 									Generic.CreateChoiceCards.Invoke(c3, s3, null, ChoiceType.GENERAL, ChoiceAction.STACK,
 										secondOffers, new CustomTask((g4, c4, s4, t4, st4) =>
 										{

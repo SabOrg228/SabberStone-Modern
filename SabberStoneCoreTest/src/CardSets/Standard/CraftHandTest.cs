@@ -50,18 +50,35 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			return game;
 		}
 
+		private static void ChooseEliseEffects(Game game, string rootId, string firstId, string secondId)
+		{
+			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
+			Card[] roots = CardPlayTestHelper.ChoiceCards(game);
+			Assert.Equal(3, roots.Length);
+			Assert.Equal(3, roots.Select(card => card.Id).Distinct().Count());
+			// Seeds by position in the ordered tier keep each requested effect in a legal trio.
+			int[] seeds = { 1, 2, 7, 3, 1, 1, 2 };
+			int first = firstId.Last() - '1';
+			int second = secondId.Last() - '1';
+			game.SetRandomSeed(seeds[first]);
+			CardPlayTestHelper.Pick(game, Array.FindIndex(roots, card => card.Id == rootId));
+			Card[] offers = CardPlayTestHelper.ChoiceCards(game);
+			Assert.Equal(3, offers.Length);
+			Assert.Equal(3, offers.Select(card => card.Id).Distinct().Count());
+			Assert.DoesNotContain(offers, card => card.Id == "TLC_100t17");
+			game.SetRandomSeed(seeds[second > first ? second - 1 : second]);
+			CardPlayTestHelper.Pick(game, Array.FindIndex(offers, card => card.Id == firstId));
+			offers = CardPlayTestHelper.ChoiceCards(game);
+			Assert.Equal(3, offers.Length);
+			Assert.Equal(3, offers.Select(card => card.Id).Distinct().Count());
+			Assert.DoesNotContain(offers, card => card.Id == firstId || card.Id == "TLC_100t17");
+			CardPlayTestHelper.Pick(game, Array.FindIndex(offers, card => card.Id == secondId));
+		}
+
 		private static Location CraftEliseLocation(Game game, string rootId, string firstId, string secondId)
 		{
 			Refill(game);
-			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
-			CardPlayTestHelper.Pick(game, CardPlayTestHelper.ChoiceCards(game).Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == rootId).index);
-			Card[] firstOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, firstOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == firstId).index);
-			Card[] secondOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, secondOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == secondId).index);
+			ChooseEliseEffects(game, rootId, firstId, secondId);
 			Location location = Assert.IsType<Location>(Assert.Single(game.Player1.HandZone));
 			// Elise spent this turn's mana; the crafted location keeps its real cost.
 			Refill(game);
@@ -166,37 +183,13 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game game = NewGameWithStartingDeck(CardClass.DRUID,
 				"GAME_005", "CS2_168", "CS2_172", "CS2_118", "CS2_119", "CS2_151",
 				"CS2_200", "CS2_201", "CS2_232", "EX1_561");
-			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
-			Card[] roots = CardPlayTestHelper.ChoiceCards(game);
-			Assert.Equal(3, roots.Length);
-			int rootIndex = roots.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t1").index;
-			CardPlayTestHelper.Pick(game, rootIndex);
-
-			Card[] firstEffects = CardPlayTestHelper.ChoiceCards(game);
-			// Patch 35.0 removed Radiant Crystals (TLC_100t17) from the tier-1
-			// offer pool; the metadata token remains addressable for old entities.
-			Assert.Equal(6, firstEffects.Length);
-			Assert.All(firstEffects, card => Assert.StartsWith("TLC_100t1", card.Id));
-			int armorIndex = firstEffects.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t16").index;
-			Card firstEffect = firstEffects[armorIndex];
-			CardPlayTestHelper.Pick(game, armorIndex);
-
-			Card[] secondEffects = CardPlayTestHelper.ChoiceCards(game);
-			Assert.Equal(5, secondEffects.Length);
-			Assert.DoesNotContain(secondEffects, card => card.Id == firstEffect.Id);
-			int raptorIndex = secondEffects.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t15").index;
-			Card secondEffect = secondEffects[raptorIndex];
-			CardPlayTestHelper.Pick(game, raptorIndex);
-
+			ChooseEliseEffects(game, "TLC_100t1", "TLC_100t16", "TLC_100t15");
 			Location crafted = Assert.IsType<Location>(Assert.Single(game.Player1.HandZone));
 			Assert.Equal(CardType.LOCATION, crafted.Card.Type);
 			Assert.Equal(1, crafted.Cost);
 			Assert.Equal(2, crafted.Durability);
-			Assert.Equal(firstEffect.AssetId, crafted.Card[GameTag.MODULAR_ENTITY_PART_1]);
-			Assert.Equal(secondEffect.AssetId, crafted.Card[GameTag.MODULAR_ENTITY_PART_2]);
+			Assert.Equal(Cards.FromId("TLC_100t16").AssetId, crafted.Card[GameTag.MODULAR_ENTITY_PART_1]);
+			Assert.Equal(Cards.FromId("TLC_100t15").AssetId, crafted.Card[GameTag.MODULAR_ENTITY_PART_2]);
 
 			CardPlayTestHelper.Play(game, crafted);
 			Location placed = Assert.Single(game.Player1.BoardZone.OfType<Location>());
@@ -233,20 +226,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game game = NewGameWithStartingDeck(CardClass.DRUID,
 				"GAME_005", "CS2_168", "CS2_172", "CS2_118", "CS2_119", "CS2_151",
 				"CS2_200", "CS2_201", "CS2_232", "EX1_561");
-			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
-			CardPlayTestHelper.Pick(game, CardPlayTestHelper.ChoiceCards(game).Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == rootId).index);
-
-			Card[] firstOffers = CardPlayTestHelper.ChoiceCards(game);
-			Assert.Equal(rootId == "TLC_100t1" ? 6 : 7, firstOffers.Length);
-			CardPlayTestHelper.Pick(game, firstOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == firstId).index);
-
-			Card[] secondOffers = CardPlayTestHelper.ChoiceCards(game);
-			Assert.Equal(firstOffers.Length - 1, secondOffers.Length);
-			CardPlayTestHelper.Pick(game, secondOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == secondId).index);
-
+			ChooseEliseEffects(game, rootId, firstId, secondId);
 			Location crafted = Assert.IsType<Location>(Assert.Single(game.Player1.HandZone));
 			Assert.Equal(rootId, crafted.Card.Id);
 			Assert.Equal(Cards.FromId(firstId).AssetId, crafted.Card[GameTag.MODULAR_ENTITY_PART_1]);
@@ -262,16 +242,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game game = NewGameWithStartingDeck(CardClass.DRUID,
 				"GAME_005", "CS2_168", "CS2_172", "CS2_118", "CS2_119", "CS2_151",
 				"CS2_200", "CS2_201", "CS2_232", "EX1_561");
-			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
-			CardPlayTestHelper.Pick(game, CardPlayTestHelper.ChoiceCards(game).Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t2").index);
-			Card[] firstOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, firstOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t27").index);
-			Card[] secondOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, secondOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == "TLC_100t26").index);
-
+			ChooseEliseEffects(game, "TLC_100t2", "TLC_100t27", "TLC_100t26");
 			Location crafted = Assert.IsType<Location>(Assert.Single(game.Player1.HandZone));
 			CardPlayTestHelper.Play(game, crafted);
 			Location placed = Assert.Single(game.Player1.BoardZone.OfType<Location>());
@@ -412,16 +383,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game game = NewGameWithStartingDeck(CardClass.DRUID,
 				"GAME_005", "CS2_168", "CS2_172", "CS2_118", "CS2_119", "CS2_151",
 				"CS2_200", "CS2_201", "CS2_232", "EX1_561");
-			CardPlayTestHelper.PlayFromHand(game, "TLC_100");
-			CardPlayTestHelper.Pick(game, CardPlayTestHelper.ChoiceCards(game).Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == rootId).index);
-			Card[] firstOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, firstOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == armorId).index);
-			Card[] secondOffers = CardPlayTestHelper.ChoiceCards(game);
-			CardPlayTestHelper.Pick(game, secondOffers.Select((card, index) => new { card, index })
-				.Single(x => x.card.Id == raptorId).index);
-
+			ChooseEliseEffects(game, rootId, armorId, raptorId);
 			Location crafted = Assert.IsType<Location>(Assert.Single(game.Player1.HandZone));
 			Refill(game);
 			CardPlayTestHelper.Play(game, crafted);

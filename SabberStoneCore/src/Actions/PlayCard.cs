@@ -604,7 +604,9 @@ namespace SabberStoneCore.Actions
 				if (spell.IsCountered)
 				{
 					game.Log(LogLevel.INFO, BlockType.ACTION, "PlaySpell", !game.Logging ? "" : $"Spell {spell} has been countred.");
-					if (!CardSets.Standard.HeroesCardsGen.ReturnTrappedSpell(game, c, spell))
+					if (spell[CardSets.Standard.CounterCopiesCardsGen.CounteredByOkani] != 0)
+						c.SetasideZone.Add(spell);
+					else if (!CardSets.Standard.HeroesCardsGen.ReturnTrappedSpell(game, c, spell))
 						c.GraveyardZone.Add(spell);
 				}
 				else

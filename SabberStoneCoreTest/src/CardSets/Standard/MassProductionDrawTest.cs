@@ -144,7 +144,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		public void ShredOfTime_WhenDrawn_Deals3ToOwnHero()
 		{
 			Game game = DiscardFixture.NewGame();
-			IPlayable shred = DeckWithOnTop(game, "TIME_025t");
+			IPlayable shred = CardPlayTestHelper.Deck(game.Player1, "CS2_182", "CS2_120", "TIME_025t")[2];
 			DrawTwo(game);
 			Assert.Equal(27, game.Player1.Hero.Health);
 			Assert.DoesNotContain(shred, game.Player1.HandZone);
@@ -215,14 +215,14 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		public void Parachute_WhenDrawn_SummonsAChargePirate()
 		{
 			Game game = DiscardFixture.NewGame();
-			DeckWithOnTop(game, "VAC_933t");
+			CardPlayTestHelper.Deck(game.Player1, "CS2_182", "CS2_120", "VAC_933t");
 			DrawTwo(game);
 			Assert.Single(game.Player1.BoardZone);
 			Minion pirate = game.Player1.BoardZone[0];
 			Assert.Equal("VAC_926t", pirate.Card.Id);
 			Assert.True(pirate.IsRace(Race.PIRATE));
 			Assert.True(pirate.HasCharge);
-			Assert.Single(game.Player1.HandZone);
+			Assert.Equal(2, game.Player1.HandZone.Count);
 		}
 
 		// ---------------- EDR_482 Rotten Apple ----------------

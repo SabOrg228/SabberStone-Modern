@@ -31,12 +31,14 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		public void TwilightTimehopper_ShufflesTwoShredsThatHurtMyHeroWhenDrawn()
 		{
 			Game game = BoardAndWeaponFixture.NewGame(CardClass.WARLOCK);
-			CardPlayTestHelper.Deck(game.Player1, BoardAndWeaponFixture.Yeti);
+			CardPlayTestHelper.ClearDeck(game.Player1);
 			FixtureGameBuilder.PlayMinion(game, "TIME_025");
 			Assert.Equal(2, CardPlayTestHelper.Count(game.Player1.DeckZone, "TIME_025t"));
+			// Put a normal draw below both Shreds so the chain ends before fatigue.
+			game.Player1.DeckZone.Add(Entity.FromCard(game.Player1, Cards.FromId(BoardAndWeaponFixture.Yeti)), 0);
 			CardPlayTestHelper.PassRound(game);
-			CardPlayTestHelper.PassRound(game);
-			CardPlayTestHelper.PassRound(game);
+			Assert.Equal(BoardAndWeaponFixture.Yeti, Assert.Single(game.Player1.HandZone).Card.Id);
+			Assert.Empty(game.Player1.DeckZone);
 			Assert.Equal(6, game.Player1.Hero.Damage);
 		}
 

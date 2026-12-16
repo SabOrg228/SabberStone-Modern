@@ -32,6 +32,12 @@ namespace SabberStoneCore.Actions
 		{
 			switch (id)
 			{
+				case "TIME_025t":
+				case "MAW_005t":
+				case "TTN_450t":
+				case "TTN_450t2":
+				case "TTN_450t3":
+				case "VAC_933t":
 				case "CAP_400t2t":
 				case "SW_439t":
 				case "SW_097t":

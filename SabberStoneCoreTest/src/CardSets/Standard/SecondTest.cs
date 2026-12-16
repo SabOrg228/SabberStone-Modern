@@ -623,7 +623,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
         {
             var game = BoardAndWeaponFixture.NewGame(CardClass.DEATHKNIGHT);
             CardPlayTestHelper.ClearDeck(game.Player2);
-            CardPlayTestHelper.Deck(game.Player2, plagues);
+            CardPlayTestHelper.Deck(game.Player2, plagues.SelectMany(id => new[] { "CS2_182", id }).ToArray());
             return game;
         }
 

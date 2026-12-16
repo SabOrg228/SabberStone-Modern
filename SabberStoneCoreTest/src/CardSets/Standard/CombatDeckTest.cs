@@ -218,8 +218,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			CardPlayTestHelper.Deck(g.Player2, Yeti, plague);
 			CardPlayTestHelper.EndTurn(g);
 			Assert.Equal(1, g.Player2.DeckZone.Count(p => p.Card.Id == plague));
-			Assert.Equal(2, g.Player2.DeckZone.Count);
-			Assert.Equal(Yeti, g.Player2.DeckZone.First(p => p.Card.Id != plague).Card.Id);
+			Assert.Single(g.Player2.DeckZone);
+			Assert.Equal(Yeti, Assert.Single(g.Player2.HandZone).Card.Id);
 		}
 
 		[Fact]
@@ -239,8 +239,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Game g = NewGame();
 			CardPlayTestHelper.Deck(g.Player2, Yeti, "TTN_450t");
 			CardPlayTestHelper.EndTurn(g);
-			Assert.Equal(1, g.Player2.DeckZone.Count);
-			Assert.Equal(Yeti, g.Player2.DeckZone.First().Card.Id);
+			Assert.Empty(g.Player2.DeckZone);
+			Assert.Equal(Yeti, Assert.Single(g.Player2.HandZone).Card.Id);
 		}
 
 		// ---------------- MAW_005 Framester ----------------
@@ -262,8 +262,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			CardPlayTestHelper.EndTurn(g);
 			Assert.Equal(2, g.Player2.OverloadOwed);
 			Assert.Equal(0, g.Player1.OverloadOwed);
-			Assert.Empty(g.Player2.HandZone);
-			Assert.Equal(1, g.Player2.DeckZone.Count);
+			Assert.Empty(g.Player2.DeckZone);
+			Assert.Equal(Yeti, Assert.Single(g.Player2.HandZone).Card.Id);
 		}
 
 		[Fact]

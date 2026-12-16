@@ -239,28 +239,19 @@ namespace SabberStoneCore.CardSets.Standard
 			})
 		});
 
-		/// <summary>Plays a deck card from an effect: a spell is cast, anything else enters play with its Battlecry.</summary>
+		// Ohn'ahra casts spells but summons minions without their Battlecries (Power.log).
 		private static void PlayFromDeck(Game g, Controller c, IEntity source, IPlayable card)
 		{
-			ICharacter target = card.Card.MustHaveTargetToPlay ? ((Playable)card).GetRandomValidTarget() : null;
 			switch (card)
 			{
 				case Spell spell:
-					Cast(g, c, spell, target);
+					Cast(g, c, spell, spell.Card.MustHaveTargetToPlay ? spell.GetRandomValidTarget() : null);
 					break;
 				case Minion minion:
 					if (c.BoardZone.IsFull)
 						return;
 					Generic.RemoveFromZone(c, minion);
 					Generic.SummonBlock.Invoke(g, minion, -1, source);
-					if (minion.Card.Type == CardType.LOCATION) return;
-					// The Battlecry runs before the next card (replay) and before AutoPick: a queued Discover
-					// would leave its choice open into the opponent's turn (Regression:, Griftah).
-					g.TaskQueue.StartEvent();
-					minion.ActivateTask(PowerActivation.POWER, target);
-					g.ProcessTasks();
-					g.TaskQueue.EndEvent();
-					AutoPick(g, c);
 					break;
 				case Weapon weapon:
 					Generic.RemoveFromZone(c, weapon);
@@ -527,7 +518,6 @@ namespace SabberStoneCore.CardSets.Standard
 			});
 
 			// [EDR_031] Ohn'ahra - At the end of your turn, play the top 3 cards from your deck.
-			// Replay: each card is revealed, then its POWER runs. Random targets, as for other forced casts.
 			cards["EDR_031"] = new CardDef(new Power
 			{
 				Trigger = new Trigger(TriggerType.TURN_END)
@@ -647,9 +637,12 @@ namespace SabberStoneCore.CardSets.Standard
 			// pick one of the others.
 			cards["TLC_464"] = Map((g, c) =>
 			{
+				// ALL is a distinct printed type here. A dual-type minion needs one new type.
+				IEnumerable<Race> MapTypes(Card card) =>
+					card.GetRawRace() == Race.ALL ? new[] { Race.ALL } : TypesOf(card);
 				var played = new HashSet<Race>(c.PlayHistory.Where(h => h.SourceCard.Type == CardType.MINION)
-					.SelectMany(h => TypesOf(h.SourceCard)));
-				return p => p.Type == CardType.MINION && TypesOf(p).Any() && !TypesOf(p).Any(played.Contains);
+					.SelectMany(h => MapTypes(h.SourceCard)));
+				return p => p.Type == CardType.MINION && MapTypes(p).Any(type => !played.Contains(type));
 			});
 
 			// [TTN_317] Lightning Reflexes - Discover a Nature spell. If you play it this turn, Discover another.

@@ -496,10 +496,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Contains(game.Player1.BoardZone, m => m.Card.Id == BoardAndWeaponFixture.Yeti);
 		}
 
-		// Regression: (state-opponent-choice): the Battlecry of a minion Ohn'ahra plays was only queued when AutoPick
-		// ran, so Griftah's Discover left Player1 a choice through the opponent's whole turn.
 		[Fact]
-		public void Ohnahra_PlaysADiscoverBattlecry_PicksBeforeTheTurnPasses()
+		public void Ohnahra_SummonsWithoutOpeningDiscover()
 		{
 			Game game = Game79(CardClass.SHAMAN);
 			CardPlayTestHelper.ClearDeck(game.Player1);
@@ -511,11 +509,70 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Null(game.Player1.Choice);
 			Assert.Null(game.Player2.Choice);
 			Assert.Contains(game.Player1.BoardZone, m => m.Card.Id == "TRL_096");
-			Assert.Equal(hand1 + 1, game.Player1.HandZone.Count);      // Griftah: one Discovered card
-			Assert.Equal(hand2 + 2, game.Player2.HandZone.Count);      // the turn draw and the other card
+			Assert.Equal(hand1, game.Player1.HandZone.Count);
+			Assert.Equal(hand2 + 1, game.Player2.HandZone.Count);
 		}
 
 		// ---------------- draw with a filter ----------------
+
+		[Fact]
+		public void Ohnahra_LeavesTheOnlySwapTargetInTheDeck()
+		{
+			Game game = Game79(CardClass.SHAMAN);
+			CardPlayTestHelper.Deck(game.Player1, "WW_382", "DAL_052", "CS2_182", "TOY_507");
+			CardPlayTestHelper.PlayFromHand(game, "EDR_031");
+			CardPlayTestHelper.EndTurn(game);
+			Assert.Contains(game.Player1.BoardZone, p => p.Card.Id == "DAL_052");
+			Assert.Equal("WW_382", Assert.Single(game.Player1.DeckZone).Card.Id);
+		}
+
+		[Theory]
+		[InlineData("VAC_933t")]
+		[InlineData("TIME_025t")]
+		[InlineData("MAW_005t")]
+		[InlineData("TTN_450t")]
+		[InlineData("TTN_450t2")]
+		[InlineData("TTN_450t3")]
+		public void ReplacementDraw_ContinuesOnceOnTurnAndFromEffect(string token)
+		{
+			foreach (bool turn in new[] { true, false })
+			{
+				Game game = Game79();
+				CardPlayTestHelper.Deck(game.Player1, "CS2_182", "CS2_120", token);
+				if (turn)
+					CardPlayTestHelper.PassRound(game);
+				else
+					CardPlayTestHelper.PlayFromHand(game, "EX1_284");
+				Assert.Equal("CS2_120", Assert.Single(game.Player1.HandZone).Card.Id);
+				Assert.Equal("CS2_182", Assert.Single(game.Player1.DeckZone).Card.Id);
+			}
+		}
+
+		[Fact]
+		public void DarkBribe_SkipsReplacementInOffersButKeepsItInHand()
+		{
+			Game game = Game79();
+			CardPlayTestHelper.Deck(game.Player1, "BT_427", "VAC_928", "VAC_933t", "BT_427");
+			CardPlayTestHelper.PlayFromHand(game, "JAIL_206");
+			Assert.Equal(new[] { "BT_427", "BT_427" }, CardPlayTestHelper.ChoiceCards(game).Select(p => p.Id));
+			CardPlayTestHelper.Pick(game, 0);
+			Assert.Equal("BT_427", Assert.Single(game.Player2.HandZone).Card.Id);
+			Assert.Equal(new[] { "VAC_928", "BT_427" }, game.Player1.HandZone.Select(p => p.Card.Id));
+		}
+
+		[Theory]
+		[InlineData(false)]
+		[InlineData(true)]
+		public void MountainMap_AllDoesNotExhaustThePool(bool previousTurn)
+		{
+			Game game = Game79(CardClass.SHAMAN);
+			CardPlayTestHelper.PlayFromHand(game, "CORE_EX1_506");
+			CardPlayTestHelper.PlayFromHand(game, "DINO_435");
+			if (previousTurn)
+				CardPlayTestHelper.PassRound(game);
+			CardPlayTestHelper.PlayFromHand(game, "TLC_464");
+			Assert.Equal(3, CardPlayTestHelper.ChoiceCards(game).Length);
+		}
 
 		[Fact]
 		public void AllYouCanEat_DrawsThreeDifferentMinionTypes()
@@ -664,6 +721,22 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.All(CardPlayTestHelper.ChoiceCards(game), x => Assert.True(x[GameTag.COST_FROST] > 0));
 		}
 
+		[Theory]
+		[InlineData(false, 763, "BE_734")]
+		[InlineData(true, 247, "CORE_ULD_723")]
+		public void MountainMap_OffersANewTypeAfterMurloc(bool playAll, int seed, string expected)
+		{
+			Game game = CardPlayTestHelper.NewGame(CardClass.SHAMAN, format: FormatType.FT_WILD);
+			CardPlayTestHelper.PlayFromHand(game, "CORE_EX1_506");
+			if (playAll)
+				CardPlayTestHelper.PlayFromHand(game, "DINO_435");
+			CardPlayTestHelper.PassRound(game);
+			game.SetRandomSeed(seed);
+			CardPlayTestHelper.PlayFromHand(game, "TLC_464");
+			PickCard(game, expected);
+			Assert.Contains(game.Player1.HandZone, p => p.Card.Id == expected);
+		}
+
 		[Fact]
 		public void MountainMap_ExcludesPlayedTypes()
 		{
@@ -675,7 +748,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.All(offered, x =>
 			{
 				Assert.Equal(CardType.MINION, x.Type);
-				Assert.False(x.IsRace(Race.BEAST));
+				Assert.False(x.IsRace(Race.BEAST) && !x.HasMultipleRaces);
 				Assert.True(x[GameTag.CARDRACE] != 0);
 			});
 		}

@@ -25,6 +25,7 @@ namespace SabberStoneCore.CardSets.Standard
 	{
 		/// <summary>Engine-only tag on Blademaster Okani: 1 = counters the next minion, 2 = the next spell.</summary>
 		private const GameTag OkaniMode = (GameTag)90145;
+		internal const GameTag CounteredByOkani = (GameTag)90147;
 
 		private static readonly Dictionary<PlayReq, int> MinionTarget = new Dictionary<PlayReq, int>
 		{
@@ -93,6 +94,8 @@ namespace SabberStoneCore.CardSets.Standard
 							return;
 						if (okani[OkaniMode] == 1 ? !(t is Minion) : !(t is Spell))
 							return;
+						if (t is Spell)
+							t[CounteredByOkani] = 1;
 						t[GameTag.CANT_PLAY] = 1;
 						okani[GameTag.COUNTER] = 0;
 						e.Remove();

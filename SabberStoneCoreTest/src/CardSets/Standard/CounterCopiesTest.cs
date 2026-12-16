@@ -158,7 +158,9 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			CardPlayTestHelper.PlayFromHand(game, "CS2_182");  // a minion is not countered
 			Assert.Single(op.BoardZone);
 			int health = game.Player1.Hero.Health;
-			CardPlayTestHelper.PlayFromHand(game, "CS2_029", game.Player1.Hero);  // Fireball
+			IPlayable spell = CardPlayTestHelper.PlayFromHand(game, "CS2_029", game.Player1.Hero);
+			Assert.Contains(spell, op.SetasideZone);
+			Assert.DoesNotContain(spell, op.GraveyardZone);
 			Assert.Equal(health, game.Player1.Hero.Health);
 
 			// A second Okani dies before the spell: nothing is countered.
