@@ -40,6 +40,16 @@ dotnet run --project core-extensions/SabberStoneCoreConsole/SabberStoneCoreConso
 
 Run the same command with `--help` in place of `--headless --seed 42 --policy random` to see the available options. The console supports `random`, `basic-aggro`, and `silverfish` policies.
 
+### Run or validate two Wild lists
+
+[Lab](research/Console/Lab/README.md) accepts deck codes and saved lists. Check both decks before the opening draw with the [example configuration](research/Console/Lab/example.json).
+
+```powershell
+dotnet run --project core-extensions/SabberStoneCoreConsole -c Release -- --lab research/Console/Lab/example.json --check
+```
+
+Remove `--check` to play both seats and print one JSON record per game.
+
 ## Work with the engine
 
 The Core library targets .NET Standard 2.0. In an integration or regression test, configure and start a `Game`, get the current player's legal actions with `Controller.Options()`, and pass a selected action to `Game.Process(...)`. Inspect the resulting state before choosing the next action. Use `Game.Clone(resetRandomSeed: false)` to branch an existing game while preserving its random state.

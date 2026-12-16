@@ -263,6 +263,78 @@ namespace SabberStoneCore.Actions
 		private static string CopyKey(Card card) => card.Id.StartsWith("CORE_", StringComparison.Ordinal)
 			? card.Id.Substring(5) : card.Id;
 
+		private static bool AllowedInBand(Card p, CardClass hero, CardClass destination) =>
+			AllowedClass(p, hero, destination) && p[GameTag.START_OF_GAME] == 0 &&
+				p[GameTag.DECK_RULE_MOD_DECK_SIZE] == 0 && p[GameTag.FABLED] == 0 &&
+				p[GameTag.GALAKROND_HERO_CARD] == 0 && p.Id != Etc && p.Id != Maestra &&
+				p.Id != Whizbang && p.Id != Recipes.Wonderful && p.Id != Recipes.Evil &&
+				!CardSets.Standard.ZilliaxCardsGen.NeedsModules(p);
+
+		/// <summary>Resolve an imported list without silently filling missing cards or choices.</summary>
+		public static List<Card> Import(Deck deck, out Dictionary<string, List<Card>> choices, bool completeWild = false)
+		{
+			if (completeWild && deck.Format != FormatType.FT_WILD)
+				throw new ArgumentException("Only Wild decks are supported.");
+			Card hero = deck.GetHero();
+			if (hero == null || hero.Type != CardType.HERO || !hero.Id.StartsWith("HERO_", StringComparison.Ordinal) ||
+				(hero.Class != CardClass.DEMONHUNTER && (hero.Class < CardClass.DEATHKNIGHT || hero.Class > CardClass.WARRIOR)))
+				throw new ArgumentException($"Invalid hero DBF {deck.HeroDbfId}.");
+			Card Resolve(int id) => Cards.FromAssetId(id) ?? throw new ArgumentException($"Unknown card DBF {id}.");
+			var cards = new List<Card>();
+			foreach (var pair in deck.CardDbfIds)
+			{
+				Card card = Resolve(pair.Key);
+				if (pair.Value < 1 || pair.Value > card.MaxAllowedInDeck)
+					throw new ArgumentException($"Invalid copy count for {card.Id}.");
+				cards.AddRange(Enumerable.Repeat(card, pair.Value));
+			}
+			ValidateDeckClasses(hero.Class, cards);
+			var band = deck.Band.Select(Resolve).ToList();
+			if (band.Count != (cards.Any(c => c.Id == Etc) ? SideboardSize : 0) ||
+				band.Select(CopyKey).Distinct().Count() != band.Count)
+				throw new ArgumentException("Invalid E.T.C. sideboard size or duplicate.");
+			CardClass destination = Destination(hero.Class, cards);
+			foreach (Card card in band)
+				if (!Cards.IsWildCollectible(card) || !AllowedInBand(card, hero.Class, destination))
+					throw new ArgumentException($"Invalid E.T.C. member {card.Id}.");
+			var all = cards.Concat(band).ToArray();
+			foreach (var group in all.GroupBy(CopyKey))
+				if (group.Count() > group.First().MaxAllowedInDeck)
+					throw new ArgumentException($"Copy limit exceeded for {group.Key}.");
+			if (all.Count(c => c[GameTag.TOURIST] != 0) > 1)
+				throw new ArgumentException("Only one Tourist is allowed.");
+			if (hero.Class == CardClass.DEATHKNIGHT)
+			{
+				var runes = DeathKnightRunes.Required(all);
+				if (runes.Blood + runes.Frost + runes.Unholy > 3)
+					throw new ArgumentException("Too many Death Knight runes.");
+			}
+			choices = band.Count == 0 ? null : new Dictionary<string, List<Card>> { [Etc] = band };
+			if (!completeWild)
+				return cards;
+
+			if (cards.Where(c => c[GameTag.DECK_RULE_MOD_DECK_SIZE] > 0)
+				.Select(c => c[GameTag.DECK_RULE_MOD_DECK_SIZE]).Distinct().Count() > 1)
+				throw new ArgumentException("Conflicting deck sizes.");
+			if (cards.Count != DeckSize(cards))
+				throw new ArgumentException($"Expected {DeckSize(cards)} cards, received {cards.Count}.");
+			if (cards.Count(c => c[GameTag.OLD_GOD] > 0) > 1)
+				throw new ArgumentException("Only one Old God is allowed.");
+			var parts = cards.SelectMany(Bundle).ToList();
+			if (parts.Any(part => cards.Count(c => c == part) != 1))
+				throw new ArgumentException("Missing or repeated Fabled companion.");
+			foreach (Card card in cards)
+			{
+				if (!Cards.IsWildCollectible(card) && !parts.Contains(card))
+					throw new ArgumentException($"Not a Wild deck card: {card.Id}.");
+				if (card.Id == King || card.Id == Beatrix || card.Id == Azalina || card.Id == Whizbang ||
+					card.Id == Recipes.Wonderful || card.Id == Recipes.Evil ||
+					CardSets.Standard.ZilliaxCardsGen.NeedsModules(card))
+					throw new ArgumentException($"Unsupported deck transformation or additional choices: {card.Id}.");
+			}
+			return cards;
+		}
+
 		private static IEnumerable<Card> Band(Game game, Controller c, Dictionary<string, List<Card>> picks, Card[] deck)
 		{
 			if (picks != null && picks.TryGetValue(Etc, out List<Card> chosen))
@@ -273,11 +345,7 @@ namespace SabberStoneCore.Actions
 			// Deckbuilding can include heroes and Titans. Start of Game and recipe cards cannot join.
 			var pool = Cards.All.Where(p => Cards.IsWildCollectible(p) && p.Implemented &&
 				(game.FormatType != FormatType.FT_STANDARD || Cards.StandardSets.Contains(p.Set)) &&
-				AllowedClass(p, c.BaseClass, destination) && p[GameTag.START_OF_GAME] == 0 &&
-				p[GameTag.DECK_RULE_MOD_DECK_SIZE] == 0 && p[GameTag.FABLED] == 0 &&
-				p[GameTag.GALAKROND_HERO_CARD] == 0 && p.Id != Etc && p.Id != Maestra &&
-				p.Id != Whizbang && p.Id != Recipes.Wonderful && p.Id != Recipes.Evil &&
-				!CardSets.Standard.ZilliaxCardsGen.NeedsModules(p) &&
+				AllowedInBand(p, c.BaseClass, destination) &&
 				(!copies.TryGetValue(CopyKey(p), out int n) || n < p.MaxAllowedInDeck))
 				.GroupBy(CopyKey).Select(group => group.First()).ToList();
 			var result = new List<Card>();

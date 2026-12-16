@@ -343,6 +343,7 @@ namespace SabberStoneCoreConsole
 		{
 			Console.WriteLine("SabberStone Headless Runner");
 			Console.WriteLine("Usage:");
+			Console.WriteLine("  dotnet run -- --lab config.json [--check] [--registry support.json]");
 			Console.WriteLine("  dotnet run -- [--headless] [--seed <long>] [--policy random] [--quiet]");
 			Console.WriteLine("  dotnet run -- --batch <int> [--seed <long>] [--policy-seed <long>] [--policy <name>] [--opponent-policy <name>]");
 			Console.WriteLine("                [--max-actions <int>] [--decision-timeout-ms <int>] [--search-width <int>] [--search-nodes <int>]");

@@ -43,6 +43,9 @@ namespace SabberStoneCore.Config
 		/// </summary>
 		public int HeroDbfId { get; set; }
 
+		/// <summary>DBF IDs of the three cards selected for E.T.C.</summary>
+		public List<int> Band { get; } = new List<int>();
+
 		/// <summary>
 		/// Dictionary of (DbfId, Count) for each card.
 		/// Needs to be a total of 30 cards to be accepted by Hearthstone.
@@ -79,7 +82,7 @@ namespace SabberStoneCore.Config
 		/// </summary>
 		public Dictionary<Card, int> GetCards() => CardDbfIds
 			.Select(x => new { Card = Cards.FromAssetId(x.Key), Count = x.Value })
-			.Where(x => x.Card != null).ToDictionary(x => x.Card, x => x.Count);
+			.ToDictionary(x => x.Card ?? throw new ArgumentException("Unknown card in deck."), x => x.Count);
 	}
 
 	public class DeckSerializer
@@ -122,8 +125,12 @@ namespace SabberStoneCore.Config
 				throw new Exception("HeroDbfId can not be zero");
 			if (deck.GetHero()?.Type != CardType.HERO)
 				throw new Exception("HeroDbfId does not represent a valid hero");
-			if (deck.Format == FormatType.FT_UNKNOWN)
-				throw new Exception("Format can not be FT_UNKNOWN");
+			if (deck.Format != FormatType.FT_WILD && deck.Format != FormatType.FT_STANDARD)
+				throw new ArgumentException("Unsupported deck format.");
+			if (deck.CardDbfIds.Any(p => p.Key <= 0 || p.Value <= 0 || p.Value > 60))
+				throw new ArgumentException("Invalid deck entry.");
+			if (deck.CardDbfIds.ContainsKey(EtcId) && deck.Band.Count == 0)
+				throw new ArgumentException("Missing E.T.C. sideboard.");
 
 			using (var ms = new MemoryStream())
 			{
@@ -164,6 +171,21 @@ namespace SabberStoneCore.Config
 					Write(card.Value);
 				}
 
+				if (deck.Band.Count != 0)
+				{
+					if (!deck.CardDbfIds.ContainsKey(EtcId) || deck.Band.Count != 3 ||
+						deck.Band.Distinct().Count() != 3 || deck.Band.Any(id => id <= 0))
+						throw new ArgumentException("Invalid E.T.C. sideboard.");
+					Write(1);
+					Write(deck.Band.Count);
+					foreach (int id in deck.Band.OrderBy(id => id))
+					{
+						Write(id);
+						Write(EtcId);
+					}
+					Write(0);
+					Write(0);
+				}
 				return Convert.ToBase64String(ms.ToArray());
 			}
 		}
@@ -176,6 +198,8 @@ namespace SabberStoneCore.Config
 		/// <returns>Deserialized deck object</returns>
 		public static Deck Deserialize(string input)
 		{
+			if (string.IsNullOrWhiteSpace(input))
+				throw new ArgumentException("Missing deck code.");
 			Deck deck = null;
 			IEnumerable<string> lines = input.Split('\n').Select(x => x.Trim());
 			string deckName = null;
@@ -192,16 +216,18 @@ namespace SabberStoneCore.Config
 						deckId = line.Substring(10).Trim();
 					continue;
 				}
-				if (deck == null)
-					deck = DeserializeDeckString(line);
+				if (deck != null)
+					throw new ArgumentException("Expected one deck code.");
+				deck = DeserializeDeckString(line);
 			}
-			if (deck != null)
-			{
-				deck.Name = deckName;
-				deck.DeckId = Int64.TryParse(deckId, out long id) ? id : 0;
-			}
+			if (deck == null)
+				throw new ArgumentException("Missing deck code.");
+			deck.Name = deckName;
+			deck.DeckId = Int64.TryParse(deckId, out long id) ? id : 0;
 			return deck;
 		}
+
+		private const int EtcId = 90749;
 
 		private static Deck DeserializeDeckString(string deckString)
 		{
@@ -211,54 +237,73 @@ namespace SabberStoneCore.Config
 			{
 				bytes = Convert.FromBase64String(deckString);
 			}
-			catch (Exception e)
+			catch (FormatException e)
 			{
 				throw new ArgumentException("Input is not a valid deck string.", e);
 			}
 			int offset = 0;
-			ulong Read()
+			int Read()
 			{
-				if (offset > bytes.Length)
-					throw new ArgumentException("Input is not a valid deck string.");
-				ulong value = VarInt.ReadNext(bytes.Skip(offset).ToArray(), out int length);
-				offset += length;
-				return value;
+				int value = 0;
+				for (int shift = 0; shift <= 28; shift += 7)
+				{
+					if (offset == bytes.Length)
+						throw new ArgumentException("Truncated deck code.");
+					byte part = bytes[offset++];
+					if (shift == 28 && part > 7)
+						throw new ArgumentException("Deck integer overflow.");
+					value |= (part & 127) << shift;
+					if (part < 128)
+						return value;
+				}
+				throw new ArgumentException("Invalid deck integer.");
 			}
 
-			//Zero byte
-			offset++;
-
-			//Version - always 1
-			Read();
-
+			if (Read() != 0 || Read() != 1)
+				throw new ArgumentException("Expected deckstring version 1.");
 			deck.Format = (FormatType)Read();
+			if (deck.Format != FormatType.FT_WILD && deck.Format != FormatType.FT_STANDARD)
+				throw new ArgumentException("Unsupported deck format.");
+			if (Read() != 1)
+				throw new ArgumentException("Expected one hero.");
+			deck.HeroDbfId = Read();
 
-			//Num Heroes - always 1
-			Read();
-
-			deck.HeroDbfId = (int)Read();
-
-			void AddCard(int? dbfId = null, int count = 1)
+			for (int group = 1; group <= 3; group++)
 			{
-				dbfId = dbfId ?? (int)Read();
-				deck.CardDbfIds[dbfId.Value] = count;
+				int entries = Read();
+				for (int i = 0; i < entries; i++)
+				{
+					int id = Read();
+					int count = group == 3 ? Read() : group;
+					if (id == 0 || count < group || count > 60 || deck.CardDbfIds.ContainsKey(id))
+						throw new ArgumentException($"Invalid count or duplicate entry for DBF {id}.");
+					deck.CardDbfIds.Add(id, count);
+				}
 			}
-
-			int numSingleCards = (int)Read();
-			for (int i = 0; i < numSingleCards; i++)
-				AddCard();
-
-			int numDoubleCards = (int)Read();
-			for (int i = 0; i < numDoubleCards; i++)
-				AddCard(count: 2);
-
-			int numMultiCards = (int)Read();
-			for (int i = 0; i < numMultiCards; i++)
+			if (offset < bytes.Length)
 			{
-				int dbfId = (int)Read();
-				int count = (int)Read();
-				AddCard(dbfId, count);
+				int flag = Read();
+				if (flag == 1)
+				{
+					if (!deck.CardDbfIds.ContainsKey(EtcId) || Read() != 3)
+						throw new ArgumentException("Expected three E.T.C. sideboard cards.");
+					for (int i = 0; i < 3; i++)
+					{
+						int id = Read();
+						if (Read() != EtcId || id == 0 || deck.Band.Contains(id))
+							throw new ArgumentException($"Invalid sideboard owner or duplicate DBF {id}.");
+						deck.Band.Add(id);
+					}
+					if (Read() != 0 || Read() != 0)
+						throw new ArgumentException("Sideboard cards must be distinct.");
+				}
+				else if (flag != 0)
+					throw new ArgumentException("Invalid sideboard flag.");
 			}
+			if (offset != bytes.Length)
+				throw new ArgumentException("Trailing data in deck code.");
+			if (deck.CardDbfIds.ContainsKey(EtcId) && deck.Band.Count != 3)
+				throw new ArgumentException("Missing E.T.C. sideboard.");
 			return deck;
 		}
 
@@ -289,23 +334,5 @@ namespace SabberStoneCore.Config
 				return ms.ToArray();
 			}
 		}
-
-		public static ulong ReadNext(byte[] bytes, out int length)
-		{
-			length = 0;
-			ulong result = 0;
-			foreach (byte b in bytes)
-			{
-				ulong value = (ulong)b & 0x7f;
-				result |= value << length * 7;
-				if ((b & 0x80) != 0x80)
-					break;
-				length++;
-			}
-			length++;
-			return result;
-		}
-
 	}
 }
-

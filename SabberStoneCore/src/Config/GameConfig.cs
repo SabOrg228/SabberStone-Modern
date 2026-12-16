@@ -249,6 +249,8 @@ namespace SabberStoneCore.Config
 		private long? randomSeed = null;
 		private bool drawWithRandom = false;
 
+		private Dictionary<string, List<Card>> choices1, choices2;
+
 		private GameConfigBuilder() { }
 
 		public static GameConfigBuilder Create()
@@ -266,14 +268,12 @@ namespace SabberStoneCore.Config
 		public GameConfigBuilder SetPlayer1(string playerName, string deckString)
 		{
 			Deck deck = DeckSerializer.Deserialize(deckString);
-			Card heroCard = deck.GetHero();
-			List<Card> cards = GetCardList(deck.CardDbfIds);
-			DeckRules.ValidateDeckClasses(heroCard.Class, cards);
-			player1Name = playerName;
-			player1HeroCard = heroCard;
-			player1HeroClass = heroCard.Class;
-			player1Deck = cards;
-			formatType = deck.Format;
+			if (player2Deck != null && formatType != deck.Format)
+				throw new ArgumentException("Deck formats must match.");
+			var cards = DeckRules.Import(deck, out var choices);
+			var hero = deck.GetHero();
+			SetPlayer1(playerName, hero, hero.Class, cards, deck.Format);
+			choices1 = choices;
 			return this;
 		}
 		public GameConfigBuilder SetPlayer1(string playerName, Card playerHeroCard, CardClass playerHeroClass, List<Card> cards, FormatType formatType)
@@ -282,21 +282,19 @@ namespace SabberStoneCore.Config
 			player1HeroCard = playerHeroCard;
 			player1HeroClass = playerHeroClass;
 			player1Deck = cards;
+			choices1 = null;
 			this.formatType = formatType;
 			return this;
 		}
 		public GameConfigBuilder SetPlayer2(string playerName, string deckString)
 		{
 			Deck deck = DeckSerializer.Deserialize(deckString);
-			Card heroCard = deck.GetHero();
-			List<Card> cards = GetCardList(deck.CardDbfIds);
-			DeckRules.ValidateDeckClasses(heroCard.Class, cards);
-			player2Name = playerName;
-			player2HeroCard = heroCard;
-			player2HeroClass = heroCard.Class;
-			player2Deck = cards;
-			formatType = deck.Format;
-
+			if (player1Deck != null && formatType != deck.Format)
+				throw new ArgumentException("Deck formats must match.");
+			var cards = DeckRules.Import(deck, out var choices);
+			var hero = deck.GetHero();
+			SetPlayer2(playerName, hero, hero.Class, cards, deck.Format);
+			choices2 = choices;
 			return this;
 		}
 		public GameConfigBuilder SetPlayer2(string playerName, Card playerHeroCard, CardClass playerHeroClass, List<Card> cards, FormatType formatType)
@@ -305,6 +303,7 @@ namespace SabberStoneCore.Config
 			player2HeroCard = playerHeroCard;
 			player2HeroClass = playerHeroClass;
 			player2Deck = cards;
+			choices2 = null;
 			this.formatType = formatType;
 			return this;
 		}
@@ -357,7 +356,9 @@ namespace SabberStoneCore.Config
 				Player2HeroCard = player2HeroCard,
 				FormatType = formatType,
 				Player1Deck = player1Deck,
+				Player1DeckRuleChoices = choices1,
 				Player2Deck = player2Deck,
+				Player2DeckRuleChoices = choices2,
 				FillDecks = fillDecks,
 				FillDecksPredictably = fillDecksPredictably,
 				DrawPool = drawPool,
@@ -370,20 +371,5 @@ namespace SabberStoneCore.Config
 				DrawWithRandom = drawWithRandom
 			};
 		}
-		private List<Card> GetCardList(Dictionary<int, int> cardDbfIds)
-		{
-			var result = new List<Card>();
-			foreach (int key in cardDbfIds.Keys)
-			{
-				int times = cardDbfIds[key];
-				Card card = Cards.FromAssetId(key);
-				for(int i = 0; i < times; i++)
-				{
-					result.Add(card); ;
-				}
-			}
-			return result;
-		}
-
 	}
 }

@@ -115,11 +115,8 @@ namespace SabberStoneCoreConsole.Trajectory
 			try
 			{
 				var game = new Game(config);
-				game.StartGame();
-				if (!game.Process(ChooseTask.Mulligan(game.Player1, new List<int>())) ||
-					!game.Process(ChooseTask.Mulligan(game.Player2, new List<int>())) )
+				if (!StartWithFullKeep(game))
 					return FailGame(gameRow, "process_failed_mulligan");
-				game.MainReady();
 
 				IActionPolicy policy1 = Program.CreatePolicy(player1PolicyName, DerivePolicySeed(options.PolicySeed, gameSeed, player1PolicyName), ToLimits(options));
 				IActionPolicy policy2 = Program.CreatePolicy(player2PolicyName, DerivePolicySeed(options.PolicySeed, gameSeed, player2PolicyName), ToLimits(options));
@@ -146,20 +143,9 @@ namespace SabberStoneCoreConsole.Trajectory
 					if (legalActions.Count == 0 || legalActions.Select(action => action.ActionId).Distinct(StringComparer.Ordinal).Count() != legalActions.Count)
 						return FailGame(gameRow, "invalid_legal_actions");
 
-					PolicyDecision decision;
-					try
-					{
-						decision = policy.Decide(game);
-					}
-					catch (Exception ex)
-					{
-						return FailGame(gameRow, "policy_exception:" + ex.GetType().Name);
-					}
-
-					if (decision?.Action == null || string.IsNullOrEmpty(decision.ActionId))
-						return FailGame(gameRow, "policy_no_action");
-					if (legalActions.Count(action => string.Equals(action.ActionId, decision.ActionId, StringComparison.Ordinal)) != 1)
-						return FailGame(gameRow, "illegal_action");
+					string failure = SelectAction(game, policy, legalOptions, out var decision, out var matched);
+					if (failure != null)
+						return FailGame(gameRow, failure);
 
 					int perspectiveId = controller.Id;
 					var row = new TrajectoryDecisionRow
@@ -197,7 +183,6 @@ namespace SabberStoneCoreConsole.Trajectory
 						LabelProvenance = ToLabelProvenance(policy.PolicyId, decision)
 					};
 
-					PlayerTask matched = legalOptions.Single(task => string.Equals(PolicyDecision.FormatActionId(task), decision.ActionId, StringComparison.Ordinal));
 					if (!game.Process(matched))
 						return FailGame(gameRow, "process_failed_action");
 					row.Events.Add(new TrajectoryEvent
@@ -235,7 +220,43 @@ namespace SabberStoneCoreConsole.Trajectory
 			return game;
 		}
 
-		private static TrajectoryOutcome CreateOutcome(Game game, string terminationReason, int perspectivePlayerId)
+		internal static bool StartWithFullKeep(Game game)
+		{
+			game.StartGame();
+			if (!game.Process(ChooseTask.Mulligan(game.Player1, new List<int>())) ||
+				!game.Process(ChooseTask.Mulligan(game.Player2, new List<int>())))
+				return false;
+			game.MainReady();
+			return true;
+		}
+
+		internal static string SelectAction(Game game, IActionPolicy policy, List<PlayerTask> legal,
+			out PolicyDecision decision, out PlayerTask matched)
+		{
+			matched = null;
+			decision = null;
+			try
+			{
+				decision = policy.Decide(game);
+			}
+			catch (Exception ex)
+			{
+				return "policy_exception:" + ex.GetType().Name;
+			}
+			if (decision?.Action == null || string.IsNullOrEmpty(decision.ActionId))
+				return "policy_no_action";
+			foreach (var task in legal)
+			{
+				if (PolicyDecision.FormatActionId(task) != decision.ActionId)
+					continue;
+				if (matched != null)
+					return "illegal_action";
+				matched = task;
+			}
+			return matched == null ? "illegal_action" : null;
+		}
+
+		public static TrajectoryOutcome CreateOutcome(Game game, string terminationReason, int perspectivePlayerId)
 		{
 			int? winner = game.Player1.PlayState == PlayState.WON ? game.Player1.Id
 				: game.Player2.PlayState == PlayState.WON ? game.Player2.Id : (int?)null;

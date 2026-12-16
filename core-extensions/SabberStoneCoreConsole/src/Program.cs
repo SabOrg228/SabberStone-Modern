@@ -241,6 +241,8 @@ namespace SabberStoneCoreConsole
 
 		public static int Main(string[] args)
 		{
+			if (args.Length != 0 && args[0] == "--lab")
+				return Lab.LabCommand.Run(args);
 			if (!BenchmarkOptions.TryParse(args, out BenchmarkOptions options, out string parseError))
 			{
 				Console.Error.WriteLine("Invalid arguments: " + parseError);
