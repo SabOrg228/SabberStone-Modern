@@ -1,0 +1,21 @@
+{
+  "mode": "decks",
+  "decks": {
+    "Warrior": "AAEBAQcIgrACkbwCvuIE69YHstgHp+AHq+AH8OAHC/sP6bADpLYDlaoFtNEF/KgGrcUGpuAHqOAHqeAH++AHAAA=",
+    "Warlock": "AAEBAf0GBNftA+WwBN+CB4XrBw38D43HAufLAvjQArW5A9P5A7i4BdP6BYSeBvejBoSZB9a+B9LgBwAA",
+    "Rogue": "AAEBAaIHCIK0AvPdA+6eBq2nBqCzBsGXB6XYB4jZBwvtAvW7AufdA72ABPefBLezBMGhBd/DBYzWBpCDB8P4BwAA"
+  },
+  "bots": [
+    "basic-aggro"
+  ],
+  "rounds": 1,
+  "seed": 42,
+  "limits": {
+    "MaxActions": 2000,
+    "MaxSeconds": 60,
+    "MaxTurns": 100,
+    "SearchDepth": 10,
+    "SearchNodes": 128,
+    "SearchWidth": 8
+  }
+}

@@ -54,7 +54,55 @@
 							<path stroke="#808080" d="M5 10h6m-6 2h6" /></svg
 						>Save settings...
 					</button>
+					<button id="switchView">Tournaments</button>
 					<span>Wild &nbsp; | &nbsp; Build 255130</span>
+				</div>
+				<div id="cup" hidden>
+					<form id="cupForm">
+						<fieldset id="cupControls">
+							<section>
+								<h2 class="legend">Round robin</h2>
+								<div class="grid">
+									<label>Compare<select id="compare"><option>decks</option><option>bots</option></select></label>
+									<label>Fixed bot<select id="fixed"><option>basic-aggro</option><option>random</option></select></label>
+									<label>Rounds<input id="rounds" type="number" min="1" required /></label>
+									<label>Seed<input id="cupSeed" type="number" min="0" required /></label>
+								</div>
+								<div class="grid" id="cupLimits"></div>
+								<div id="entries"></div>
+								<div class="tools">
+									<button type="button" id="addDeck">Add deck</button>
+									<select aria-label="Saved tournament deck" id="library"></select>
+									<button type="button" id="useDeck">Add saved</button>
+								</div>
+							</section>
+							<div class="tools">
+								<button type="button" id="importCup">Open tournament...</button>
+								<input hidden type="file" id="cupFile" accept=".json" />
+								<button type="button" id="saveCup">Save settings...</button>
+								<button class="primary" id="playCup">Run tournament</button>
+								<span id="budget"></span>
+							</div>
+						</fieldset>
+					</form>
+					<div class="tools">
+						<button id="haltCup" hidden>Stop</button>
+						<strong id="cupStatus" role="status"></strong>
+					</div>
+					<div id="standings" hidden>
+						<div class="tools">
+							<h2>Match matrix</h2>
+							<button id="saveReport">Save results</button>
+							<button id="allCsv">All games CSV</button>
+						</div>
+						<p id="scope"></p>
+						<p>Row vs column · wins / draws / losses · completed games · 95% Wilson interval for wins. Select a cell to inspect games.</p>
+						<div class="scroll"><table id="matrix"></table></div>
+						<div id="pairGames" hidden>
+							<div class="tools"><h2 id="pairTitle"></h2><button id="pairCsv">Pair CSV</button></div>
+							<div class="scroll"><table id="gameTable"></table></div>
+						</div>
+					</div>
 				</div>
 				<form id="settings">
 					<fieldset id="controls">

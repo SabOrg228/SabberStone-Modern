@@ -373,3 +373,15 @@ progress::-moz-progress-bar {
 #viewer pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 320px; }
 #viewer #changes { max-height: 130px; }
 #seat { align-self: center; }
+
+#cup .tools, #cup .grid { gap: 8px; margin: 8px 0; flex-wrap: wrap; }
+#cup .tools input, #cup .tools select { flex: 1 1 120px; }
+#cup #entries input:nth-child(2) { flex: 4 1 260px; }
+#cup .grid:first-of-type { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+#cup .scroll { overflow: auto; margin: 8px 0; }
+#cup table { width: 100%; background: white; border-collapse: collapse; }
+#cup th, #cup td { border: 1px solid #808080; padding: 4px; text-align: center; }
+#cup th, #matrix td:first-child { background: #e8e6e1; font-weight: bold; }
+#matrix button { width: 100%; min-width: 156px; height: auto; white-space: pre-line; line-height: 1.5; }
+#matrix button:hover, #matrix button:focus-visible { background: #dceaff; }
+#scope { overflow-wrap: anywhere; margin-bottom: 6px; }

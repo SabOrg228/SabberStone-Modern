@@ -170,3 +170,41 @@ describes the starting seats. Use recorded view to inspect a branch.
 Stdout is one JSON object with Mode and Match or a selected position.
 Exit 0 means success, 3 means a game limit, 2 means invalid input or a
 mismatch (JSON error on stderr). Wall-clock cutoffs may be irreproducible.
+
+## Tournaments
+
+From the bundle, use a UTF-8 JSON file like tournament.example.json.
+
+```sh
+python tournament.py plan tournament.example.json
+python tournament.py run tournament.example.json > results.json
+python tournament.py csv results.json --pair Warrior Rogue > games.csv
+```
+
+Use a UTF-8 shell (PowerShell 7.4+ on Windows). Omit --pair for all games.
+Plan checks settings and lists seats without importing cards. Run validates the
+engine and uses the normal Wild importer for each game. Exit 0 means success,
+2 invalid input or setup, 3 a finished schedule with errors or limits, 130
+interrupted. Save stdout even on 3. A run returns the settings, build, game
+rows and matrix. Errors have a separate status and never count as losses.
+
+With mode "decks", use one fixed bot on both sides. Each unordered deck pair
+plays twice per round. With mode "bots", set bots to ["basic-aggro","random"].
+Each bot pair plays both seats on every listed deck, using identical lists
+on both sides. Each round uses seed + round index for the game and both bots
+across all pairings. Supply distinct names and codes, full Wild decks and
+positive limits. The schedule allows up to 1000 games. Time limits can vary
+with machine load. Only the named policies and simulation rules are measured.
+
+Each row reports wins, draws and losses against the column. The 95% Wilson
+interval estimates wins / completed, with draws counted as non-wins. No
+completed games gives null. This descriptive interval ignores correlation
+within mirrored rounds. First and firstWins count completed games where the
+row actually started and how many it won. CSV uses entrant names for seats,
+first and winner. An empty winner on a completed game means draw.
+
+In Lab choose Tournaments to edit the example, add saved decks or open the
+same settings file. Select Run tournament, then click any off-diagonal cell
+for the individual game rows and Pair CSV. Save results before starting
+another task. Stop discards the unfinished tournament. The tournament
+report contains game summaries, without decision traces.

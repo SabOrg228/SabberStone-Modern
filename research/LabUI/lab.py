@@ -17,6 +17,7 @@ from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import tournament
 from review import review
 from codec.lab_build import publish
 from codec.lab_dataset import encode, inspect_batch, lines, read, require, sha, verify
@@ -143,20 +144,26 @@ class Session:
     def start(self, action, form):
         with self.lock:
             require(not self.state["busy"], "A task is already running.")
-            configuration(form)
+            if action == "tournament":
+                games = tournament.schedule(form)
+            else:
+                configuration(form)
             self.stop.clear()
             self.folder = None
             self.state = dict(
-                form=form,
                 busy=True,
                 phase="Checking",
-                total=form["config"]["Games"],
                 done=0,
             )
-            self.thread = threading.Thread(target=self.run, args=(action, form))
+            if action == "tournament":
+                self.state.update(tournament=form, total=len(games))
+            else:
+                games = None
+                self.state.update(form=form, total=form["config"]["Games"])
+            self.thread = threading.Thread(target=self.run, args=(action, form, games))
             self.thread.start()
 
-    def console(self, work, cfg, check=False, samples=False):
+    def console(self, work, cfg, check=False, samples=False, allow_match_error=False):
         config = work / "config.json"
         config.write_text(encode(cfg), encoding="utf-8")
         cmd = [
@@ -189,6 +196,10 @@ class Session:
                         proc.wait()
                         raise Stopped
         if proc.returncode not in (0, 3):
+            if allow_match_error and proc.returncode == 2 and raw.stat().st_size:
+                record = json.loads(raw.read_text(encoding="utf-8-sig"))
+                if record["Match"]["Status"] == "error":
+                    return raw, 2
             msg = (work / "err").read_text(encoding="utf-8", errors="replace").strip()
             if not msg:
                 for record in lines(raw):
@@ -196,9 +207,14 @@ class Session:
             raise ValueError(msg or f"Console exited with code {proc.returncode}.")
         return raw, proc.returncode
 
-    def run(self, action, form):
+    def run(self, action, form, games=None):
         try:
             info = provenance()
+            if action == "tournament":
+                self.state.update(phase="Playing")
+                report = tournament.play(self, form, games, info)
+                self.state.update(phase="Complete", report=report)
+                return
             with tempfile.TemporaryDirectory() as tmp:
                 raw, _ = self.console(Path(tmp), form["config"], check=True)
                 result = json.loads(raw.read_text(encoding="utf-8-sig"))
@@ -384,6 +400,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(403)
         assets = {
             "/": ("index.html", "text/html"),
+            "/tournament.example.json": ("tournament.example.json", "application/json"),
             "/style.css": ("style.css", "text/css"),
             "/app.js": ("app.js", "text/javascript"),
         }
@@ -404,8 +421,13 @@ class Handler(BaseHTTPRequestHandler):
             require(0 < n <= 131072, "Invalid request size.")
             data = json.loads(self.rfile.read(n))
             action = self.path[1:]
-            if action in ("check", "start", "resume"):
+            if action in ("check", "start", "resume", "tournament"):
                 session.start(action, data)
+            elif action == "tournament-csv":
+                rows = session.state["report"]["games"]
+                return self.send(
+                    tournament.export(rows, data.get("pair")).encode(), "text/csv"
+                )
             elif action == "review":
                 with session.lock:
                     require(not session.state["busy"], "A task is already running.")

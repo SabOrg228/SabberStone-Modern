@@ -18,6 +18,8 @@ const dataset = () => $("settings").elements.mode.value === "dataset";
 const number = (id) => $(id).valueAsNumber;
 const decks = Object.create(null);
 function refreshDecks() {
+	$("library").replaceChildren(...Object.keys(decks).map(n => new Option(n,n)));
+	$("useDeck").disabled = !Object.keys(decks).length;
 	for (const k of sides) {
 		$("list" + k).replaceChildren(new Option("(none)", ""));
 		for (const name of Object.keys(decks))
@@ -149,10 +151,16 @@ async function api(action, data = {}) {
 	if (response.status === 403)
 		throw Error("Open the full session link from the terminal.");
 	if (!response.ok) throw Error((await response.json()).error);
-	return action === "csv" ? response.text() : response.json();
+	return action.endsWith("csv") ? response.text() : response.json();
 }
 function show(s) {
 	busy = s.busy;
+	$("switchView").disabled = $("cupControls").disabled = busy;
+	$("haltCup").hidden = !busy || !s.tournament;
+	$("cupStatus").textContent = s.tournament ?
+		s.phase + " · " + s.done + " / " + s.total + " games" : "";
+	$("standings").hidden = !s.report;
+	if (s.report) renderCup(s.report);
 	$("check").textContent = s.phase === "Checking" ? "Checking..." : "Check decks";
 	for (const id of ["controls", "load", "save", "check", "start", "resume"])
 		$(id).disabled = busy;
@@ -209,7 +217,7 @@ function show(s) {
 	$("reader").disabled = busy;
 	$("open").hidden = !s.folder;
 	$("open").textContent = s.dataset ? "Open JSONL folder" : "Open folder";
-	$("csv").hidden = !s.done;
+	$("csv").hidden = !s.done || !!s.tournament;
 	const t = s.totals || {};
 	$("summary").textContent = s.folder
 		? `A wins ${t.A || 0}   ·   B wins ${t.B || 0}   ·   Draws ${t.draw || 0}   ·   Turn limits ${t.turn_limit || 0}   ·   Action limits ${t.action_limit || 0}   ·   Time limits ${t.game_time_limit || 0}` +
@@ -275,6 +283,10 @@ api("init")
 		refreshDecks();
 		$("output").value = s.output;
 		if (s.form) load(s.form);
+		if (s.tournament) {
+			loadCup(s.tournament);
+			viewCup(true);
+		}
 		show(s);
 		if (busy) poll();
 	})
@@ -384,3 +396,124 @@ $("prev").onclick = () => jump(cursor - 1);
 $("next").onclick = () => jump(cursor + 1);
 $("decisionNo").onchange = () => jump(Math.trunc(number("decisionNo")));
 $("turnNo").onchange = () => jump(1 + reviewData.Match.Decisions.findIndex(r => r.Observation.Turn === Number($("turnNo").value)));
+
+function viewCup(active) {
+	$("cup").hidden = !active;
+	for (const id of ["settings", "load", "save"]) $(id).hidden = active;
+	$("switchView").textContent = active ? "Experiments" : "Tournaments";
+	$("results").hidden = active || !$("folder").textContent;
+}
+$("switchView").onclick = () => viewCup($("cup").hidden);
+for (const [id, [label, value]] of Object.entries(limits))
+	$("cupLimits").insertAdjacentHTML("beforeend",
+		`<label>${label}<input id="cup${id}" type="number" min="1" required value="${value}"></label>`);
+function budget() {
+	const n = $("entries").childElementCount, bots = $("compare").value === "bots";
+	$("fixed").disabled = bots;
+	$("budget").textContent = (bots ? "Basic Aggro vs Random · " : "") +
+		(n * (bots ? 2 : n - 1) * number("rounds")) + " games · both seats";
+}
+function addDeck(name = "", code = "") {
+	const row = document.createElement("div");
+	row.className = "tools";
+	row.innerHTML = '<input aria-label="Deck name" placeholder="Name" required><input aria-label="Deck code" placeholder="Wild deck code" required><button type="button">Remove</button>';
+	row.children[0].value = name;
+	row.children[1].value = code;
+	row.lastChild.onclick = () => { row.remove(); budget(); };
+	$("entries").append(row);
+	budget();
+}
+$("addDeck").onclick = () => addDeck();
+$("useDeck").onclick = () => addDeck($("library").value, decks[$("library").value]);
+$("cupForm").oninput = budget;
+function loadCup(spec) {
+	$("compare").value = spec.mode;
+	$("fixed").value = spec.bots[0];
+	$("rounds").value = spec.rounds;
+	$("cupSeed").value = spec.seed;
+	for (const k of Object.keys(limits)) $("cup" + k).value = spec.limits[k];
+	$("entries").replaceChildren();
+	for (const [name, code] of Object.entries(spec.decks)) addDeck(name, code);
+	budget();
+}
+function cupSettings() {
+	const mode = $("compare").value, lists = Object.create(null);
+	for (const row of $("entries").children) {
+		const name = row.children[0].value.trim();
+		if (Object.hasOwn(lists, name)) throw Error("Duplicate deck name.");
+		lists[name] = row.children[1].value.trim();
+	}
+	return { mode, decks: lists, rounds: number("rounds"), seed: number("cupSeed"),
+		bots: mode === "bots" ? ["basic-aggro", "random"] : [$("fixed").value],
+		limits: Object.fromEntries(Object.keys(limits).map(k => [k, number("cup" + k)])) };
+}
+$("importCup").onclick = () => $("cupFile").click();
+$("cupFile").onchange = async e => {
+	try { loadCup(JSON.parse(await e.target.files[0].text())); }
+	catch { fail(Error("Invalid tournament.")); }
+	e.target.value = "";
+};
+$("saveCup").onclick = () => {
+	try { download("tournament.json", JSON.stringify(cupSettings(), null, 2)); }
+	catch (e) { fail(e); }
+};
+$("haltCup").onclick = () => api("stop").catch(fail);
+$("cupForm").onsubmit = async e => {
+	e.preventDefault();
+	try {
+		show(await api("tournament", cupSettings()));
+		if (busy) setTimeout(poll, 250);
+	} catch (err) { fail(err); }
+};
+function exportCup(pair) {
+	api("tournament-csv", {pair}).then(body => download("games.csv", body)).catch(fail);
+}
+function tableHeader(table, labels) {
+	table.replaceChildren();
+	const row = table.insertRow();
+	for (const label of labels) {
+		const th = document.createElement("th");
+		th.textContent = label;
+		row.append(th);
+	}
+}
+function openPair(report, x, y) {
+	$("pairGames").hidden = false;
+	$("pairTitle").textContent = x + " vs " + y;
+	$("pairCsv").onclick = () => exportCup([x,y]);
+	const table = $("gameTable");
+	tableHeader(table, ["#", "Seed", "Seat 1", "Seat 2", "First", "Winner", "Turns", "Actions", "Status"]);
+	for (const g of report.games) {
+		if (![x,y].includes(g.seat1) || ![x,y].includes(g.seat2)) continue;
+		const row = table.insertRow();
+		for (const v of [g.game, g.seed, g.deck1 + " · " + g.bot1, g.deck2 + " · " + g.bot2,
+			g.first, g.winner ?? (g.status === "completed" ? "Draw" : "—"), g.turns, g.actions,
+			g.status + (g.error ? " · " + g.error : "")]) row.insertCell().textContent = v ?? "—";
+	}
+}
+function renderCup(report) {
+	const { spec, matrix } = report, table = $("matrix"), names = Object.keys(matrix);
+	$("pairGames").hidden = true;
+	$("saveReport").onclick = () => download("results.json", JSON.stringify(report));
+	$("allCsv").onclick = () => exportCup();
+	$("scope").textContent = "Wild " + report.build.rules + " · " + spec.bots.join(" vs ") +
+		" · " + Object.keys(spec.decks).join(", ") + " · seed " + spec.seed + " · rounds " + spec.rounds +
+		" · " + Object.entries(spec.limits).map(([k,v]) => k + " " + v).join(" · ");
+	tableHeader(table, ["Entrant", ...names]);
+	for (const x of names) {
+		const row = table.insertRow();
+		row.insertCell().textContent = x;
+		for (const y of names) {
+			const cell = row.insertCell();
+			if (x === y) { cell.textContent = "—"; continue; }
+			const c = matrix[x][y], button = document.createElement("button");
+			const interval = c.win95 ? c.win95.map(n => (100*n).toFixed(1) + "%").join("–") : "No data";
+			button.textContent = `${c.wins} / ${c.draws} / ${c.losses} · n=${c.completed}\n${interval}\nFirst wins ${c.firstWins}/${c.first}\nLimits ${c.limits} · Errors ${c.errors}`;
+			button.onclick = () => openPair(report, x, y);
+			cell.append(button);
+		}
+	}
+}
+fetch("/tournament.example.json").then(r => r.json()).then(spec => {
+	if (!$("rounds").value) loadCup(spec);
+}).catch(fail);
