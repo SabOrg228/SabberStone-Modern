@@ -50,7 +50,7 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 			{
 				Func<Card, bool> condition = _condition;
 				cards = Cards.FormatTypeCards(game.FormatType)
-					.Where(card => card.Type == CardType.SPELL && (condition != null ? condition(card) : !card.IsQuest))
+					.Where(card => card.Type == CardType.SPELL && Cards.CanGenerate(card) && (condition != null ? condition(card) : !card.IsQuest))
 					.ToArray();
 				CachedCardLists.TryAdd((_condition, game.FormatType), cards);
 			}

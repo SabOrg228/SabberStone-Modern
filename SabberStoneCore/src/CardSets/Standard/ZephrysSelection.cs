@@ -31,7 +31,8 @@ namespace SabberStoneCore.CardSets.Standard
 				if (fits) { ZephrysForecastHand(actor, offer); forecast.AuraUpdate(); }
 				int cost = fits ? offer.Cost : card.Cost;
 				double value = ZephrysValue(c, card, cost);
-				bool lethal = fits && c == game.CurrentPlayer && c.SecretZone.Count == 0 && c.Opponent.SecretZone.Count == 0 &&
+				bool lethal = fits && c == game.CurrentPlayer && !c.SecretZone.Any(p => p.IsSecret) &&
+					!c.Opponent.SecretZone.Any(p => p.IsSecret) &&
 					!forecast.Triggers.Any(trigger => trigger.Type == TriggerType.ZONE) &&
 					cost <= c.RemainingMana && ZephrysLethalCandidate(c, card) &&
 					ZephrysProvesLethal(forecast, offer.Id);
@@ -73,7 +74,7 @@ namespace SabberStoneCore.CardSets.Standard
 				c.StartingHandWithCoin = Enumerable.Repeat(unknown, c.StartingHandWithCoin.Length).ToArray();
 				foreach (var secret in c.SecretZone.ToArray())
 				{
-					if (secret.Card.IsQuest) continue; // Quests are public.
+					if (!secret.IsSecret) continue; // Quests and other visible objectives are public.
 					secret.ActivatedTrigger?.Remove(); secret.OngoingEffect?.Remove();
 					c.SecretZone.Remove(secret); secret.Card = unknown; c.SetasideZone.Add(secret);
 				}

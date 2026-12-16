@@ -791,7 +791,8 @@ namespace SabberStoneCore.CardSets.Standard
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
                     Card pirate = Random(g, Cards.FormatTypeCards(g.FormatType)
-                        .Where(x => x.Type == CardType.MINION && x.IsRace(Race.PIRATE)).ToList());
+                        .Where(x => x.Type == CardType.MINION && x.IsRace(Race.PIRATE) &&
+                            x.Id != "DRG_024" && x.Id != "CORE_DRG_024" && Cards.CanGenerate(x)).ToList());
                     if (pirate != null) Generic.DrawCard(c, pirate);
                 })
             });

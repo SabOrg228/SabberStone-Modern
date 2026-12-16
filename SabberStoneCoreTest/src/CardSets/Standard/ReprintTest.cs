@@ -58,7 +58,10 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(source.Class, reprint.Class);
 			Assert.NotNull(source.Power);
 			Assert.Same(source.Power, reprint.Power);
-			Assert.Contains(reprint, Cards.AllWild);
+			if (reprintId.StartsWith("VAN_", System.StringComparison.Ordinal))
+				Assert.DoesNotContain(reprint, Cards.AllWild);
+			else
+				Assert.Contains(reprint, Cards.AllWild);
 		}
 
 		[Theory]

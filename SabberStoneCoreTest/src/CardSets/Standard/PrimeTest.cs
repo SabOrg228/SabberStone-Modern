@@ -194,8 +194,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		[Fact]
 		public void SolarianPrime_BT_028t_CastsFiveRandomMageSpells_TargetingEnemies()
 		{
-			// Seed 251953 now casts Flame Lance after the enemy minions die, so its
-			// friendly fallback is legal. Keep a seed with a valid enemy-target example.
+			// Keep enemy targets available for both targeted casts.
 			Game game = FixtureGameBuilder.NewGame(CardClass.MAGE, CardClass.PRIEST, 251954);
 			CardPlayTestHelper.Board(game.Player1, "CS2_186");
 			CardPlayTestHelper.Board(game.Player2, "CS2_186");
@@ -204,6 +203,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 			IPlayable prime = CardPlayTestHelper.Hand(game, "BT_028t");
 			Assert.Equal(7, prime.Cost);
+			game.SetRandomSeed(1);
 			CardPlayTestHelper.Play(game, prime);
 			Assert.Equal(1, prime.Card.SpellPower);
 
@@ -216,18 +216,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
 				.ToList();
 			Assert.Equal(5, cast.Count);
 			Assert.All(cast, s => Assert.Equal(CardClass.MAGE, s.Card.Class));
-			// the batch grew the Mage pool, and the seed's five spells (TOY_374, VAN_EX1_289, BT_003,
-			// GIFT_02, TRL_400) need no target. Cast the Prime again on later turns until a targeted spell shows up.
-			for (int i = 0; i < 5 && !cast.Any(s => s.CardTarget > 0); i++)
-			{
-				CardPlayTestHelper.PassRound(game);
-				lastId = game.IdEntityDic.Values.Max(p => p.Id);
-				CardPlayTestHelper.Play(game, CardPlayTestHelper.Hand(game, "BT_028t"));
-				cast.AddRange(FixtureGameBuilder.CreatedAfter(game, lastId, game.Player1)
-					.Where(p => p.Card.Type == CardType.SPELL && p.Card.Collectible
-					            && p.Zone != game.Player1.HandZone && p.Zone != game.Player1.DeckZone
-					            && p.Zone != game.Player1.SetasideZone));
-			}
 			Assert.Contains(cast, s => s.CardTarget > 0);
 			foreach (IPlayable spell in cast.Where(s => s.CardTarget > 0))
 			{

@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using SabberStoneCore.Config;
 using SabberStoneCore.Enchants;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
@@ -155,11 +156,7 @@ namespace SabberStoneCore.Actions
 								AddToSideboard(c, beast, rule.Card);
 							break;
 						case Etc:
-							// The band can also include spells, weapons and locations.
-							foreach (Card member in Pick(game, c, picks, Etc, SideboardSize,
-								p => Cards.IsClassOrNeutral(p, c.BaseClass) &&
-									p[GameTag.DECK_RULE_MOD_DECK_SIZE] == 0 && p[GameTag.FABLED] == 0 &&
-									c.DeckZone.Count(e => e.Card == p) < p.MaxAllowedInDeck))
+							foreach (Card member in Band(game, c, picks, built[i]))
 								AddToSideboard(c, member, rule.Card);
 							break;
 						case Maestra:
@@ -235,6 +232,68 @@ namespace SabberStoneCore.Actions
 			c.Hero.BaseHealth = baseHealth;
 			c.Hero.Damage = damage;
 			c.Hero.Armor = armor;
+		}
+
+		// TOURIST stores the destination class. Only a native Tourist can open a destination.
+		private static CardClass Destination(CardClass hero, IEnumerable<Card> deck)
+		{
+			Card tourist = deck.FirstOrDefault(p => p[GameTag.TOURIST] != 0 && Cards.IsClassCard(p, hero));
+			return tourist == null ? CardClass.INVALID : (CardClass)tourist[GameTag.TOURIST];
+		}
+
+		private static bool AllowedClass(Card card, CardClass hero, CardClass destination) =>
+			Cards.IsClassOrNeutral(card, hero) ||
+			(destination != CardClass.INVALID && card.Set == CardSet.ISLAND_VACATION &&
+			 card[GameTag.TOURIST] == 0 && Cards.IsClassCard(card, destination));
+
+		/// <summary>Checks class access for an imported deck, including Perils in Paradise and its mini-set.</summary>
+		public static void ValidateDeckClasses(CardClass hero, IReadOnlyCollection<Card> deck)
+		{
+			if (deck.Any(p => p == null))
+				throw new ArgumentException("Unknown card in deck.", nameof(deck));
+			if (deck.Count(p => p[GameTag.TOURIST] != 0) > 1)
+				throw new ArgumentException("Only one Tourist is allowed.", nameof(deck));
+			CardClass destination = Destination(hero, deck);
+			foreach (Card p in deck)
+				if (!AllowedClass(p, hero, destination))
+					throw new ArgumentException($"{p.Id} is not available to {hero}.", nameof(deck));
+		}
+
+		// Core reprints share the original's copy limit.
+		private static string CopyKey(Card card) => card.Id.StartsWith("CORE_", StringComparison.Ordinal)
+			? card.Id.Substring(5) : card.Id;
+
+		private static IEnumerable<Card> Band(Game game, Controller c, Dictionary<string, List<Card>> picks, Card[] deck)
+		{
+			if (picks != null && picks.TryGetValue(Etc, out List<Card> chosen))
+				return chosen.Take(SideboardSize);
+
+			CardClass destination = Destination(c.BaseClass, deck);
+			var copies = deck.GroupBy(CopyKey).ToDictionary(group => group.Key, group => group.Count());
+			// Deckbuilding can include heroes and Titans. Start of Game and recipe cards cannot join.
+			var pool = Cards.All.Where(p => Cards.IsWildCollectible(p) && p.Implemented &&
+				(game.FormatType != FormatType.FT_STANDARD || Cards.StandardSets.Contains(p.Set)) &&
+				AllowedClass(p, c.BaseClass, destination) && p[GameTag.START_OF_GAME] == 0 &&
+				p[GameTag.DECK_RULE_MOD_DECK_SIZE] == 0 && p[GameTag.FABLED] == 0 &&
+				p[GameTag.GALAKROND_HERO_CARD] == 0 && p.Id != Etc && p.Id != Maestra &&
+				p.Id != Whizbang && p.Id != Recipes.Wonderful && p.Id != Recipes.Evil &&
+				!CardSets.Standard.ZilliaxCardsGen.NeedsModules(p) &&
+				(!copies.TryGetValue(CopyKey(p), out int n) || n < p.MaxAllowedInDeck))
+				.GroupBy(CopyKey).Select(group => group.First()).ToList();
+			var result = new List<Card>();
+			while (result.Count < SideboardSize && pool.Count > 0)
+			{
+				int index = game.Random.Next(pool.Count);
+				Card card = pool[index];
+				pool.RemoveAt(index);
+				if (c.BaseClass == CardClass.DEATHKNIGHT &&
+					!DeathKnightRunes.CanAdd(DeathKnightRunes.Required(deck.Concat(result)), card))
+					continue;
+				if (card[GameTag.TOURIST] != 0 && deck.Concat(result).Any(p => p[GameTag.TOURIST] != 0))
+					continue;
+				result.Add(card);
+			}
+			return result;
 		}
 
 		private static bool ClassOrNeutral(Controller c, Card p) => p.Class == c.BaseClass || p.Class == CardClass.NEUTRAL;

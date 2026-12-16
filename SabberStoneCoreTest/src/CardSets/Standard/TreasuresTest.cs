@@ -186,7 +186,10 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Minion enemy = CardPlayTestHelper.Board(game.Player2, "CS2_182");
 			int ownCost = own.Card.Cost;
 			int enemyCost = enemy.Card.Cost;
+			game.SetRandomSeed(1);
 			PlayTreasure(game, "ONY_005ta13");
+			Assert.Equal(4, game.Player1.BoardZone.Count);
+			Assert.Single(game.Player2.BoardZone);
 			Assert.All(game.Player1.BoardZone, minion => Assert.Equal(ownCost + 3, minion.Card.Cost));
 			Assert.All(game.Player2.BoardZone, minion => Assert.Equal(enemyCost + 3, minion.Card.Cost));
 		}

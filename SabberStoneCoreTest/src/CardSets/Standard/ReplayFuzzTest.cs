@@ -16,19 +16,12 @@ namespace SabberStoneCoreTest.CardSets.Standard
         [InlineData(true)]
         public void CopiedMyraDeathrattle_RetainsTheDiscoveredEffectWithoutRecursing(bool deathGrowl)
         {
-            Game g = null;
-            Minion myra = null;
-            for (int seed = 1; seed <= 500 && g == null; seed++)
-            {
-                Game candidate = FixtureGameBuilder.NewGame(seed: seed);
-                Minion source = (Minion)CardPlayTestHelper.PlayFromHand(candidate, "BOT_243");
-                int pick = Array.FindIndex(CardPlayTestHelper.ChoiceCards(candidate), c => c.Id == "EX1_016");
-                if (pick < 0) continue;
-                CardPlayTestHelper.Pick(candidate, pick);
-                g = candidate;
-                myra = source;
-            }
-            Assert.NotNull(g);
+            Game g = FixtureGameBuilder.NewGame();
+            g.SetRandomSeed(133);
+            Minion myra = (Minion)CardPlayTestHelper.PlayFromHand(g, "BOT_243");
+            int pick = Array.FindIndex(CardPlayTestHelper.ChoiceCards(g), c => c.Id == "EX1_016");
+            Assert.InRange(pick, 0, 2);
+            CardPlayTestHelper.Pick(g, pick);
             Minion recipient;
             if (deathGrowl)
             {

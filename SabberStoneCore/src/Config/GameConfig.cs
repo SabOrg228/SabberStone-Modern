@@ -11,6 +11,7 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
 #endregion
+using SabberStoneCore.Actions;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
 using SabberStoneCore.Model.Entities;
@@ -264,12 +265,14 @@ namespace SabberStoneCore.Config
 		}
 		public GameConfigBuilder SetPlayer1(string playerName, string deckString)
 		{
-			player1Name = playerName;
 			Deck deck = DeckSerializer.Deserialize(deckString);
 			Card heroCard = deck.GetHero();
+			List<Card> cards = GetCardList(deck.CardDbfIds);
+			DeckRules.ValidateDeckClasses(heroCard.Class, cards);
+			player1Name = playerName;
 			player1HeroCard = heroCard;
 			player1HeroClass = heroCard.Class;
-			player1Deck = GetCardList(deck.CardDbfIds);
+			player1Deck = cards;
 			formatType = deck.Format;
 			return this;
 		}
@@ -284,12 +287,14 @@ namespace SabberStoneCore.Config
 		}
 		public GameConfigBuilder SetPlayer2(string playerName, string deckString)
 		{
-			player2Name = playerName;
 			Deck deck = DeckSerializer.Deserialize(deckString);
 			Card heroCard = deck.GetHero();
+			List<Card> cards = GetCardList(deck.CardDbfIds);
+			DeckRules.ValidateDeckClasses(heroCard.Class, cards);
+			player2Name = playerName;
 			player2HeroCard = heroCard;
 			player2HeroClass = heroCard.Class;
-			player2Deck = GetCardList(deck.CardDbfIds);
+			player2Deck = cards;
 			formatType = deck.Format;
 
 			return this;

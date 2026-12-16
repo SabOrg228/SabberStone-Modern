@@ -11,7 +11,11 @@ namespace SabberStoneCoreTest.CardSets.Standard
     public sealed class FifthTest
     {
 		private static Game NewHarmonicDiscoGame()
-			=> FixtureGameBuilder.NewGame(CardClass.PALADIN, CardClass.PRIEST, 251961);
+		{
+			Game game = FixtureGameBuilder.NewGame(CardClass.PALADIN, CardClass.PRIEST);
+			game.SetRandomSeed(4);
+			return game;
+		}
 
         [Fact]
         public void SoulSeeker_DoubleBattlecryDoesNotMoveTheCardTwice()

@@ -61,6 +61,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			// The full native minion pool includes the cards registered by later batches.
 			// Keep a seed whose complete choice still contains the Choose One test card.
 			Game game = FixtureGameBuilder.NewGame(CardClass.DRUID, CardClass.PRIEST, 27539529);
+			game.SetRandomSeed(16750);
 			CardPlayTestHelper.PlayFromHand(game, "JAIL_EVENT_100");
 			Card[] offers = CardPlayTestHelper.ChoiceCards(game);
 			int index = Array.FindIndex(offers, p => p.Id == "JAIL_EVENT_100t/GVG_030/0/0");

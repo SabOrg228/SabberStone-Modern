@@ -468,7 +468,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		{
 			for (int seed = 1; seed <= 64; seed++)
 			{
-				var g = NewGame(CardClass.ROGUE, seed: seed, format: FormatType.FT_WILD);
+				var g = FixtureGameBuilder.NewGame(CardClass.ROGUE, seed: seed);
+				Assert.Equal(CardClass.ROGUE, g.CurrentPlayer.HeroClass);
 				PlayFromHand(g, id);
 				Assert.All(ChoiceCards(g), p =>
 				{

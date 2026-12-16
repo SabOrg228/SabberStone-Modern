@@ -112,6 +112,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			player.BaseMana = 10;
 			CardPlayTestHelper.Clear(player.HandZone);
 			var original = Assert.Single(CardPlayTestHelper.Deck(player, Wisp));
+			game.SetRandomSeed(10);
 			CardPlayTestHelper.PlayFromHand(game, "TTN_845");
 
 			var choices = player.Options().OfType<ChooseTask>().ToArray();

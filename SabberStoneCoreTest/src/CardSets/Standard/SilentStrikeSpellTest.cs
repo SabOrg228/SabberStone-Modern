@@ -738,6 +738,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		public void Nebula_DiscoversTwoEightCostMinions_SummonedWithTauntAndElusive()
 		{
 			Game game = BoardAndWeaponFixture.NewGame(CardClass.SHAMAN);
+			game.SetRandomSeed(1);
 			CardPlayTestHelper.PlayFromHand(game, "GDB_479");
 			Assert.All(CardPlayTestHelper.ChoiceCards(game), c =>
 			{

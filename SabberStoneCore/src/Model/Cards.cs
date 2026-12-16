@@ -138,26 +138,16 @@ namespace SabberStoneCore.Model
 			AllStandard = All.Where(c => c.Collectible && c[GameTag.TITAN] == 0 && c[GameTag.OLD_GOD] == 0 &&
 				!Zilliax.NeedsModules(c) && c.Type != CardType.HERO && StandardSets.Contains(c.Set)).ToList().AsReadOnly();
 
-			//Log.Debug("Wild:");
-			Enum.GetValues(typeof(CardClass)).Cast<CardClass>().ToList().ForEach(heroClass =>
-			{
-				WildData.Add(heroClass, All.Where(c =>
-				c.Collectible && c[GameTag.TITAN] == 0 && c[GameTag.OLD_GOD] == 0 &&
-					!Zilliax.NeedsModules(c) &&
-					IsClassOrNeutral(c, heroClass) &&
-					 c.Type != CardType.HERO).ToList().AsReadOnly());
-				//Log.Debug($"-> [{heroClass}] - {Wild[heroClass].Count} cards.");
-			});
-
-			//Log.Debug("AllWild:");
-			AllWild = All.Where(c => c.Collectible && c.Set != CardSet.CORE_HIDDEN && c[GameTag.TITAN] == 0 &&
+			AllWild = All.Where(c => IsWildCollectible(c) && c[GameTag.TITAN] == 0 &&
 				c[GameTag.OLD_GOD] == 0 && !Zilliax.NeedsModules(c) && c.Type != CardType.HERO).ToList().AsReadOnly();
+			foreach (CardClass heroClass in Enum.GetValues(typeof(CardClass)))
+				WildData.Add(heroClass, AllWild.Where(c => IsClassOrNeutral(c, heroClass)).ToList().AsReadOnly());
 
 			StandardCostMinionCards = new ReadOnlyDictionary<int, IReadOnlyList<Card>>(
 				AllStandard.Where(c => c.Type == CardType.MINION).GroupBy(c => c.Cost)
 					.ToDictionary(g => g.Key, g => (IReadOnlyList<Card>)g.ToList().AsReadOnly()));
 			WildCostMinionCards = new ReadOnlyDictionary<int, IReadOnlyList<Card>>(
-				AllWild.Where(c => c.Type == CardType.MINION).GroupBy(c => c.Cost)
+				AllWild.Where(c => c.Type == CardType.MINION && CanGenerate(c)).GroupBy(c => c.Cost)
 					.ToDictionary(g => g.Key, g => (IReadOnlyList<Card>)g.ToList().AsReadOnly()));
 
 			// Lotus Assassin's Stealth comes from the 251952 table (CardLoader), not a fix here.
@@ -248,6 +238,10 @@ namespace SabberStoneCore.Model
 		/// <param name="formatType"></param>
 		/// <returns></returns>
 		public static IEnumerable<Card> FormatTypeCards(FormatType formatType) => formatType == FormatType.FT_STANDARD ? AllStandard : AllWild;
+
+		// Classic mirrors retain their 2014 rules and are separate from Wild Legacy cards.
+		internal static bool IsWildCollectible(Card card) => card.Collectible && card.Set != CardSet.CORE_HIDDEN &&
+			!card.Id.StartsWith("VAN_", StringComparison.Ordinal);
 
 		// Patch 26.0.4: three-rune cards cannot be randomly generated or discovered from a generation pool.
 		// Do not use this for a choice from an existing deck, hand, or other concrete zone.

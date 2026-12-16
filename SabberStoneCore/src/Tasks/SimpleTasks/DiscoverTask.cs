@@ -788,57 +788,9 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 					}
 					break;
 				case 2:
-					int classCount = cardsToDiscover[1].Length;
-					int neutralCount = cardsToDiscover[0].Length;
-
-					// A Discover whose criteria match nothing yields empty pools, and a
-					// pool can hold fewer cards than the requested number of options. The
-					// picker below indexes those pools directly and
-					// Util.DeepCloneableRandom.Next(0) returns 0 instead of throwing, so
-					// either case indexed an empty array or retried forever looking for a
-					// distinct card that is not there. Offer only what actually exists.
-					if (neutralCount + classCount < numberOfChoices)
-					{
-						Card[] neutralPool = cardsToDiscover[0].Distinct().ToArray();
-						Card[] classPool = cardsToDiscover[1].Distinct().ToArray();
-						cardsToDiscover = new[] {neutralPool, classPool};
-						neutralCount = neutralPool.Length;
-						classCount = classPool.Length;
-						numberOfChoices = neutralCount + classCount;
-					}
-
-					if (numberOfChoices <= 0)
-						return new Card[0];
-
-					result = new Card[numberOfChoices];
-					for (int i = 0; i < result.Length; i++)
-					{
-						int roll = rnd.Next(neutralCount + (classCount << 2));
-						Card pick;
-						if (roll < neutralCount)
-							pick = cardsToDiscover[0][rnd.Next(cardsToDiscover[0].Length)];
-						else
-							pick = cardsToDiscover[1][rnd.Next(cardsToDiscover[1].Length)];
-
-						bool contains = false;
-						for (int j = 0; j < i; j++)
-							if (result[j] == pick)
-								contains = true;
-
-						if (contains)
-						{
-							i--;
-							continue;
-						}
-
-						result[i] = pick;
-
-						if (roll < neutralCount)
-							neutralCount--;
-						else
-							classCount--;
-					}
-					break;
+					// Patch 15.2 removed the class bonus from random Discover pools.
+					return GetChoices(new[] { cardsToDiscover[0].Concat(cardsToDiscover[1]).Distinct().ToArray() },
+						numberOfChoices, rnd);
 				case 3:
 					// Tri-class discover (Gangs): one card from each class set. Dual-class cards sit in several
 					// sets, so a card already taken is excluded from the later sets instead of retried. When a

@@ -30,7 +30,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.True(servant.HasTaunt);
 			Card[] choices = CardPlayTestHelper.ChoiceCards(game);
 			Assert.Equal(3, choices.Length);
-			Assert.All(choices, c => Assert.Equal(CardClass.PALADIN, c.Class));
+			Assert.All(choices, c => Assert.True(Cards.IsClassCard(c, CardClass.PALADIN), c.Id));
 			IPlayable picked = CardPlayTestHelper.Pick(game);
 			Assert.Equal(picked.Card.Id, Assert.Single(game.Player1.HandZone).Card.Id);
 		}

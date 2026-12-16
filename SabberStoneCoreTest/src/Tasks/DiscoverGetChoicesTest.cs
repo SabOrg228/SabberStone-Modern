@@ -130,9 +130,9 @@ namespace SabberStoneCoreTest.Tasks
 
 			Card[] result = DiscoverTask.GetChoices(sets, 3, Rng());
 
-						// The baseline captured before the fix verifies that selection order is unchanged
-			// for a normal pool.
-			Assert.Equal("EX1_277,CS2_024,CS2_023", string.Join(",", result.Select(card => card.Id)));
+			// A neutral/class partition has the same odds as a single pool since patch 15.2.
+			Assert.Equal(DiscoverTask.GetChoices(new[] { Pool(0, 7) }, 3, Rng()), result);
+			Assert.Equal("UNG_018,CS2_024,ULD_205", string.Join(",", result.Select(card => card.Id)));
 		}
 	}
 }

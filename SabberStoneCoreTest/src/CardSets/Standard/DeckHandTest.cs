@@ -722,8 +722,8 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Theory]
-		[InlineData(false, 763, "BE_734")]
-		[InlineData(true, 247, "CORE_ULD_723")]
+		[InlineData(false, 470, "BE_734")]
+		[InlineData(true, 531, "CORE_ULD_723")]
 		public void MountainMap_OffersANewTypeAfterMurloc(bool playAll, int seed, string expected)
 		{
 			Game game = CardPlayTestHelper.NewGame(CardClass.SHAMAN, format: FormatType.FT_WILD);

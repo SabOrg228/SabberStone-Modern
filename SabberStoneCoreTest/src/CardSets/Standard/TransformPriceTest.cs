@@ -40,14 +40,15 @@ namespace SabberStoneCoreTest.CardSets.Standard
 
 		[Theory]
 		[InlineData("ICC_811", "CS2_008", "BAR_308", 7)]
-		[InlineData("BOT_913", "CS2_231", "CORE_YOD_026", 1)]
-		[InlineData("LOE_019t2", "CS2_231", "CATA_481", 5)]
-		[InlineData("DAL_422", "CS2_231", "CATA_481", 5)]
+		[InlineData("BOT_913", "CS2_231", "TTN_866", 7)]
+		[InlineData("LOE_019t2", "CS2_231", "AV_403", 5)]
+		[InlineData("DAL_422", "CS2_231", "AV_403", 5)]
 		public void ReplacementInHand(string source, string original, string replacement, int cost)
 		{
 			var g = Wild();
 			var card = Hand(g, original);
 			Assert.Equal(0, card.Cost);
+			if (source == "ICC_811") g.SetRandomSeed(145);
 			PlayFromHand(g, source);
 			Assert.NotEqual(original, card.Card.Id);
 			Assert.Contains(card, g.Player1.HandZone);
@@ -64,7 +65,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(Rarity.LEGENDARY, card.Card.Rarity);
 			Round(g);
 			Assert.Contains(card, g.Player1.HandZone);
-			Assert.Equal(("CATA_481", 5), (card.Card.Id, card.Cost));
+			Assert.Equal(("AV_403", 5), (card.Card.Id, card.Cost));
 		}
 
 		[Fact]
@@ -75,7 +76,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(1, larva.Cost);
 			Round(g);
 			Assert.NotEqual("SC_003t", larva.Card.Id);
-			Assert.Equal(("SC_012", 2), (larva.Card.Id, larva.Cost));
+			Assert.Equal(("SC_022", 4), (larva.Card.Id, larva.Cost));
 		}
 
 		[Fact]

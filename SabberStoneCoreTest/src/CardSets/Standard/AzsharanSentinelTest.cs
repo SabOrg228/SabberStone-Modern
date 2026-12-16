@@ -202,6 +202,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		public void Glaciate_DiscoversAnEightCostMinionSummonsItFrozen()
 		{
 			Game g = BoardAndWeaponFixture.NewGame(CardClass.SHAMAN);
+			g.SetRandomSeed(1);
 			CardPlayTestHelper.PlayFromHand(g, "CORE_AV_107");
 			Card[] offers = CardPlayTestHelper.ChoiceCards(g);
 			Assert.Equal(3, offers.Length);

@@ -15,6 +15,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
         public void AV_107_Glaciate_OffersEightCostMinionsAndFreezesTheSummonedChoice()
         {
             Game game = BoardAndWeaponFixture.NewGame(CardClass.SHAMAN);
+            game.SetRandomSeed(1);
             CardPlayTestHelper.PlayFromHand(game, "AV_107");
 
             Card[] offers = CardPlayTestHelper.ChoiceCards(game);

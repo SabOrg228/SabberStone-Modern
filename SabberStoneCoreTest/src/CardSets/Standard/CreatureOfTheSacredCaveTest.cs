@@ -164,7 +164,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			FixtureGameBuilder.PlayMinion(game, "BE_090");
 			CardPlayTestHelper.Pick(game, 1); // Ritual of Subjugation
 			int lastId = game.IdEntityDic.Values.OfType<IPlayable>().Max(p => p.Id);
-			game.SetRandomSeed(8809);
+			game.SetRandomSeed(497);
 			CardPlayTestHelper.PassRound(game);
 			CardPlayTestHelper.PassRound(game);
 

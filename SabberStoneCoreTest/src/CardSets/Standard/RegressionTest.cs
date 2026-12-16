@@ -18,6 +18,7 @@ namespace SabberStoneCoreTest.CardSets.Standard
             CardPlayTestHelper.PlayFromHand(game, "CFM_305");
             CardPlayTestHelper.PlayFromHand(game, "CFM_305");
             Assert.Equal(4, ((Minion)elemental).AttackDamage);
+            game.SetRandomSeed(69);
             CardPlayTestHelper.Play(game, elemental);
             int index = System.Array.FindIndex(CardPlayTestHelper.ChoiceCards(game), c => c.Id == "MEND_500");
             Assert.InRange(index, 0, 2);
