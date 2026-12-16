@@ -424,7 +424,10 @@ namespace SabberStoneCore.Actions
 			power.Enchant?.ActivateTo(target, num1, num2);
 		}
 
-		public static Func<Controller, IPlayable, Card, bool, IPlayable> ChangeEntityBlock
+		public static Func<Controller, IPlayable, Card, bool, IPlayable> ChangeEntityBlock { get; } = ChangeEntity(false);
+		internal static Func<Controller, IPlayable, Card, bool, IPlayable> ChangeEntityKeepingCost { get; } = ChangeEntity(true);
+
+		private static Func<Controller, IPlayable, Card, bool, IPlayable> ChangeEntity(bool keepBaseCost)
 			=> delegate (Controller c, IPlayable p, Card newCard, bool removeEnchantments)
 			{
 				// EDR_529 Plucky Podling: it transforms into a minion that costs (2) more.
@@ -508,10 +511,19 @@ namespace SabberStoneCore.Actions
 					}
 
 
-					p.Card = newCard;
 					Playable pp = (Playable)p;
-					if (pp._costManager != null)
+					int oldCost = p.Card.Cost;
+					p.Card = newCard;
+					if (keepBaseCost)
+					{
+						pp._modifiedCost = pp._modifiedCost ?? oldCost;
+						pp._costManager?.QueueUpdate();
+					}
+					else if (pp._costManager != null)
 						pp._modifiedCost = pp._costManager.EntityChanged(newCard.Cost);
+					else
+						// A cost read caches the printed price. Retain any discount, even below zero.
+						pp._modifiedCost += newCard.Cost - oldCost;
 				}
 				else
 				{

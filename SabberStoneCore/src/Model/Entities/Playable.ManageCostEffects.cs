@@ -36,6 +36,7 @@ namespace SabberStoneCore.Model.Entities
 				_cachedValue = original._cachedValue;
 				_toBeUpdated = original._toBeUpdated;
 				_costEffects.AddRange(original._costEffects);
+				_costEnchantments.AddRange(original._costEnchantments);
 				_boundedCostAuras = original._boundedCostAuras;
 			}
 

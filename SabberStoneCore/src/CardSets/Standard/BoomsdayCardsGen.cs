@@ -247,7 +247,8 @@ namespace SabberStoneCore.CardSets.Standard
 							IPlayable s = list[0];
 							IPlayable t = list[1];
 							if (t is Location) return null; // a Location is not a minion (client: CARDTYPE == MINION)
-							Generic.ChangeEntityBlock.Invoke(s.Controller, s, t.Card, false);
+							// Floop keeps its own mana cost while copying the last minion.
+							Generic.ChangeEntityKeepingCost(s.Controller, s, t.Card, false);
 							return null;
 						}),
 						new AddEnchantmentTask("BOT_434e", EntityType.SOURCE),
@@ -375,7 +376,7 @@ namespace SabberStoneCore.CardSets.Standard
 							IPlayable t = (IPlayable)((Enchantment)list[0]).Target;
 							IPlayable s = list[1];
 							if (s is Location) return null;
-							Generic.ChangeEntityBlock.Invoke(s.Controller, t, s.Card, false);
+							Generic.ChangeEntityKeepingCost(s.Controller, t, s.Card, false);
 							return null;
 						}))
 				}

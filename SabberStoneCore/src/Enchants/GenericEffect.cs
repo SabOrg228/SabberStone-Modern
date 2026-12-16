@@ -317,6 +317,9 @@ namespace SabberStoneCore.Enchants
 		{
 			base.Apply(entity, @operator, value);
 
+			// A fixed cost cannot be reconstructed from the difference to the old printed cost.
+			if (@operator == EffectOperator.SET && entity._costManager == null)
+				entity._costManager = new Playable.CostManager();
 			entity._costManager?.AddCostEnchantment(@operator, value);
 			entity.RecordShatterCost(Effect(@operator, value));
 		}
