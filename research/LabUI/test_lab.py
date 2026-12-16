@@ -1,6 +1,11 @@
 """Run with the finished bundle on PYTHONPATH. No matches are started."""
 
+import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import experiment
 
 from lab import jobs, LIMITS
 
@@ -52,10 +57,42 @@ class Scheduling(unittest.TestCase):
         self.assertEqual([j["config"]["Seed"] for j in planned], [42, 46, 50])
         self.assertEqual([j["config"]["Games"] for j in planned], [4, 4, 1])
 
+    def test_filter_must_be_boolean(self):
+        self.form["excludeRandom"] = "false"
+        with self.assertRaisesRegex(ValueError, "filter"):
+            list(jobs(self.form))
+
     def test_seed_overflow(self):
         self.cfg["A"]["Seed"] = 2**31 - 1
         with self.assertRaisesRegex(ValueError, "Seed"):
             list(jobs(self.form))
+
+
+class Commands(unittest.TestCase):
+    def command(self, *args):
+        with patch("sys.argv", ["experiment.py", *map(str, args)]):
+            return experiment.execute(experiment.arguments())
+
+    def test_shared_library(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch("lab.LIBRARY", Path(tmp) / "decks.json"):
+                self.command("save-deck", "Deck", "a")
+                with self.assertRaisesRegex(ValueError, "exists"):
+                    self.command("save-deck", "Deck", "b")
+                self.assertEqual(self.command("decks"), ({"decks": {"Deck": "a"}}, 0))
+                self.command("save-deck", "Deck", "b", "--replace")
+                self.assertEqual(self.command("decks")[0]["decks"]["Deck"], "b")
+
+    def test_export_preserves_original(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)
+            data = b"game,split\r\n1,train\r\n"
+            (path / "statistics.csv").write_bytes(data)
+            target = path / "export.csv"
+            self.command("csv", path, target)
+            with self.assertRaises(FileExistsError):
+                self.command("csv", path, target)
+            self.assertEqual(target.read_bytes(), data)
 
 
 if __name__ == "__main__":

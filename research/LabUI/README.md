@@ -52,13 +52,63 @@ for batch in batches(run / "jsonl", run / "plan.json", "train", "basic-aggro"):
     break
 ```
 
-## Lab command-line coverage
+## Run without a browser
 
-The browser uses the [Lab console](../Console/Lab/README.md) for deck checks
-and matches. Both accept Wild codes, Random and Basic Aggro, explicit game
-and bot seeds, seat swapping and all six limits. Statistics supports odd
-game counts. Dataset mode adds package verification, selection and splits
-on top of the console's raw decision export.
+Run these commands from the finished bundle. They use the same local session,
+deck checks, packet writer, filters and resume checks as the browser.
+No web server is required. Start with `experiment.example.json` or load a
+saved experiment from either interface. Replace RUN with the run directory
+printed in the JSON field `folder`. Use quotes for paths containing spaces.
+
+```sh
+python experiment.py prepare experiment.example.json settings.json --output ./results
+python experiment.py check settings.json
+python experiment.py plan experiment.example.json
+python experiment.py run experiment.example.json --output ./results --progress --stop-file ./stop.flag
+python experiment.py verify RUN --partial
+python experiment.py resume RUN/experiment.json --progress
+python experiment.py verify RUN
+python experiment.py csv RUN export.csv
+python experiment.py save-deck Warrior "DECK_CODE"
+python experiment.py decks
+```
+
+- `prepare` saves a new browser-compatible experiment without starting games.
+  Optionally use `--deck-a NAME` and `--deck-b NAME` to select saved decks.
+  Omitted selection defaults to both sides, including Random. Omitted
+  validation, test and transfer counts default to zero, with remaining pairs
+  assigned to train. Dataset preparation reports the same size estimate as
+  the browser. Output files must be new.
+- `check` imports the decks and returns the support report. `plan` previews
+  the jobs and build fingerprints without playing or checking deck contents.
+  `run` always creates a new run. Its output override is saved for resume.
+  Keep the original plan separately and use `verify RUN --plan COPY` for a
+  trusted comparison. Verification is for datasets. Use `--partial` to
+  allow a complete prefix of packets.
+- Set `mode` to `stats` or `dataset`. The latter requires `config.Swap=true`.
+  Split counts are **pairs**, summing to half of `config.Games`. Use all
+  or no pairs for transfer. Set `sides` to A, B or AB. `excludeRandom`
+  removes random policies from that selection. At least one side must remain.
+  These fields are ignored for statistics. The example uses two train pairs,
+  one validation pair and one test pair.
+- Use Ctrl+C or create the specified stop file from a second terminal
+  (PowerShell `New-Item ./stop.flag`, Linux `touch ./stop.flag`). The marker
+  must be absent at launch and is never deleted. Resume with the saved
+  experiment, without the marker option or with a fresh path. Run only one
+  writer per folder. A completed resume checks the existing packets.
+- The folder contains `statistics.csv` and either `matches` or `jsonl`.
+  The csv command copies the current table to a new file. The decks command
+  returns the same saved name-to-code mapping used in the browser. Copy a
+  value into `config.A.Code` or `config.B.Code`. Use `--replace` for an
+  existing name. See [review](#review-a-saved-run) for playback and branching.
+- Commands print one JSON result to stdout. Exit 0 means success, 3 means
+  at least one match reached a limit, 130 means stopped, and 2 means error
+  (diagnostic on stderr). `--progress` streams JSON updates to stderr.
+
+The [Lab console](../Console/Lab/README.md) runs individual matches for
+both interfaces. Both accept Wild codes, Random and Basic Aggro, explicit
+game and bot seeds, seat swapping and all six limits. Statistics supports
+odd game counts.
 
 Use the console directly for Silverfish, numeric deck lists, omitted or
 negative seeds, a per-run registry or raw samples without paired games.

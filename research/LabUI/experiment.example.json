@@ -1,0 +1,34 @@
+{
+  "config": {
+    "A": {
+      "Code": "AAEBAQcIgrACkbwCvuIE69YHstgHp+AHq+AH8OAHC/sP6bADpLYDlaoFtNEF/KgGrcUGpuAHqOAHqeAH++AHAAA=",
+      "Policy": "basic-aggro",
+      "Seed": 17
+    },
+    "B": {
+      "Code": "AAEBAf0GBNftA+WwBN+CB4XrBw38D43HAufLAvjQArW5A9P5A7i4BdP6BYSeBvejBoSZB9a+B9LgBwAA",
+      "Policy": "random",
+      "Seed": 29
+    },
+    "Games": 8,
+    "MaxActions": 2000,
+    "MaxSeconds": 60,
+    "MaxTurns": 100,
+    "SearchDepth": 10,
+    "SearchNodes": 128,
+    "SearchWidth": 8,
+    "Seed": 42,
+    "Swap": true
+  },
+  "excludeRandom": true,
+  "mode": "dataset",
+  "output": "~/SabberStone Lab",
+  "run": "",
+  "sides": "AB",
+  "split": {
+    "test": 1,
+    "train": 2,
+    "transfer": 0,
+    "validation": 1
+  }
+}

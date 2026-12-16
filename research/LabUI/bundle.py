@@ -43,6 +43,8 @@ def bundle(dest, parser, registry, base):
         shutil.copyfile(src, vendor / name)
     for name in (
         "lab.py",
+        "experiment.py",
+        "experiment.example.json",
         "review.py",
         "index.html",
         "app.js",

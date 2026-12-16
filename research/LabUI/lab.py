@@ -37,6 +37,20 @@ POLICIES = ("random", "basic-aggro")
 SPLITS = ("train", "validation", "test", "transfer")
 
 
+def load_decks():
+    return read(LIBRARY) if LIBRARY.exists() else {}
+
+
+def save_decks(data):
+    require(all(isinstance(v, str) for v in data.values()), "Invalid deck library.")
+    LIBRARY.parent.mkdir(exist_ok=True)
+    with tempfile.NamedTemporaryFile(
+        dir=LIBRARY.parent, delete=False, mode="w", encoding="utf-8"
+    ) as temp:
+        temp.write(encode(data))
+    Path(temp.name).replace(LIBRARY)
+
+
 def configuration(form):
     c = form["config"]
     require(
@@ -74,6 +88,7 @@ def jobs(form):
         )
         sides = form["sides"]
         require(sides in ("AB", "A", "B"), "Select a side.")
+        require(type(form["excludeRandom"]) is bool, "Invalid Random filter.")
         selected = [
             k for k in sides if not form["excludeRandom"] or c[k]["Policy"] != "random"
         ]
@@ -130,6 +145,7 @@ class Session:
             require(not self.state["busy"], "A task is already running.")
             configuration(form)
             self.stop.clear()
+            self.folder = None
             self.state = dict(
                 form=form,
                 busy=True,
@@ -417,20 +433,13 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     webbrowser.open(target.as_uri())
             elif action == "decks":
-                require(
-                    all(isinstance(v, str) for v in data.values()),
-                    "Invalid deck library.",
-                )
-                LIBRARY.parent.mkdir(exist_ok=True)
                 with session.lock:
-                    temp = LIBRARY.with_suffix(".tmp")
-                    temp.write_text(encode(data), encoding="utf-8")
-                    temp.replace(LIBRARY)
+                    save_decks(data)
             elif action == "init":
                 return self.send(
                     dict(
                         output=str(LIBRARY.parent),
-                        decks=read(LIBRARY) if LIBRARY.exists() else {},
+                        decks=load_decks(),
                         **session.state,
                     )
                 )
@@ -441,10 +450,7 @@ class Handler(BaseHTTPRequestHandler):
             self.send({"error": str(exc)}, status=400)
 
 
-if __name__ == "__main__":
-    cli = argparse.ArgumentParser(description=__doc__)
-    cli.add_argument("--no-browser", action="store_true")
-    args = cli.parse_args()
+def lower_priority():
     if os.name != "nt":
         os.nice(5)
     else:
@@ -454,6 +460,13 @@ if __name__ == "__main__":
             ctypes.windll.kernel32.GetCurrentProcess(),
             subprocess.BELOW_NORMAL_PRIORITY_CLASS,
         )
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--no-browser", action="store_true")
+    args = cli.parse_args()
+    lower_priority()
     session = Session()
     token = secrets.token_urlsafe(32)
     with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
