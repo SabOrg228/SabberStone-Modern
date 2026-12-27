@@ -59,6 +59,17 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			CardPlayTestHelper.Clear(game.Player1.HandZone);
 		}
 
+		private static string[] Sideboard(Game game) => game.Player1.SetasideZone
+			.Where(e => e[GameTag.TAG_SCRIPT_DATA_NUM_2] == Cards.FromId(DeckRules.Etc).AssetId)
+			.Select(e => e.Card.Id).OrderBy(x => x).ToArray();
+
+		private static void Pick(Game game, string id)
+		{
+			Controller player = game.Player1;
+			int pick = player.Choice.Choices.Single(n => game.IdEntityDic[n].Card.Id == id);
+			Assert.True(game.Process(player.Options().OfType<ChooseTask>().Single(o => o.Choices.Single() == pick)));
+		}
+
 		// ---------------- REV_018 Prince Renathal ----------------
 
 		[Fact]
@@ -271,6 +282,70 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			Assert.Equal(picked.Card.Cost, picked.Cost);
 			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
 			Assert.Equal(2, CardPlayTestHelper.ChoiceCards(game).Length);
+		}
+
+		[Fact]
+		public void Etc_UnderBrann_SecondDiscoverOffersOnlyRemainingBandCards()
+		{
+			var choices = new Dictionary<string, List<Card>> { [DeckRules.Etc] = Deck((Croc, 1), (Raptor, 1), (Boar, 1)) };
+			Game game = NewGame(Deck((Yeti, 29), (DeckRules.Etc, 1)), choices: choices);
+			Ready(game);
+			CardPlayTestHelper.Board(game.Player1, "LOE_077");
+			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
+			Assert.Equal(new[] { Croc, Boar, Raptor },
+				CardPlayTestHelper.ChoiceCards(game).Select(c => c.Id).OrderBy(x => x));
+
+			Pick(game, Croc);
+			Assert.Equal(new[] { Boar, Raptor },
+				CardPlayTestHelper.ChoiceCards(game).Select(c => c.Id).OrderBy(x => x));
+			Assert.Equal(new[] { Boar, Raptor }, Sideboard(game));
+
+			Pick(game, Raptor);
+			Assert.Null(game.Player1.Choice);
+			Assert.Equal(new[] { Boar }, Sideboard(game));
+			Assert.Equal(new[] { Croc, Raptor }, game.Player1.HandZone.Select(p => p.Card.Id).OrderBy(x => x));
+		}
+
+		[Fact]
+		public void Etc_DuplicateSideboardCopy_RemovesOnlyOneCopyPerPick()
+		{
+			var choices = new Dictionary<string, List<Card>> { [DeckRules.Etc] = Deck((Croc, 2), (Raptor, 1)) };
+			Game game = NewGame(Deck((Yeti, 29), (DeckRules.Etc, 1)), choices: choices);
+			Ready(game);
+
+			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
+			Assert.Equal(new[] { Croc, Raptor },
+				CardPlayTestHelper.ChoiceCards(game).Select(c => c.Id).OrderBy(x => x));
+			Pick(game, Croc);
+			Assert.Equal(new[] { Croc, Raptor }, Sideboard(game));
+
+			game.Player1.UsedMana = 0;
+			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
+			Pick(game, Raptor);
+			Assert.Equal(new[] { Croc }, Sideboard(game));
+
+			game.Player1.UsedMana = 0;
+			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
+			Assert.Null(game.Player1.Choice);
+			Assert.Empty(Sideboard(game));
+			Assert.Equal(new[] { Croc, Croc, Raptor }, game.Player1.HandZone.Select(p => p.Card.Id).OrderBy(x => x));
+		}
+
+		[Fact]
+		public void Etc_DuplicateSideboard_LeavingOneDistinctOptionAutoGrantsOneCopy()
+		{
+			var choices = new Dictionary<string, List<Card>> { [DeckRules.Etc] = Deck((Croc, 2), (Raptor, 1)) };
+			Game game = NewGame(Deck((Yeti, 29), (DeckRules.Etc, 1)), choices: choices);
+			Ready(game);
+			CardPlayTestHelper.Board(game.Player1, "LOE_077");
+			FixtureGameBuilder.PlayMinion(game, DeckRules.Etc);
+			Assert.Equal(new[] { Croc, Raptor },
+				CardPlayTestHelper.ChoiceCards(game).Select(c => c.Id).OrderBy(x => x));
+
+			Pick(game, Raptor);
+			Assert.Null(game.Player1.Choice);
+			Assert.Equal(new[] { Croc }, Sideboard(game));
+			Assert.Equal(new[] { Croc, Raptor }, game.Player1.HandZone.Select(p => p.Card.Id).OrderBy(x => x));
 		}
 
 		// ---------------- SW_050 Maestra of the Masquerade ----------------

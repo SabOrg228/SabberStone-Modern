@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-or-later
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using SabberStoneCore.Actions;
@@ -83,7 +84,6 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		[InlineData("copies", "copy count")]
 		[InlineData("missing", "sideboard")]
 		[InlineData("foreign", "member")]
-		[InlineData("duplicate", "duplicate")]
 		[InlineData("sideUnknown", "Unknown")]
 		[InlineData("combined", "Copy limit")]
 		public void InvalidWildListsAreRejected(string defect, string reason)
@@ -98,12 +98,26 @@ namespace SabberStoneCoreTest.CardSets.Standard
 				case "copies": deck.CardDbfIds[90749] = 2; break;
 				case "missing": deck.Band.Clear(); break;
 				case "foreign": deck.Band[0] = Cards.FromId("CS2_029").AssetId; break;
-				case "duplicate": deck.Band[0] = deck.Band[1]; break;
 				case "sideUnknown": deck.Band[0] = int.MaxValue; break;
 				case "combined": deck.Band[0] = deck.CardDbfIds.First(p => p.Value == 2).Key; break;
 			}
 			var error = Assert.Throws<ArgumentException>(() => DeckRules.Import(deck, out _, true));
 			Assert.Contains(reason, error.Message);
+		}
+
+		[Fact]
+		public void DuplicateSideboardCardsRespectTheDeckCopyLimit()
+		{
+			var deck = DeckSerializer.Deserialize(XL);
+			deck.Band[0] = deck.Band[1];
+			List<Card> cards = DeckRules.Import(deck, out var choices, true);
+			Assert.Equal(40, cards.Count);
+			Assert.Equal(new[] { 47860, 47860, 79779 },
+				choices[DeckRules.Etc].Select(c => c.AssetId));
+
+			deck.Band[2] = deck.Band[1];
+			var error = Assert.Throws<ArgumentException>(() => DeckRules.Import(deck, out _, true));
+			Assert.Contains("Copy limit", error.Message);
 		}
 
 		[Fact]

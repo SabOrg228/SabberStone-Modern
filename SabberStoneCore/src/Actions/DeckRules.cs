@@ -40,6 +40,9 @@ namespace SabberStoneCore.Actions
 
 		// Sideboard cards wait in SETASIDE, marked with the asset id of the card whose pick they are.
 		private const GameTag SideboardOf = GameTag.TAG_SCRIPT_DATA_NUM_2;
+		// Deferred repeated sideboard discovers (e.g. E.T.C. under Brann) so pick #2 sees the updated sideboard after Take().
+		private const GameTag PendingSideboardPicks = (GameTag)90491;
+		private const GameTag SideboardChoiceMarker = (GameTag)90492;
 
 		/// <summary>The deck size set by a card of <paramref name="deck"/> (DECK_RULE_MOD_DECK_SIZE), else 30.</summary>
 		public static int DeckSize(IEnumerable<Card> deck)
@@ -290,9 +293,8 @@ namespace SabberStoneCore.Actions
 			}
 			ValidateDeckClasses(hero.Class, cards);
 			var band = deck.Band.Select(Resolve).ToList();
-			if (band.Count != (cards.Any(c => c.Id == Etc) ? SideboardSize : 0) ||
-				band.Select(CopyKey).Distinct().Count() != band.Count)
-				throw new ArgumentException("Invalid E.T.C. sideboard size or duplicate.");
+			if (band.Count != (cards.Any(c => c.Id == Etc) ? SideboardSize : 0))
+				throw new ArgumentException("Invalid E.T.C. sideboard size.");
 			CardClass destination = Destination(hero.Class, cards);
 			foreach (Card card in band)
 				if (!Cards.IsWildCollectible(card) || !AllowedInBand(card, hero.Class, destination))
@@ -416,12 +418,13 @@ namespace SabberStoneCore.Actions
 		/// </summary>
 		internal static ISimpleTask DiscoverFromSideboard(string rule, int discount) => new CustomTask((g, c, s, t, st) =>
 		{
-			List<IPlayable> rest = Sideboard(c, rule);
-			if (rest.Count == 0)
-				return;
+			int ruleAsset = Cards.FromId(rule).AssetId;
 
 			void Take(Controller owner, IPlayable picked)
 			{
+				if (picked == null)
+					return;
+				// Remove only one copy: a duplicated sideboard card can be offered more than once.
 				IPlayable left = Sideboard(owner, rule).FirstOrDefault(e => e.Card == picked.Card);
 				if (left != null)
 					owner.SetasideZone.Remove(left);
@@ -429,20 +432,73 @@ namespace SabberStoneCore.Actions
 					Effects.ReduceCost(discount).ApplyTo(picked);
 			}
 
-			if (rest.Count == 1)
+			void OpenNext(Game game, Controller owner, IEntity source)
 			{
-				if (c.HandZone.IsFull)
+				List<IPlayable> rest = Sideboard(owner, rule);
+				if (rest.Count == 0)
+				{
+					source[PendingSideboardPicks] = 0;
 					return;
-				IPlayable card = Entity.FromCard(c, rest[0].Card);
-				card[GameTag.DISPLAYED_CREATOR] = s.Id;
-				Generic.AddHandPhase.Invoke(c, card);
-				Take(c, card);
+				}
+
+				Card[] options = rest.Select(e => e.Card).Distinct().Take(SideboardSize).ToArray();
+				if (rest.Count == 1 || options.Length == 1)
+				{
+					if (!owner.HandZone.IsFull)
+					{
+						IPlayable card = Entity.FromCard(owner, rest[0].Card);
+						card[GameTag.DISPLAYED_CREATOR] = source.Id;
+						Generic.AddHandPhase.Invoke(owner, card);
+						Take(owner, card);
+					}
+					int rem = source[PendingSideboardPicks];
+					if (rem > 0)
+					{
+						source[PendingSideboardPicks] = rem - 1;
+						OpenNext(game, owner, source);
+					}
+					return;
+				}
+
+				Generic.CreateChoiceCards.Invoke(owner, source, null, ChoiceType.GENERAL, ChoiceAction.HAND, options,
+					new CustomTask((g2, c2, s2, picked, st2) =>
+					{
+						Take(c2, picked);
+						int rem = s2[PendingSideboardPicks];
+						if (rem > 0)
+						{
+							s2[PendingSideboardPicks] = rem - 1;
+							OpenNext(g2, c2, s2);
+						}
+					}));
+
+				Choice created = owner.Choice;
+				while (created?.NextChoice != null)
+					created = created.NextChoice;
+				if (created?.Choices != null && created.Choices.Count > 0 &&
+					game.IdEntityDic.TryGetValue(created.Choices[0], out IPlayable opt0))
+					opt0[SideboardChoiceMarker] = ruleAsset;
+			}
+
+			bool HasOpenChoice(Choice head)
+			{
+				for (Choice cur = head; cur != null; cur = cur.NextChoice)
+					if (cur.SourceId == s.Id && cur.Choices != null && cur.Choices.Count > 0 &&
+						g.IdEntityDic.TryGetValue(cur.Choices[0], out IPlayable opt0) &&
+						opt0[SideboardChoiceMarker] == ruleAsset)
+						return true;
+				return false;
+			}
+
+			// A repeated Battlecry (Brann, Shudderblock) fires while the first Discover is still open:
+			// defer it so the next Discover is built after the first pick leaves the sideboard.
+			if (c.Choice != null && HasOpenChoice(c.Choice))
+			{
+				s[PendingSideboardPicks] = s[PendingSideboardPicks] + 1;
 				return;
 			}
 
-			Card[] options = rest.Select(e => e.Card).Distinct().Take(SideboardSize).ToArray();
-			Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.HAND, options,
-				new CustomTask((g2, c2, s2, picked, st2) => Take(c2, picked)));
+			OpenNext(g, c, s);
 		});
 	}
 }
