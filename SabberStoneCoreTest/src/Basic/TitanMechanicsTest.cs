@@ -236,6 +236,34 @@ namespace SabberStoneCoreTest.Basic
             Assert.Single(blockers.CurrentOpponent.SecretZone);
         }
 
+        [Theory]
+        [InlineData(true, 1)]
+        [InlineData(true, 2)]
+        [InlineData(false, 1)]
+        [InlineData(false, 2)]
+        public void Sargeras_SummonsRightThenLeftOfPortal(bool inferno, int slots)
+        {
+            Game game = MultiKeywordMechanicsTest.Create();
+            Controller c = game.CurrentPlayer;
+            Minion titan = MultiKeywordMechanicsTest.PlayMinion(game, "TTN_960");
+            Minion portal = c.BoardZone.Single(m => m.Card.Id == "TTN_960t");
+            while (c.BoardZone.Count < 7 - slots)
+                Entity.FromCard(c, Cards.FromId("CS2_182"), zone: c.BoardZone);
+            Minion[] before = c.BoardZone.ToArray();
+            int position = Array.IndexOf(before, portal);
+            if (inferno)
+                Assert.True(game.Process(Abilities(game, titan).First(a => a.ChooseOne == 2)));
+            else
+                End(game);
+            Minion[] demons = c.BoardZone.Where(m => m.Card.Id == (inferno ? "TTN_960t5" : "TTN_960t6"))
+                .OrderBy(m => m.Id).ToArray();
+            Assert.Equal(slots, demons.Length);
+            var expected = before.ToList();
+            expected.Insert(position + 1, demons[0]);
+            if (slots == 2) expected.Insert(position, demons[1]);
+            Assert.Equal(expected.Select(m => m.Id), c.BoardZone.Select(m => m.Id));
+        }
+
         [Fact]
         public void Titan_PassivesAndPortalBoundaries()
         {

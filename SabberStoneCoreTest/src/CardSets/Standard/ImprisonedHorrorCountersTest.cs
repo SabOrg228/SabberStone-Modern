@@ -194,6 +194,20 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Fact]
+		public void TidepoolPupil_OffersFirstThreeCastsIncludingDuplicates()
+		{
+			Game game = NewGame();
+			IPlayable pupil = CardPlayTestHelper.Hand(game, "VAC_304");
+			CardPlayTestHelper.PlayFromHand(game, "CS2_025");
+			Coins(game, 2);
+			CardPlayTestHelper.PlayFromHand(game, "CS2_029", game.Player2.Hero);
+			CardPlayTestHelper.Play(game, pupil);
+			Assert.Equal(new[] { "CS2_025", "GAME_005", "GAME_005" }, CardPlayTestHelper.ChoiceCards(game).Select(c => c.Id));
+			CardPlayTestHelper.Pick(game, 2);
+			Assert.Equal("GAME_005", game.Player1.HandZone.Single().Card.Id);
+		}
+
+		[Fact]
 		public void TidepoolPupil_WithTwoSpells_DoesNothing()
 		{
 			Game game = NewGame();

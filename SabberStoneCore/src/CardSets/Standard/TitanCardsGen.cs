@@ -79,7 +79,10 @@ namespace SabberStoneCore.CardSets.Standard
                 if(portal[GameTag.TAG_SCRIPT_DATA_NUM_2] != 0) {
                     Effects.Health_N(2).ApplyTo(demon); Effects.TauntEff.ApplyTo(demon);
                 }
-                Generic.SummonBlock(portal.Game, demon, -1, portal);
+                // Power.log shows the right summon first, including when only one slot is free.
+                int position = portal.Zone == portal.Controller.BoardZone
+                    ? portal.ZonePosition + (i == 0 ? 1 : 0) : -1;
+                Generic.SummonBlock(portal.Game, demon, position, portal);
             }
         }
 

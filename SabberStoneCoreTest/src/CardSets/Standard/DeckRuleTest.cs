@@ -121,6 +121,20 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Fact]
+		public void Visitor_DiscountsAzalinaCopiesButNotOwnCards()
+		{
+			Game game = NewGame(Deck((Croc, 19), (DeckRules.Azalina, 1)), Deck((Yeti, 30)), CardClass.PRIEST);
+			Controller player = game.Player1;
+			player.BaseMana = 10;
+			IPlayable copy = Generic.Draw(player, player.DeckZone.First(p => p.Card.Id == Yeti));
+			IPlayable own = CardPlayTestHelper.Hand(game, Yeti);
+			Assert.Equal(4, copy.Cost);
+			CardPlayTestHelper.PlayFromHand(game, "REV_246");
+			Assert.Equal(1, copy.Cost);
+			Assert.Equal(4, own.Cost);
+		}
+
+		[Fact]
 		public void Azalina_Battlecry_DrawsUntilTheHandIsFull()
 		{
 			Game game = NewGame(Deck((Yeti, 20)), Deck((Croc, 30)), CardClass.PRIEST);

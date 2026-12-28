@@ -116,7 +116,10 @@ namespace SabberStoneCore.CardSets.Standard
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{
-					foreach (IPlayable p in c.HandZone.Where(M.IsCopiedFromOpponent).ToList())
+					// Replays show the same discount on Azalina's starting-deck copies.
+					foreach (IPlayable p in c.HandZone.Where(card => M.IsCopiedFromOpponent(card) ||
+						(g.IdEntityDic.TryGetValue(card[GameTag.DISPLAYED_CREATOR], out IPlayable creator) &&
+						 creator?.Card.Id == DeckRules.Azalina)).ToList())
 						Generic.AddEnchantmentBlock(g, Cards.FromId("REV_246e2"), (IPlayable)s, p);
 				})
 			});

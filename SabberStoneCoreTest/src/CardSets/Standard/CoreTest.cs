@@ -420,11 +420,12 @@ namespace SabberStoneCoreTest.CardSets.Standard
             Game g = FixtureGameBuilder.NewGame();
             Minion a = CardPlayTestHelper.Board(g.Player1, "CS2_182");
             Minion b = CardPlayTestHelper.Board(g.Player2, "CS2_168");
-            CardPlayTestHelper.PlayFromHand(g, "VAC_957", a);
+            IPlayable voljin = CardPlayTestHelper.Hand(g, "VAC_957");
+            Assert.Null(CardPlayTestHelper.PlayOption(g, voljin, (Minion)voljin));
+            CardPlayTestHelper.Play(g, voljin, a);
             Assert.NotNull(g.Player1.Choice);
-            int at = System.Array.FindIndex(g.Player1.Choice.Choices.ToArray(), id => id == b.Id);
-            Assert.True(at >= 0);
-            CardPlayTestHelper.Pick(g, at);
+            Assert.Equal(new[] { b.Id }, g.Player1.Choice.Choices);
+            CardPlayTestHelper.Pick(g, 0);
             Assert.Equal(2, a.AttackDamage);
             Assert.Equal(1, a.Health);
             Assert.Equal(4, b.AttackDamage);

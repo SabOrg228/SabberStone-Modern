@@ -113,7 +113,7 @@ namespace SabberStoneCore.CardSets.Standard
 			}));
 
 			// [VAC_304] Tidepool Pupil - Battlecry: If you've cast 3 spells while holding this, Discover one of them.
-			// The options: up to three different spells of those cast (random when more), as copies to the hand.
+			// Replay choices preserve the first three casts in order, including duplicates.
 			Holding(cards, "VAC_304", new CardDef(new Power
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
@@ -121,9 +121,7 @@ namespace SabberStoneCore.CardSets.Standard
 					List<Card> spells = M.SpellsWhileHeld((IPlayable)s);
 					if (spells.Count < 3)
 						return;
-					Card[] distinct = spells.GroupBy(card => card.Id).Select(grp => grp.First()).ToArray();
-					Card[] choices = distinct.Length <= 3 ? distinct : distinct.ChooseNElements(3, g.Random);
-					g.OnRandomHappened(true);
+					Card[] choices = spells.Take(3).ToArray();
 					Generic.CreateChoiceCards.Invoke(c, s, null, ChoiceType.GENERAL, ChoiceAction.HAND, choices, null);
 				})
 			}));

@@ -62,11 +62,11 @@ namespace SabberStoneCore.CardSets.Standard
 
             // VAC_336 is deferred: its native Discover pool includes unimplemented Alterac heroes.
             cards["VAC_957"] = new CardDef(Target(optional:true), new Power { PowerTask = new CustomTask((g,c,s,t,st) => {
-                if (!(t is Minion first)) return;
+                if (!(t is Minion first) || first == s) return;
                 s[(GameTag)90158] = first.Id;
-                M.ChooseEntities(c,s,c.BoardZone.GetAll().Concat(c.Opponent.BoardZone.GetAll()).Where(m => m != first && !m.Untouchable &&
+                M.ChooseEntities(c,s,c.BoardZone.GetAll().Concat(c.Opponent.BoardZone.GetAll()).Where(m => m != s && m != first && !m.Untouchable &&
                     (m.Controller == c || !m.HasStealth && !m.IsImmune)), new CustomTask((g2,c2,s2,t2,st2) => {
-                    if (!(t2 is Minion second) || !g2.IdEntityDic.TryGetValue(s2[(GameTag)90158],out IPlayable p) || !(p is Minion a)) return;
+                    if (!(t2 is Minion second) || second == s2 || !g2.IdEntityDic.TryGetValue(s2[(GameTag)90158],out IPlayable p) || !(p is Minion a)) return;
                     if (a.Zone != a.Controller.BoardZone || second.Zone != second.Controller.BoardZone) return;
                     int atk = a.AttackDamage, hp = a.Health;
                     SetStats(a,second.AttackDamage,second.Health); SetStats(second,atk,hp);
