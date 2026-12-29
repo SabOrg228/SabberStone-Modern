@@ -110,9 +110,69 @@ namespace SabberStoneCoreTest.CardSets.Standard
 			DiscardFixture.FillDeck(game.Player1, 5);
 			FixtureGameBuilder.Kill(game, CardPlayTestHelper.Board(game.Player1, "CS2_182"));
 			CardPlayTestHelper.PassRound(game);
-			CardPlayTestHelper.Clear(game.Player1.HandZone);
-			CardPlayTestHelper.Play(game, CardPlayTestHelper.Hand(game, "BT_427"));
-			Assert.Empty(game.Player1.HandZone);
+			Assert.Null(CardPlayTestHelper.PlayOption(game, CardPlayTestHelper.Hand(game, "BT_427")));
+		}
+
+		[Theory]
+		[InlineData("BT_427")]
+		[InlineData("CORE_BT_427")]
+		public void FeastOfSouls_RequiresFriendlyDeathThisTurn(string id)
+		{
+			Game game = DrawAndTargetFixture.NewGame(CardClass.DEMONHUNTER);
+			DiscardFixture.FillDeck(game.Player1, 5);
+			IPlayable feast = CardPlayTestHelper.Hand(game, id);
+			Assert.Null(CardPlayTestHelper.PlayOption(game, feast));
+			FixtureGameBuilder.Kill(game, CardPlayTestHelper.Board(game.Player2, "CS2_182"));
+			Assert.Null(CardPlayTestHelper.PlayOption(game, feast));
+			FixtureGameBuilder.Kill(game, CardPlayTestHelper.Board(game.Player1, "CS2_182"));
+			CardPlayTestHelper.Play(game, feast);
+			Assert.Single(game.Player1.HandZone);
+		}
+
+		[Theory]
+		[InlineData("NX2_050", "NX2_050", 2)]
+		[InlineData("ULD_723", "CS2_182", 1)]
+		[InlineData("ULD_723", "EX1_506", 2)]
+		[InlineData("ULD_723", "ICC_026", 2)]
+		[InlineData("ULD_723", "ULD_723", 2)]
+		public void Menagerie_BoardCountsEachMinionAtMostOnce(string first, string second, int types)
+		{
+			Game game = DrawAndTargetFixture.NewGame(CardClass.WARRIOR);
+			DiscardFixture.FillDeck(game.Player1, 6);
+			CardPlayTestHelper.Board(game.Player1, first);
+			CardPlayTestHelper.Board(game.Player1, second);
+			IPlayable trasher = CardPlayTestHelper.Hand(game, "DMF_528");
+			game.AuraUpdate();
+			int cost = trasher.Cost;
+			CardPlayTestHelper.PlayFromHand(game, "ETC_372");
+			Assert.Equal((5 - types, 5 - types, 2 + types, 30),
+				(cost, game.Player1.DeckZone.Count, game.Player1.HandZone.Count, game.Player1.Hero.Health));
+		}
+
+		[Theory]
+		[InlineData("NX2_050")]
+		[InlineData("ULD_723")]
+		public void Menagerie_HistoryCountsEachPlayOnce(string id)
+		{
+			Game game = DrawAndTargetFixture.NewGame(CardClass.WARRIOR);
+			C65Bonus.PlayFresh(game, id);
+			Minion slider = C65Bonus.PlayFresh(game, "ETC_408");
+			Minion band = C65Bonus.PlayFresh(game, "ETC_409");
+			Assert.Equal((3, 4, 1),
+				(slider.AttackDamage, slider.Health, C65Bonus.Effects(band).Count));
+		}
+
+		[Theory]
+		[InlineData("NX2_050", "CS2_172")]
+		[InlineData("ULD_723", "EX1_506")]
+		public void Menagerie_FirehawkDrawsAndBuffsBothAssignableTypes(string first, string second)
+		{
+			Game game = DrawAndTargetFixture.NewGame(CardClass.SHAMAN);
+			CardPlayTestHelper.Deck(game.Player1, first, second);
+			CardPlayTestHelper.PlayFromHand(game, "TLC_222");
+			Assert.Equal(2, game.Player1.HandZone.Count);
+			foreach (Minion drawn in game.Player1.HandZone.Cast<Minion>())
+				Assert.Equal((drawn.Card.ATK + 1, drawn.Card.Health + 1), (drawn.AttackDamage, drawn.Health));
 		}
 
 		// ---------------- SW_306 Encumbered Pack Mule ----------------
@@ -128,6 +188,21 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		// ---------------- ETC_372 Roaring Applause ----------------
+
+		[Fact]
+		public void RoaringApplause_CannonmasterTwoPatchesAndMistake_DrawsFive()
+		{
+			// Replay build 255790. The two Patches copies can fill Pirate and Demon.
+			Game game = DrawAndTargetFixture.NewGame(CardClass.WARRIOR);
+			DiscardFixture.FillDeck(game.Player1, 8);
+			CardPlayTestHelper.Board(game.Player1, "CAP_107");
+			CardPlayTestHelper.Board(game.Player1, "CFM_637");
+			CardPlayTestHelper.Board(game.Player1, "CFM_637");
+			CardPlayTestHelper.Board(game.Player1, "NX2_050");
+			CardPlayTestHelper.PlayFromHand(game, "ETC_372");
+			Assert.Equal(5, game.Player1.HandZone.Count);
+			Assert.Equal(3, game.Player1.DeckZone.Count);
+		}
 
 		[Fact]
 		public void RoaringApplause_DrawsOnePlusOnePerMinionType()

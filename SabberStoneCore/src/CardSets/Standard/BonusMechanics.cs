@@ -2,6 +2,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using SabberStoneCore.Enchants;
 using SabberStoneCore.Enums;
 using SabberStoneCore.Model;
@@ -64,21 +65,9 @@ namespace SabberStoneCore.CardSets.Standard
 				Give(target, index);
 		}
 
-		/// <summary>Number of different races among the minions the controller played this game (the card itself and Amalgams excluded).</summary>
-		internal static int DifferentRacesPlayed(Controller c, IEntity self)
-		{
-			var races = new HashSet<Race>();
-			foreach (PlayHistoryEntry entry in c.PlayHistory)
-			{
-				if (entry.SourceId == self.Id || entry.SourceCard.Type != CardType.MINION ||
-				    entry.SourceCard.GetRawRace() == Race.ALL)
-					continue;
-				foreach (Race race in Enum.GetValues(typeof(Race)))
-					if (race != Race.INVALID && race != Race.ALL && entry.SourceCard.IsRace(race))
-						races.Add(race);
-			}
-			return races.Count;
-		}
+		internal static int DifferentRacesPlayed(Controller c, IEntity self) =>
+			Card.CountUniqueMinionTypes(c.PlayHistory.Where(entry => entry.SourceId != self.Id)
+				.Select(entry => entry.SourceCard));
 
 		internal static void Take(Minion m, int index)
 		{

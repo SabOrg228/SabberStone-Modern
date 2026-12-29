@@ -31,18 +31,8 @@ namespace SabberStoneCore.CardSets.Standard
 		internal static SelfCondition IsSpellSchool(int school) =>
 			new SelfCondition(me => me is Spell && me.Card[GameTag.SPELL_SCHOOL] == school);
 
-		internal static int MinionTypes(Controller c)
-		{
-			int count = 0;
-			foreach (Race race in Enum.GetValues(typeof(Race)))
-			{
-				if (race == Race.INVALID || race == Race.ALL)
-					continue;
-				if (c.BoardZone.Any(m => !(m is Location) && m.IsRace(race)))
-					count++;
-			}
-			return count;
-		}
+		internal static int MinionTypes(Controller c) =>
+			Card.CountUniqueMinionTypes(c.BoardZone.Where(m => !(m is Location)).Select(m => m.Card));
 
 		private static readonly Dictionary<PlayReq, int> FriendlyMinionTarget = new Dictionary<PlayReq, int>
 		{
@@ -90,7 +80,10 @@ namespace SabberStoneCore.CardSets.Standard
 			});
 
 			// [BT_427] Feast of Souls - Draw a card for each friendly minion that died this turn.
-			cards["BT_427"] = new CardDef(new Power
+			cards["CORE_BT_427"] = cards["BT_427"] = new CardDef(new Dictionary<PlayReq, int>
+			{
+				[PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_TURN] = 0
+			}, new Power
 			{
 				PowerTask = new CustomTask((g, c, s, t, st) =>
 				{

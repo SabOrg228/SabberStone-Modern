@@ -696,6 +696,16 @@ namespace SabberStoneCore.Loader
 				if (card.Type == CardType.MINION && snapshotRaces.TryGetValue(card.Id, out Race[] races))
 					card.SetRaces(races);
 			}
+			// Snapshot 255130 includes a hidden Core printing with the same text and cost.
+			Card feast = Array.Find(cards, card => card.Id == "BT_427");
+			var coreTags = feast.Tags.Select(tag => new Tag(tag.Key,
+				tag.Key == GameTag.CARD_SET ? (int)CardSet.CORE_HIDDEN : tag.Value)).ToList();
+			coreTags.Add(new Tag(GameTag.CARDNAME, feast.Name));
+			coreTags.Add(new Tag(GameTag.CARDTEXT, feast.Text));
+			Array.Resize(ref cards, cards.Length + 1);
+			cards[cards.Length - 1] = new Card("CORE_BT_427", 69590, coreTags.ToArray(),
+				new Dictionary<PlayReq, int>(), Array.Empty<string>(), Array.Empty<Tag>());
+
 			var spellSchools = SpellSchoolMetadata.GetSchools();
 			var corpseSpenders = SpellSchoolMetadata.GetCorpseSpenders();
 			var impIds = AdditionalKeywordMetadata.GetImpIds();

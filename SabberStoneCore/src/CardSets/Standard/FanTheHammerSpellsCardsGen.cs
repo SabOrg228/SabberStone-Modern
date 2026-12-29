@@ -348,9 +348,8 @@ namespace SabberStoneCore.CardSets.Standard
 					IPlayable first = M74.DrawWhere(g, c, p => p.Card.Type == CardType.MINION && TypesOf(p.Card).Any());
 					if (first == null)
 						return;
-					Race[] taken = TypesOf(first.Card).ToArray();
 					IPlayable second = M74.DrawWhere(g, c, p => p.Card.Type == CardType.MINION &&
-						TypesOf(p.Card).Any() && !TypesOf(p.Card).Any(taken.Contains));
+						Card.CountUniqueMinionTypes(new[] { first.Card, p.Card }) == 2);
 					foreach (IPlayable p in new[] { first, second })
 						if (p != null && p.Zone == c.HandZone)
 							M74.Enchant(g, s, p, "TLC_222e");

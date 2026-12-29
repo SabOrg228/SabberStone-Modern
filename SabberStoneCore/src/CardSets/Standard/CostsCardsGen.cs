@@ -22,18 +22,8 @@ namespace SabberStoneCore.CardSets.Standard
 	/// </summary>
 	internal static class CostsCardsGen
 	{
-		private static int UniqueMinionTypes(IPlayable owner)
-		{
-			int count = 0;
-			foreach (Race race in Enum.GetValues(typeof(Race)))
-			{
-				if (race == Race.INVALID || race == Race.ALL)
-					continue;
-				if (owner.Controller.BoardZone.Any(m => m.IsRace(race)))
-					count++;
-			}
-			return count;
-		}
+		private static int UniqueMinionTypes(IPlayable owner) =>
+			TheUnseenAtlasDrawCardsGen.MinionTypes(owner.Controller);
 
 		/// <summary>Enchantment on the opponent: their spells cost <paramref name="n"/> more until their turn ends.</summary>
 		private static CardDef SpellTax(int n) => new CardDef(new Power

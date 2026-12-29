@@ -388,6 +388,9 @@ namespace SabberStoneCore.Model
 					case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_GAME:
 						PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionDiedThisGame;
 						break;
+					case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_TURN:
+						PlayAvailabilityPredicate += (c, card) => c.NumFriendlyMinionsThatDiedThisTurn > 0;
+						break;
 					case PlayReq.REQ_FRIENDLY_MINION_OF_RACE_DIED_THIS_TURN:
 						PlayAvailabilityPredicate +=
 							TargetingPredicates.ReqFriendlyMinionOfRaceDiedThisTurn((Race) requirement.Value);
@@ -564,6 +567,9 @@ namespace SabberStoneCore.Model
 				case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_GAME:
 					PlayAvailabilityPredicate += TargetingPredicates.ReqFriendlyMinionDiedThisGame;
 					break;
+				case PlayReq.REQ_FRIENDLY_MINION_DIED_THIS_TURN:
+					PlayAvailabilityPredicate += (c, card) => c.NumFriendlyMinionsThatDiedThisTurn > 0;
+					break;
 				case PlayReq.REQ_FRIENDLY_MINION_OF_RACE_DIED_THIS_TURN:
 					PlayAvailabilityPredicate +=
 						TargetingPredicates.ReqFriendlyMinionOfRaceDiedThisTurn((Race) requirement.Value);
@@ -706,6 +712,43 @@ namespace SabberStoneCore.Model
 			if (Race == Race.ALL)
 				return true;
 			return Race == race || _additionalRaces.Contains(race);
+		}
+
+		private static readonly Race[] ConstructedTypes =
+		{
+			Race.BEAST, Race.DEMON, Race.DRAENEI, Race.DRAGON, Race.ELEMENTAL, Race.MECHANICAL,
+			Race.MURLOC, Race.NAGA, Race.PIRATE, Race.QUILBOAR, Race.TOTEM, Race.UNDEAD
+		};
+
+		// Each minion fills one slot. Reassign earlier flexible minions when a later one needs their slot.
+		internal static int CountUniqueMinionTypes(IEnumerable<Card> cards)
+		{
+			var assigned = new Card[ConstructedTypes.Length];
+			int visited = 0;
+			bool Assign(Card card)
+			{
+				for (int i = 0; i < assigned.Length; i++)
+				{
+					if ((visited & (1 << i)) != 0 || !card.IsRace(ConstructedTypes[i]))
+						continue;
+					visited |= 1 << i;
+					if (assigned[i] == null || Assign(assigned[i]))
+					{
+						assigned[i] = card;
+						return true;
+					}
+				}
+				return false;
+			}
+
+			int count = 0;
+			foreach (Card card in cards)
+			{
+				visited = 0;
+				if (card?.Type == CardType.MINION && Assign(card) && ++count == assigned.Length)
+					break;
+			}
+			return count;
 		}
 
 		public bool HasMultipleRaces => Race == Race.ALL || _additionalRaces.Count > 0;

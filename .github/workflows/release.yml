@@ -72,7 +72,16 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           sha256sum --check SHA256SUMS.txt
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "SabberStone Modern ${GITHUB_REF_NAME#v}" \
-            --notes "Windows x64. Install Lab for the desktop UI or run Modern from a terminal. See NOTICE.md and LICENSE in the tagged source for third-party notices and terms." \
-            *.exe SHA256SUMS.txt
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_REF_NAME" --jq .sha)
+          test "$current" = "$GITHUB_SHA"
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null; then
+            gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber *.exe SHA256SUMS.txt
+          else
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag \
+              --title "SabberStone Modern ${GITHUB_REF_NAME#v}" \
+              --notes "Windows x64. Install Lab for the desktop UI or run Modern from a terminal. See NOTICE.md and LICENSE in the tagged source for third-party notices and terms." \
+              *.exe SHA256SUMS.txt
+          fi
+          gh release download "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --dir published
+          cmp SHA256SUMS.txt published/SHA256SUMS.txt
+          (cd published && sha256sum --check SHA256SUMS.txt)
