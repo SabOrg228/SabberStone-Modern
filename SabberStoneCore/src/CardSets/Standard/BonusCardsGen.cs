@@ -54,11 +54,9 @@ namespace SabberStoneCore.CardSets.Standard
 			});
 
 			// [EDR_849] Dreambound Raptor - After you play a minion, give it a random Bonus Effect.
-			// AFTER_PLAY_MINION never sees the Raptor's own play (its trigger isn't active yet), so the self
-			// case is the PowerTask, as for Risky Skipper (YOD_022), which has the same wording.
+			// Replay: the first bonus goes to the next minion, not the Raptor.
 			cards["EDR_849"] = new CardDef(new Power
 			{
-				PowerTask = new CustomTask((g, c, s, t, st) => M.GiveRandom(g, s)),
 				Trigger = new Trigger(TriggerType.AFTER_PLAY_MINION)
 				{
 					TriggerSource = TriggerSource.FRIENDLY,

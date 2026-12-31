@@ -14,7 +14,7 @@ namespace SabberStoneCore.Actions
 
         public static bool CanInfuse(IPlayable source) => source?.Zone?.Type == Zone.HAND ||
             source?.Zone?.Type == Zone.DECK && source.Controller.BoardZone.Any(m =>
-                m.Card.Id == "MAW_031" && !m.IsSilenced && !m.Untouchable);
+                m.Card.DefinitionId == "MAW_031" && !m.IsSilenced && !m.Untouchable);
 
         internal static void ProcessBattlecryTasks(Controller controller, bool shudderblock, IPlayable source)
         {

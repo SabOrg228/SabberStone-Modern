@@ -273,7 +273,7 @@ namespace SabberStoneCore.CardSets.Standard
                 PowerTask = new CustomTask((g, c, s, t, st) =>
                 {
                     IPlayable[] skeletons = c.GraveyardZone
-                        .Where(p => p.Card.Id == "REV_845")
+                        .Where(p => p.Card.DefinitionId == "REV_845")
                         .ToArray();
                     foreach (IPlayable skeleton in skeletons)
                     {

@@ -101,12 +101,17 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Fact]
-		public void RiskySkipper_PlayingItself_TriggersIt()
+		public void RiskySkipper_OnlyTheFirstTriggersWhenPlayingASecond()
 		{
-			// replay: the Skipper is the only minion played that turn and its trigger follows its own play
 			Game game = DiscardFixture.NewGame(CardClass.WARRIOR, CardClass.MAGE);
-			var skipper = (Minion)CardPlayTestHelper.PlayFromHand(game, "YOD_022");
-			Assert.Equal(1, skipper.Damage);
+			Minion enemy = CardPlayTestHelper.Board(game.Player2, "CS2_182");
+			var first = (Minion)CardPlayTestHelper.PlayFromHand(game, "YOD_022");
+			Assert.Equal(3, first.Health);
+			Assert.Equal(0, enemy.Damage);
+			var second = (Minion)CardPlayTestHelper.PlayFromHand(game, "YOD_022");
+			Assert.Equal(2, first.Health);
+			Assert.Equal(2, second.Health);
+			Assert.Equal(1, enemy.Damage);
 		}
 
 		[Fact]

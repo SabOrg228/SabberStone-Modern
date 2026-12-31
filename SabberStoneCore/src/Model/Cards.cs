@@ -119,6 +119,9 @@ namespace SabberStoneCore.Model
 
 			Data = new CardContainer();
 			Data.Load(cards);
+			Data.Cards.Remove("HERO_01c"); // Cosmetic Deathwing portrait.
+			// Random generators also enumerate All directly. Keep hidden printings lookup-only.
+			All = Data.Cards.Values.Where(c => c.Set != CardSet.CORE_HIDDEN).ToList().AsReadOnly();
 
 			//Log.Debug("Standard:");
 			//Enum.GetValues(typeof(CardClass)).Cast<CardClass>().ToList().ForEach(heroClass =>
@@ -173,8 +176,7 @@ namespace SabberStoneCore.Model
 				FromId("CS2_052")	// Wraith of Air Totem
 			};
 
-			// filtered out cards ... cosmetic purpose
-			Data.Cards.Remove("HERO_01c"); // HERO Deathwing
+			HiddenCoreCards.Register(Data.Cards);
 		}
 
 		#endregion
@@ -182,14 +184,17 @@ namespace SabberStoneCore.Model
 		#region FILTERS
 
 		/// <summary>
-		/// Returns all known cards.
+		/// Cards available for pool construction, excluding hidden printings.
 		/// </summary>
-		public static IEnumerable<Card> All => Data.Cards.Values;
+		public static IEnumerable<Card> All { get; }
+
+		/// <summary>Complete identity catalog for imports and external ID resolution.</summary>
+		public static IEnumerable<Card> AllIncludingHidden => Data.Cards.Values;
 
 		/// <summary>
-		/// Returns the count of all known cards.
+		/// Number of entries in All.
 		/// </summary>
-		public static int Count => Data.Cards.Count;
+		public static int Count => All.Count();
 
 		/// <summary>
 		/// Retrieves all wild cards ordered by card class.
@@ -246,7 +251,7 @@ namespace SabberStoneCore.Model
 		// Patch 26.0.4: three-rune cards cannot be randomly generated or discovered from a generation pool.
 		// Do not use this for a choice from an existing deck, hand, or other concrete zone.
 		internal static bool CanGenerate(Card card) =>
-			!Zilliax.NeedsModules(card) &&
+			card.Set != CardSet.CORE_HIDDEN && !Zilliax.NeedsModules(card) &&
 			card[GameTag.COST_BLOOD] + card[GameTag.COST_FROST] + card[GameTag.COST_UNHOLY] < 3;
 
 		public static bool IsClassCard(Card card, CardClass heroClass)
@@ -379,7 +384,7 @@ namespace SabberStoneCore.Model
 		/// <returns></returns>
 		public static Card FromName(string cardName)
 		{
-			return Data.Cards.FirstOrDefault(x => x.Value.Name == cardName && x.Value.Collectible).Value;
+			return All.FirstOrDefault(c => c.Name == cardName && c.Collectible);
 		}
 
 		/// <summary>

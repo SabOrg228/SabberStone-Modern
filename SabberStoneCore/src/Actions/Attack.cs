@@ -214,9 +214,9 @@ namespace SabberStoneCore.Actions
 				int defenderHealthBefore = target.Health;
 				Minion[] adjacent = target is Minion defender &&
 					((minion?.Card.Id == "DMF_070" || minion?.Card.Id == "CORE_SCH_605" || minion?.Card.Id == "SCH_605" || minion?.Card.Id == "JAM_004" ||
-					  minion?.Card.Id == "CS3_021") && !minion.IsSilenced ||
+					  minion?.Card.DefinitionId == "CS3_021") && !minion.IsSilenced ||
 					 hero?.Weapon?.Card.Id == "SCH_238" && hero.Weapon[GameTag.TAG_SCRIPT_DATA_NUM_1] > 0 ||
-					 hero?.Weapon?.Card.Id == "BT_271" ||
+					 hero?.Weapon?.Card.DefinitionId == "BT_271" ||
 					 hero?.Weapon != null && hero.Weapon.Card[(GameTag)90321] > 0)
 					? defender.Controller.BoardZone.Where(m => m != defender && Math.Abs(m.ZonePosition - defender.ZonePosition) == 1).ToArray()
 					: Array.Empty<Minion>();

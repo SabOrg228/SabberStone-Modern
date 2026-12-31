@@ -608,6 +608,10 @@ namespace SabberStoneCore.Model
 		/// </summary>
 		public string Id { get; private set; }
 
+		// Rules shared by multiple printings can refer to their common definition.
+		private string _definitionId;
+		internal string DefinitionId => _definitionId ?? Id;
+
 		/// <summary>
 		/// Name of the card, localized in the extracted language.
 		/// </summary>
@@ -1067,6 +1071,19 @@ namespace SabberStoneCore.Model
 			clone.ColossalAppendages = new List<string>(ColossalAppendages);
 			clone._additionalRaces = new HashSet<Race>(_additionalRaces);
 			return clone;
+		}
+
+		internal Card AsHiddenPrinting(string id, int assetId, Rarity rarity, bool collectible)
+		{
+			Card card = WithIdentity(id, assetId);
+			card._definitionId = Id;
+			card.Tags[GameTag.CARD_SET] = (int)CardSet.CORE_HIDDEN;
+			card.Tags[GameTag.RARITY] = (int)rarity;
+			card.Tags[GameTag.COLLECTIBLE] = collectible ? 1 : 0;
+			card.PlayRequirements = new Dictionary<PlayReq, int>(PlayRequirements);
+			if (ChooseOne)
+				card._chooseOneOptions = ChooseOneOptions;
+			return card;
 		}
 
 		internal Card WithIdentity(string id, int assetId)

@@ -273,7 +273,7 @@ namespace SabberStoneCore.CardSets.Standard
                     owner.InfuseProgress++;
                     if (owner.InfuseProgress % 2 != 0) return;
                     owner[Rev906BonusTag]++;
-                    if (owner.Card.Id == "REV_906")
+                    if (owner.Card.DefinitionId == "REV_906")
                         Generic.UpgradeInHand(owner, Cards.FromId("REV_906t"));
                 })
             };

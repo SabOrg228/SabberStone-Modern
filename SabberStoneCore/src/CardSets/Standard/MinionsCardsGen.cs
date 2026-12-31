@@ -40,12 +40,9 @@ namespace SabberStoneCore.CardSets.Standard
 			});
 
 			// [YOD_022] Risky Skipper - After you play a minion, deal 1 damage to all minions.
-			// replay turn 5: the Skipper damages itself on its own play. The engine validates
-			// AFTER_PLAY_MINION triggers before the played minion's own trigger exists, so the self case
-			// is the PowerTask (same net effect: it resolves before the after-play phase).
+			// Power.log: each Skipper first triggers after the next minion is played.
 			cards["YOD_022"] = new CardDef(new Power
 			{
-				PowerTask = new DamageTask(1, EntityType.ALLMINIONS),
 				Trigger = new Trigger(TriggerType.AFTER_PLAY_MINION)
 				{
 					TriggerSource = TriggerSource.FRIENDLY,

@@ -74,7 +74,7 @@ namespace SabberStoneCore.Model.Entities
 				int dynamicMode = Card[DynamicTargetMode];
 				if (dynamicMode > 0)
 					return dynamicMode == 2;
-				return !CardSets.Standard.EmeraldDreamMechanics.UntargetedLocations.Contains(Card.Id);
+				return !CardSets.Standard.EmeraldDreamMechanics.UntargetedLocations.Contains(Card.DefinitionId);
 			}
 		}
 
@@ -107,7 +107,7 @@ namespace SabberStoneCore.Model.Entities
 				return dynamicMode == 2 && target is Minion dynamicMinion &&
 				       dynamicMinion.Controller == Controller && dynamicMinion.Card.Type == CardType.MINION &&
 				       dynamicMinion.Zone == Controller.BoardZone && !dynamicMinion.Untouchable && !dynamicMinion.ToBeDestroyed;
-			CardSets.Standard.LocationMechanics.TargetRules.TryGetValue(Card.Id,
+			CardSets.Standard.LocationMechanics.TargetRules.TryGetValue(Card.DefinitionId,
 				out Func<Location, ICharacter, bool> rule);
 			// a hero is a target only for a location whose rule accepts it (CATA_527).
 			if (target is Hero hero)

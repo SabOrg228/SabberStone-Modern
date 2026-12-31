@@ -65,7 +65,7 @@ namespace SabberStoneCore.CardSets.Standard
             hero.Controller == hero.Game.CurrentPlayer ? 2 * ActiveCount(hero.Controller, "DMF_708") : 0;
 
         internal static bool GrantsStealth(Character target) =>
-            target is Minion minion && minion.Card.Id != "REV_014" && target.Zone == target.Controller.BoardZone &&
+            target is Minion minion && minion.Card.DefinitionId != "REV_014" && target.Zone == target.Controller.BoardZone &&
             ActiveCount(target.Controller, "REV_014") != 0;
 
         internal static bool ImmuneWhileAttacking(Character attacker)
@@ -76,7 +76,7 @@ namespace SabberStoneCore.CardSets.Standard
                 minion.Card.Id == "SCH_538" && Active(minion)))
                 return true;
             return attacker is Minion attackingMinion && attackingMinion.GetAdjacentMinions()
-                .Any(minion => minion.Card.Id == "TOY_102" && Active(minion));
+                .Any(minion => minion.Card.DefinitionId == "TOY_102" && Active(minion));
         }
 
         internal static bool BlocksHealing(Character character) =>

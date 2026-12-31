@@ -11,6 +11,7 @@
 // MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
 // GNU Affero General Public License for more details.
 #endregion
+using System.Linq;
 using Xunit;
 using SabberStoneCore.Config;
 using SabberStoneCore.Enums;
@@ -2877,22 +2878,19 @@ namespace SabberStoneCoreTest.CardSets
 		// - Set: pe1, Rarity: epic
 		// --------------------------------------------------------
 		// --------------------------------------------------------
-		[Fact(Skip = "ignore")]
+		[Fact]
 		public void Hobgoblin_GVG_104()
 		{
-			// TODO Hobgoblin_GVG_104 test
-			var game = new Game(new GameConfig
-			{
-				StartPlayer = 1,
-				Player1HeroClass = CardClass.MAGE,
-				Player2HeroClass = CardClass.MAGE,
-				FillDecks = true,
-				FillDecksPredictably = true
-			});
-			game.StartGame();
-			game.Player1.BaseMana = 10;
-			game.Player2.BaseMana = 10;
-			//var testCard = game.CurrentPlayer.Draw(Cards.FromName("Hobgoblin"));
+			Game game = Standard.DiscardFixture.NewGame();
+			Standard.CardPlayTestHelper.PlayFromHand(game, "GVG_104");
+			Standard.CardPlayTestHelper.PlayFromHand(game, "EX1_506");
+			var scout = game.Player1.BoardZone.Single(m => m.Card.Id == "EX1_506a");
+			Assert.Equal(1, scout.AttackDamage);
+			Assert.Equal(1, scout.Health);
+
+			var footman = (Minion)Standard.CardPlayTestHelper.PlayFromHand(game, "CS1_042");
+			Assert.Equal(3, footman.AttackDamage);
+			Assert.Equal(4, footman.Health);
 		}
 
 		// --------------------------------------- MINION - NEUTRAL

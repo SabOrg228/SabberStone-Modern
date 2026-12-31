@@ -1985,8 +1985,8 @@ namespace SabberStoneCore.CardSets
 			// --------------------------------------------------------
 			cards.Add("GVG_104", new CardDef(new Power
 			{
-				// TODO Test: Hobgoblin_GVG_104
-				Trigger = new Trigger(TriggerType.SUMMON)
+				// Only a played minion qualifies. Tokens summoned by other cards do not.
+				Trigger = new Trigger(TriggerType.PLAY_MINION)
 				{
 					TriggerSource = TriggerSource.FRIENDLY,
 					Condition = SelfCondition.IsTagValue(GameTag.ATK, 1),

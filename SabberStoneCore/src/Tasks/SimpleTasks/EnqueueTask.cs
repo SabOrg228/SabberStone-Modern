@@ -81,7 +81,7 @@ namespace SabberStoneCore.Tasks.SimpleTasks
 				{
 					int chooseOne = game.CurrentEventData.EventNumber;
 
-					string id = target.Card.Id;
+					string id = target.Card.DefinitionId;
 					if (controller.ChooseBoth
 					    && !id.Equals("EX1_165")	// OG_044a, using choose one 0 option
 					    && !id.Equals("BRM_010")	// OG_044b, using choose one 0 option

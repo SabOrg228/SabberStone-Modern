@@ -31,7 +31,7 @@ namespace SabberStoneSilverfish.Compatibility
 		private static readonly Lazy<IReadOnlyDictionary<string, Card>> LazyCards = new Lazy<IReadOnlyDictionary<string, Card>>(() =>
 		{
 			var dict = new Dictionary<string, Card>(StringComparer.OrdinalIgnoreCase);
-			foreach (var card in Cards.All)
+			foreach (var card in Cards.AllIncludingHidden)
 			{
 				if (card != null && !string.IsNullOrEmpty(card.Id) && !dict.ContainsKey(card.Id))
 				{

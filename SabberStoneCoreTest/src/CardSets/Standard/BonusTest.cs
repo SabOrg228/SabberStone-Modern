@@ -159,12 +159,14 @@ namespace SabberStoneCoreTest.CardSets.Standard
 		}
 
 		[Fact]
-		public void DreamboundRaptor_PlayingItself_GivesItselfAnEffect()
+		public void DreamboundRaptor_OnlyTheFirstBuffsTheSecond()
 		{
-			// Same wording as Risky Skipper, which replays show hitting itself on its own play.
 			Game game = MinionPlayFixture.NewGame();
 			Minion raptor = C65Bonus.Play(game, "EDR_849");
-			Assert.Single(C65Bonus.Effects(raptor));
+			Assert.Empty(C65Bonus.Effects(raptor));
+			Minion second = C65Bonus.Play(game, "EDR_849");
+			Assert.Single(C65Bonus.Effects(second));
+			Assert.Empty(C65Bonus.Effects(raptor));
 		}
 
 		[Fact]
