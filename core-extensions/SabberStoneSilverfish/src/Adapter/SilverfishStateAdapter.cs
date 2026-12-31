@@ -230,8 +230,25 @@ namespace SabberStoneSilverfish.Adapter
 					break;
 				case SabberStoneCore.Tasks.PlayerTasks.PlayerTaskType.END_TURN:
 				case SabberStoneCore.Tasks.PlayerTasks.PlayerTaskType.CONCEDE:
+					isValid = true;
+					break;
 				case SabberStoneCore.Tasks.PlayerTasks.PlayerTaskType.CHOOSE:
 					isValid = true;
+					if (currentObservation?.Choice?.Options != null &&
+					    actionKey.ChoiceEntityIds != null &&
+					    actionKey.ChoiceEntityIds.Count == 1)
+					{
+						int chosenId = actionKey.ChoiceEntityIds[0];
+						foreach (var option in currentObservation.Choice.Options)
+						{
+							if (option != null && option.EntityId == chosenId)
+							{
+								sourceCardId = option.CardId;
+								sourceName = option.Name;
+								break;
+							}
+						}
+					}
 					break;
 				default:
 					isValid = true;

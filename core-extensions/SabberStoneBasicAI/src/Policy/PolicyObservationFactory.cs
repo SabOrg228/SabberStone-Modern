@@ -130,15 +130,40 @@ namespace SabberStoneBasicAI.Policy
 			{
 				foreach (var p in controller.HandZone)
 				{
-					friendlyHand.Add(new PolicyCardView
-					{
-						EntityId = p.Id,
-						CardId = p.Card?.Id ?? string.Empty,
-						Name = p.Card?.Name ?? string.Empty,
-						Cost = p.Cost,
-						CardType = p.Card?.Type ?? CardType.INVALID
-					});
+					friendlyHand.Add(CreateCardView(p));
 				}
+			}
+
+			PolicyChoiceView choiceView = null;
+			if (controller.Choice != null)
+			{
+				var options = new List<PolicyCardView>();
+				if (controller.Choice.Choices != null)
+				{
+					foreach (int id in controller.Choice.Choices)
+					{
+						IPlayable option = null;
+						if (id >= 0 && game.IdEntityDic.ContainsKey(id))
+							game.IdEntityDic.TryGetValue(id, out option);
+						if (option != null)
+							options.Add(CreateCardView(option));
+						else
+							options.Add(new PolicyCardView
+							{
+								EntityId = id,
+								CardId = string.Empty,
+								Name = string.Empty,
+								CardType = CardType.INVALID
+							});
+					}
+				}
+				choiceView = new PolicyChoiceView
+				{
+					ChoiceType = controller.Choice.ChoiceType,
+					ChoiceAction = controller.Choice.ChoiceAction,
+					SourceEntityId = controller.Choice.SourceId,
+					Options = options
+				};
 			}
 
 			int friendlyDeckCount = controller.DeckZone?.Count ?? 0;
@@ -170,7 +195,62 @@ namespace SabberStoneBasicAI.Policy
 				OpponentDeckCount = opponentDeckCount,
 				OpponentSecretCount = opponentSecretCount,
 				HasHiddenDependency = opponentSecretCount > 0,
-				HasUnsupportedMechanics = false
+				HasUnsupportedMechanics = false,
+				Choice = choiceView
+			};
+		}
+
+		private static PolicyCardView CreateCardView(IPlayable p)
+		{
+			if (p == null)
+				return null;
+
+			Card card = p.Card;
+			int attack = card?.ATK ?? 0;
+			int health = card?.Health ?? 0;
+			int durability = 0;
+			bool hasTaunt = card?.Taunt ?? false;
+			bool hasDivineShield = card?.DivineShield ?? false;
+			bool hasLifesteal = card?.LifeSteal ?? false;
+			bool hasPoisonous = card?.Poisonous ?? false;
+			bool hasStealth = card?.Stealth ?? false;
+
+			if (p is Minion minion)
+			{
+				attack = minion.AttackDamage;
+				health = minion.Health;
+				hasTaunt = minion.HasTaunt || hasTaunt;
+				hasDivineShield = minion.HasDivineShield || hasDivineShield;
+				hasLifesteal = minion.HasLifeSteal || hasLifesteal;
+				hasPoisonous = minion.Poisonous || hasPoisonous;
+				hasStealth = minion.HasStealth || hasStealth;
+			}
+			else if (p is Weapon weapon)
+			{
+				attack = weapon.AttackDamage;
+				durability = weapon.Durability;
+				health = durability;
+			}
+
+			return new PolicyCardView
+			{
+				EntityId = p.Id,
+				CardId = card?.Id ?? string.Empty,
+				Name = card?.Name ?? string.Empty,
+				Cost = p.Cost,
+				CardType = card?.Type ?? CardType.INVALID,
+				Attack = attack,
+				Health = health,
+				Durability = durability,
+				HasTaunt = hasTaunt,
+				HasDivineShield = hasDivineShield,
+				HasLifesteal = hasLifesteal,
+				HasPoisonous = hasPoisonous,
+				HasStealth = hasStealth,
+				HasRush = card?.Rush ?? false,
+				HasCharge = card?.Charge ?? false,
+				HasWindfury = card?.Windfury ?? false,
+				HasDeathrattle = card?.Deathrattle ?? false
 			};
 		}
 	}

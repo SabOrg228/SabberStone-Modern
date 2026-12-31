@@ -44,8 +44,12 @@ namespace SabberStoneBasicAI.Search
 					return SearchResult.Failure("empty_options", "No legal options available");
 				}
 
-				// Step 14: ChoiceTask uses SabberStone-only selector and requests recalculation
-				if (rootOptions.Any(t => t.PlayerTaskType == PlayerTaskType.CHOOSE))
+				bool rootIsGeneralChoice = controller.Choice?.ChoiceType == ChoiceType.GENERAL &&
+					rootOptions.Any(t => t.PlayerTaskType == PlayerTaskType.CHOOSE);
+
+				// Mulligan keeps the SabberStone-only selector and requests recalculation.
+				// General CHOOSE is scored and searched as a normal branch below.
+				if (!rootIsGeneralChoice && rootOptions.Any(t => t.PlayerTaskType == PlayerTaskType.CHOOSE))
 				{
 					PlayerTask chooseTask = rootOptions.First(t => t.PlayerTaskType == PlayerTaskType.CHOOSE);
 					ActionKey chooseKey = ActionKey.From(chooseTask);
@@ -73,6 +77,7 @@ namespace SabberStoneBasicAI.Search
 				int evaluatedNodes = 0;
 				int rolloutIndex = 0;
 				string terminationReason = "completed";
+				bool choiceEvaluationIncomplete = false;
 
 				Game rootClone = request.Game.Clone(resetRandomSeed: false);
 				PolicyObservation rootObs = PolicyObservationFactory.Create(rootClone, playerId);
@@ -143,6 +148,10 @@ namespace SabberStoneBasicAI.Search
 							continue;
 						}
 
+						bool nodeIsChoice = nodeOptions.Any(t => t.PlayerTaskType == PlayerTaskType.CHOOSE);
+						int choiceOptionCount = nodeIsChoice ? nodeOptions.Count : 0;
+						int choiceOptionsEvaluated = 0;
+
 						foreach (var option in nodeOptions)
 						{
 							if (evaluatedNodes >= maxNodes)
@@ -188,8 +197,20 @@ namespace SabberStoneBasicAI.Search
 							int childStateScore = VisibleStateScore.Calculate(childObs);
 
 			int cumulativePenalty = node.CumulativePenalty;
+			int childChoiceValue = node.ChoiceValue;
 			var reasons = new List<string>(node.ReasonCodes);
 			string nodeError = node.Error;
+
+							if (actionKey.Type == PlayerTaskType.CHOOSE)
+							{
+								ChoiceEvaluation choiceEvaluation = VisibleChoiceEvaluator.Evaluate(node.Observation, actionKey, childObs);
+								childChoiceValue += choiceEvaluation.Value;
+								if (choiceEvaluation.ReasonCodes != null)
+									reasons.AddRange(choiceEvaluation.ReasonCodes);
+								if (!string.IsNullOrEmpty(choiceEvaluation.Error))
+									nodeError = nodeError ?? choiceEvaluation.Error;
+								choiceOptionsEvaluated++;
+							}
 
 							// Unused mana penalty on EndTurn
 							if (actionKey.Type == PlayerTaskType.END_TURN && childObs.CurrentMana > 0)
@@ -246,6 +267,7 @@ namespace SabberStoneBasicAI.Search
 								ActionPath = newPath,
 								Observation = childObs,
 								StateScore = childStateScore,
+								ChoiceValue = childChoiceValue,
 				CumulativePenalty = cumulativePenalty,
 				ReasonCodes = reasons,
 				Error = nodeError,
@@ -262,6 +284,9 @@ namespace SabberStoneBasicAI.Search
 								nextLevelCandidates.Add(childNode);
 							}
 						}
+
+						if (nodeIsChoice && choiceOptionsEvaluated < choiceOptionCount)
+							choiceEvaluationIncomplete = true;
 
 						if (evaluatedNodes >= maxNodes || (stopwatch != null && stopwatch.ElapsedMilliseconds >= limits.MaxDecisionMilliseconds.Value))
 						{
@@ -292,6 +317,15 @@ namespace SabberStoneBasicAI.Search
 				if (candidateNodes.Count == 0)
 				{
 					ActionKey fallbackKey = ActionKey.From(rootOptions[0]);
+					var fallbackReasons = new List<string>();
+					if (rootIsGeneralChoice)
+					{
+						fallbackReasons.Add("choice_unevaluated_fallback");
+						if (choiceEvaluationIncomplete ||
+						    terminationReason == "node_budget" ||
+						    terminationReason == "time_budget")
+							fallbackReasons.Add("choice_budget_exhausted");
+					}
 					return new SearchResult
 					{
 						BestAction = rootOptions[0],
@@ -301,7 +335,7 @@ namespace SabberStoneBasicAI.Search
 						Penalty = 0,
 						EvaluatedNodes = evaluatedNodes,
 						TerminationReason = terminationReason,
-						ReasonCodes = new string[0],
+						ReasonCodes = fallbackReasons,
 						BestPath = new[] { fallbackKey }
 					};
 				}
@@ -323,6 +357,10 @@ namespace SabberStoneBasicAI.Search
 					return SearchResult.Failure("action_resolution_failed", "First action key did not resolve to a root option");
 				}
 
+				var resultReasons = new List<string>(bestNode.ReasonCodes);
+				if (rootIsGeneralChoice && choiceEvaluationIncomplete)
+					resultReasons.Add("choice_budget_exhausted");
+
 				return new SearchResult
 				{
 					BestAction = resolvedRootAction,
@@ -332,7 +370,7 @@ namespace SabberStoneBasicAI.Search
 					Penalty = bestNode.CumulativePenalty,
 					EvaluatedNodes = evaluatedNodes,
 					TerminationReason = terminationReason,
-					ReasonCodes = bestNode.ReasonCodes,
+					ReasonCodes = resultReasons,
 					Error = bestNode.Error,
 					BestPath = bestNode.ActionPath
 				};

@@ -2,6 +2,7 @@
 
 using System.Collections.Generic;
 using SabberStoneCore.Enums;
+using SabberStoneCore.Model;
 
 namespace SabberStoneBasicAI.Policy
 {
@@ -34,6 +35,15 @@ namespace SabberStoneBasicAI.Policy
 
 		public bool HasUnsupportedMechanics { get; set; }
 		public bool HasHiddenDependency { get; set; }
+		public PolicyChoiceView Choice { get; set; }
+	}
+
+	public sealed class PolicyChoiceView
+	{
+		public ChoiceType ChoiceType { get; set; }
+		public ChoiceAction ChoiceAction { get; set; }
+		public int SourceEntityId { get; set; }
+		public IReadOnlyList<PolicyCardView> Options { get; set; }
 	}
 
 	public sealed class PolicyHeroView
@@ -57,6 +67,18 @@ namespace SabberStoneBasicAI.Policy
 		public string Name { get; set; }
 		public int Cost { get; set; }
 		public CardType CardType { get; set; }
+		public int Attack { get; set; }
+		public int Health { get; set; }
+		public int Durability { get; set; }
+		public bool HasTaunt { get; set; }
+		public bool HasDivineShield { get; set; }
+		public bool HasLifesteal { get; set; }
+		public bool HasPoisonous { get; set; }
+		public bool HasStealth { get; set; }
+		public bool HasRush { get; set; }
+		public bool HasCharge { get; set; }
+		public bool HasWindfury { get; set; }
+		public bool HasDeathrattle { get; set; }
 	}
 
 	public sealed class PolicyMinionView

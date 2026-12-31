@@ -13,8 +13,9 @@ namespace SabberStoneBasicAI.Search
 		public List<ActionKey> ActionPath { get; set; }
 		public PolicyObservation Observation { get; set; }
 		public int StateScore { get; set; }
+		public int ChoiceValue { get; set; }
 		public int CumulativePenalty { get; set; }
-		public int TotalScore => StateScore - CumulativePenalty;
+		public int TotalScore => StateScore + ChoiceValue - CumulativePenalty;
 		public List<string> ReasonCodes { get; set; } = new List<string>();
 		public string Error { get; set; }
 		public bool IsEndTurn { get; set; }
