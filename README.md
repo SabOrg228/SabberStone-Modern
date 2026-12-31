@@ -17,6 +17,24 @@ Choose a file from [Releases](https://github.com/SabOrg228/SabberStone-Modern/re
 
 See the [Lab guide](research/LabUI/README.md) for desktop builds, the browser interface and the experiment CLI. Both Windows builds include game data and the Silverfish dependency. Review the [third-party notices](NOTICE.md) before redistribution.
 
+## Early access from staging
+
+The [staging branch](https://github.com/SabOrg228/SabberStone-Modern/tree/staging) includes fixes before they reach a release. It can change between builds. For a packaged Windows version, use [Releases](https://github.com/SabOrg228/SabberStone-Modern/releases).
+
+Install Git and the [build prerequisites](#build-and-test). In PowerShell, clone staging into a separate folder and build the console with the updated engine.
+
+```powershell
+git clone --branch staging --single-branch https://github.com/SabOrg228/SabberStone-Modern.git SabberStone-staging
+cd SabberStone-staging
+python setup_public_data.py
+dotnet build core-extensions/SabberStoneCoreConsole/SabberStoneCoreConsole.csproj -c Release
+dotnet run --project core-extensions/SabberStoneCoreConsole -c Release --no-build -- --help
+```
+
+For the Lab interface, follow the [browser bundle](research/LabUI/README.md#build-a-local-bundle) or [Windows installer](research/LabUI/README.md#build-a-windows-release) instructions from this checkout. Building the console leaves an installed copy of Lab unchanged.
+
+To update later, run `git pull --ff-only` inside `SabberStone-staging`, then repeat the setup and build steps for your chosen app. Include the output of `git rev-parse --short HEAD` when reporting a staging bug.
+
 ## Build and test
 
 Install the .NET 9 SDK selected by [global.json](global.json) and Python 3.10 or later. The tests and headless runner also require the .NET 8 runtime. For a fresh checkout, allow access to the data sources and NuGet so setup and restore can fetch their inputs. The commands below were verified on Windows.
